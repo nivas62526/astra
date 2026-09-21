@@ -91,3 +91,5 @@ venv/
 # Docker local overrides
 # -----------------------------
 docker-compose.override.yml
+# Local project archives
+*.zip
