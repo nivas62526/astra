@@ -1,0 +1,37 @@
+<section class="calendar-page">
+  <app-page-header
+    title="Intelligence Calendar"
+    subtitle="A single timeline for market-moving macro releases, earnings, corporate actions, and ASTRA alerts.">
+    <div class="header-actions"><button class="source-button" type="button" (click)="openConfiguration()"><span class="material-symbols-rounded">tune</span>Configure calendar</button></div>
+  </app-page-header>
+
+  <section class="calendar-hero" aria-label="Calendar status">
+    <div class="hero-copy"><div class="hero-eyebrow"><span class="status-dot"></span>EVENT INTELLIGENCE</div><h2>Know what matters before it moves.</h2><p>ASTRA will prioritize upcoming events by market impact, watchlist relevance, and portfolio exposure.</p></div>
+    <div class="hero-status"><span class="status-icon material-symbols-rounded">event_busy</span><div><strong>Calendar awaiting connection</strong><span>Live events · not configured</span></div></div>
+    <div class="calendar-mark"><span class="material-symbols-rounded">calendar_month</span></div>
+  </section>
+
+  <p class="connection-note"><span class="material-symbols-rounded">info</span>{{ notice() }}</p>
+
+  <section class="calendar-workspace">
+    <article class="timeline-card">
+      <div class="timeline-toolbar">
+        <div class="filter-tabs" aria-label="Calendar filters"><button type="button" [class.active]="activeScope() === 'today'" (click)="setScope('today')">Today</button><button type="button" [class.active]="activeScope() === 'week'" (click)="setScope('week')">This week</button><button type="button" [class.active]="activeScope() === 'earnings'" (click)="setScope('earnings')">Earnings</button><button type="button" [class.active]="activeScope() === 'macro'" (click)="setScope('macro')">Macro</button><button type="button" [class.active]="activeScope() === 'corporate'" (click)="setScope('corporate')">Corporate</button></div>
+        <button class="timezone-button" type="button" (click)="openConfiguration()"><span class="material-symbols-rounded">public</span>Asia/Kolkata</button>
+      </div>
+
+      <div class="timeline-empty" aria-live="polite">
+        <div class="calendar-orb"><span class="material-symbols-rounded">event_note</span><span class="orbit orbit-a"></span><span class="orbit orbit-b"></span></div>
+        <span class="empty-eyebrow">LIVE EVENT TIMELINE</span><h3>The calendar is ready for intelligence</h3><p>Connect an event provider to receive verified releases, earnings, corporate actions, and market schedules in real time.</p>
+        <button type="button" class="empty-action" (click)="openConfiguration()"><span class="material-symbols-rounded">link</span>Connect event provider</button>
+      </div>
+
+      <div class="timeline-footer"><span><i></i>Impact engine ready</span><span>NO EVENTS STORED IN FRONTEND</span></div>
+    </article>
+
+    <aside class="calendar-rail">
+      <article class="rail-card"><div class="rail-header"><div><span class="rail-eyebrow">NEXT UP</span><h3>Event focus</h3></div><span class="material-symbols-rounded">schedule</span></div><div class="next-empty"><span class="material-symbols-rounded">hourglass_empty</span><div><strong>Waiting for schedule</strong><p>The next high-impact event will appear here when connected.</p></div></div><div class="metric-row"><span>Upcoming events</span><strong>—</strong></div><div class="metric-row"><span>High impact</span><strong>—</strong></div></article>
+      <article class="rail-card alert-card"><div class="alert-icon"><span class="material-symbols-rounded">notifications_active</span></div><span class="rail-eyebrow">ASTRA ALERTS</span><h3>Early context, delivered with intent.</h3><p>Set alert rules by event type, instrument, impact threshold, and portfolio relevance.</p><button type="button" class="rule-button" (click)="openConfiguration()">Manage alert rules <span class="material-symbols-rounded">arrow_forward</span></button></article>
+    </aside>
+  </section>
+</section>

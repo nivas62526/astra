@@ -1,0 +1,68 @@
+<section class="news-page">
+  <app-page-header
+    title="News Intelligence"
+    subtitle="A verified, AI-ranked stream of the information moving your watchlist and markets.">
+    <div class="header-actions">
+      <button class="source-button" type="button" (click)="openSourceConfiguration()">
+        <span class="material-symbols-rounded">tune</span>
+        Manage sources
+      </button>
+    </div>
+  </app-page-header>
+
+  <section class="news-hero" aria-label="News intelligence status">
+    <div class="hero-copy">
+      <div class="hero-eyebrow"><span class="status-dot"></span>ASTRA NEWS ENGINE</div>
+      <h2>Signal, not noise.</h2>
+      <p>Real-time news will be screened against your instruments, portfolio exposure, and market context.</p>
+    </div>
+    <div class="hero-status">
+      <span class="status-icon material-symbols-rounded">wifi_tethering_off</span>
+      <div><strong>Feed awaiting connection</strong><span>Provider status · not configured</span></div>
+    </div>
+    <div class="hero-light light-one"></div><div class="hero-light light-two"></div>
+  </section>
+
+  <p class="connection-note"><span class="material-symbols-rounded">info</span>{{ notice() }}</p>
+
+  <section class="news-workspace">
+    <article class="feed-card">
+      <div class="feed-toolbar">
+        <div class="filter-tabs" aria-label="News filters">
+          <button type="button" [class.active]="activeScope() === 'all'" (click)="setScope('all')">All intelligence</button>
+          <button type="button" [class.active]="activeScope() === 'market'" (click)="setScope('market')">Markets</button>
+          <button type="button" [class.active]="activeScope() === 'company'" (click)="setScope('company')">Companies</button>
+          <button type="button" [class.active]="activeScope() === 'macro'" (click)="setScope('macro')">Macro</button>
+          <button type="button" [class.active]="activeScope() === 'filings'" (click)="setScope('filings')">Filings</button>
+        </div>
+        <label class="news-search"><span class="material-symbols-rounded">search</span><input type="search" aria-label="Search news intelligence" placeholder="Search live intelligence" [value]="query()" (input)="setQuery($event)" /></label>
+      </div>
+
+      <div class="feed-empty" aria-live="polite">
+        <div class="empty-visual"><span class="material-symbols-rounded">newspaper</span><i></i><b></b><em></em></div>
+        <span class="empty-eyebrow">LIVE NEWS FEED</span>
+        <h3>Your intelligence feed is ready</h3>
+        <p>Once a source is connected, ASTRA will rank verified stories by relevance, impact, confidence, and instrument exposure.</p>
+        <button type="button" class="empty-action" (click)="openSourceConfiguration()"><span class="material-symbols-rounded">link</span>Connect a news provider</button>
+      </div>
+
+      <div class="feed-footer"><span><i></i>AI ranking ready</span><span>NO DATA STORED IN FRONTEND</span></div>
+    </article>
+
+    <aside class="insight-rail">
+      <article class="rail-card coverage-card">
+        <div class="rail-header"><div><span class="rail-eyebrow">COVERAGE</span><h3>Source health</h3></div><span class="material-symbols-rounded">hub</span></div>
+        <div class="source-empty"><span class="material-symbols-rounded">cloud_off</span><div><strong>No active sources</strong><p>Connect licensed news and filing feeds through the backend.</p></div></div>
+        <div class="coverage-row"><span>Last sync</span><strong>—</strong></div><div class="coverage-row"><span>Articles indexed</span><strong>—</strong></div>
+      </article>
+
+      <article class="rail-card ai-card">
+        <div class="ai-icon"><span class="material-symbols-rounded">auto_awesome</span></div>
+        <span class="rail-eyebrow">ASTRA CORRELATION</span>
+        <h3>Context-aware as soon as data arrives</h3>
+        <p>Each event will be linked with entities, price action, filings, and your watchlist.</p>
+        <div class="ai-progress"><span></span></div>
+      </article>
+    </aside>
+  </section>
+</section>

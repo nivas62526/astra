@@ -1,0 +1,307 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum EntityStatus {
+  CREATED
+  VALIDATED
+  ACTIVE
+  ARCHIVED
+  SOFT_DELETED
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+  SOFT_DELETED
+}
+
+enum PermissionAction {
+  READ
+  WRITE
+  EXECUTE
+  AUTOMATE
+  TRADE
+  ADMIN
+}
+
+model User {
+  id          String     @id @default(uuid()) @db.Uuid
+  ueid        String     @unique @db.VarChar(100)
+  entityType  String     @default("USER") @db.VarChar(50)
+  username    String     @unique @db.VarChar(100)
+  displayName String     @db.VarChar(150)
+  status      UserStatus @default(ACTIVE)
+  metadata    Json?
+  version     Int        @default(1)
+  deletedAt   DateTime?  @db.Timestamptz(6)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+
+  roles UserRole[]
+
+  @@index([status])
+  @@map("astra_user")
+}
+
+model Role {
+  id          String   @id @default(uuid()) @db.Uuid
+  ueid        String   @unique @db.VarChar(100)
+  name        String   @unique @db.VarChar(100)
+  description String?
+  createdAt   DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(6)
+
+  users       UserRole[]
+  permissions RolePermission[]
+
+  @@map("role")
+}
+
+model Permission {
+  id          String           @id @default(uuid()) @db.Uuid
+  ueid        String           @unique @db.VarChar(100)
+  code        String           @unique @db.VarChar(200)
+  resource    String           @db.VarChar(100)
+  action      PermissionAction
+  description String?
+  createdAt   DateTime         @default(now()) @db.Timestamptz(6)
+  updatedAt   DateTime         @updatedAt @db.Timestamptz(6)
+
+  roles RolePermission[]
+
+  @@unique([resource, action])
+  @@index([resource, action])
+  @@map("permission")
+}
+
+model UserRole {
+  userId    String   @db.Uuid
+  roleId    String   @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+  @@index([roleId])
+  @@map("user_role")
+}
+
+model RolePermission {
+  roleId       String   @db.Uuid
+  permissionId String   @db.Uuid
+  createdAt    DateTime @default(now()) @db.Timestamptz(6)
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@index([permissionId])
+  @@map("role_permission")
+}
+
+model Conversation {
+  id          String       @id @default(uuid()) @db.Uuid
+  ueid        String       @unique @db.VarChar(100)
+  entityType  String       @default("CONVERSATION") @db.VarChar(50)
+  title       String?      @db.VarChar(250)
+  status      EntityStatus @default(CREATED)
+  version     Int          @default(1)
+  source      String?      @db.VarChar(150)
+  confidence  Decimal?     @db.Decimal(5, 4)
+  dataQuality Decimal?     @db.Decimal(5, 4)
+  deletedAt   DateTime?    @db.Timestamptz(6)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+
+  messages Message[]
+
+  @@index([status])
+  @@index([createdAt])
+  @@index([entityType])
+  @@map("conversation")
+}
+
+model Message {
+  id             String       @id @default(uuid()) @db.Uuid
+  ueid           String       @unique @db.VarChar(100)
+  entityType     String       @default("MESSAGE") @db.VarChar(50)
+  conversationId String       @db.Uuid
+  role           String       @db.VarChar(30)
+  content        String
+  status         EntityStatus @default(CREATED)
+  version        Int          @default(1)
+  source         String?      @db.VarChar(150)
+  confidence     Decimal?     @db.Decimal(5, 4)
+  dataQuality    Decimal?     @db.Decimal(5, 4)
+  deletedAt      DateTime?    @db.Timestamptz(6)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+  @@index([status])
+  @@index([entityType])
+  @@map("message")
+}
+
+model AuditLog {
+  id         String @id @default(uuid()) @db.Uuid
+  ueid       String @unique @db.VarChar(100)
+  entityType String @default("AUDIT_LOG") @db.VarChar(50)
+
+  action String @db.VarChar(100)
+  actor  String @default("SYSTEM") @db.VarChar(50)
+
+  entityUeid  String? @db.VarChar(100)
+  description String?
+
+  metadata Json?
+
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([action])
+  @@index([actor])
+  @@index([entityUeid])
+  @@index([createdAt])
+  @@map("audit_log")
+}
+
+enum KnowledgeSourceType {
+  FILE
+  WEB
+  RESEARCH
+  MARKET
+  USER
+  SYSTEM
+}
+
+enum KnowledgeDocumentStatus {
+  CREATED
+  PROCESSING
+  READY
+  FAILED
+  ARCHIVED
+}
+
+enum KnowledgeChunkStatus {
+  CREATED
+  EMBEDDED
+  INDEXED
+  FAILED
+}
+
+model KnowledgeSource {
+  id          String              @id @default(uuid()) @db.Uuid
+  ueid        String              @unique @db.VarChar(100)
+  entityType  String              @default("KNOWLEDGE_SOURCE") @db.VarChar(50)
+  name        String              @db.VarChar(250)
+  type        KnowledgeSourceType
+  uri         String?
+  description String?
+  metadata    Json?
+
+  status      EntityStatus @default(CREATED)
+  version     Int          @default(1)
+  confidence  Decimal?     @db.Decimal(5, 4)
+  dataQuality Decimal?     @db.Decimal(5, 4)
+  deletedAt   DateTime?    @db.Timestamptz(6)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+
+  documents KnowledgeDocument[]
+
+  @@index([type])
+  @@index([status])
+  @@index([createdAt])
+  @@map("knowledge_source")
+}
+
+model KnowledgeDocument {
+  id         String @id @default(uuid()) @db.Uuid
+  ueid       String @unique @db.VarChar(100)
+  entityType String @default("KNOWLEDGE_DOCUMENT") @db.VarChar(50)
+
+  sourceId String @db.Uuid
+
+  title    String  @db.VarChar(500)
+  fileName String? @db.VarChar(500)
+  mimeType String? @db.VarChar(150)
+  fileSize BigInt?
+  checksum String? @db.VarChar(128)
+
+  status  KnowledgeDocumentStatus @default(CREATED)
+  version Int                     @default(1)
+
+  language    String? @db.VarChar(20)
+  description String?
+  metadata    Json?
+
+  confidence  Decimal?  @db.Decimal(5, 4)
+  dataQuality Decimal?  @db.Decimal(5, 4)
+  deletedAt   DateTime? @db.Timestamptz(6)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+
+  source KnowledgeSource @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+
+  chunks KnowledgeChunk[]
+
+  @@index([sourceId])
+  @@index([status])
+  @@index([createdAt])
+  @@index([checksum])
+  @@map("knowledge_document")
+}
+
+model KnowledgeChunk {
+  id         String @id @default(uuid()) @db.Uuid
+  ueid       String @unique @db.VarChar(100)
+  entityType String @default("KNOWLEDGE_CHUNK") @db.VarChar(50)
+
+  documentId String @db.Uuid
+
+  chunkIndex Int
+  content    String
+
+  pageNumber Int?
+  section    String?
+
+  tokenCount     Int?
+  characterCount Int?
+
+  status KnowledgeChunkStatus @default(CREATED)
+
+  embeddingProvider String? @db.VarChar(100)
+  embeddingModel    String? @db.VarChar(150)
+  vectorId          String? @db.VarChar(200)
+
+  metadata Json?
+
+  confidence  Decimal? @db.Decimal(5, 4)
+  dataQuality Decimal? @db.Decimal(5, 4)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+
+  document KnowledgeDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@unique([documentId, chunkIndex])
+  @@index([documentId])
+  @@index([status])
+  @@index([vectorId])
+  @@map("knowledge_chunk")
+}

@@ -1,0 +1,167 @@
+:host {
+
+  display: block;
+
+  width: 100%;
+
+  min-height: 100%;
+}
+
+
+.workspace-page {
+
+  width: 100%;
+
+  min-height: 100%;
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 20px;
+}
+
+
+.workspace-loading {
+
+  min-height: 300px;
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: 12px;
+
+  border-radius: 24px;
+
+  background:
+    linear-gradient(
+      135deg,
+      rgba(17,27,46,.94),
+      rgba(9,16,29,.94)
+    );
+
+  border: 1px solid rgba(255,255,255,.06);
+
+  color: #71819b;
+
+  font-size: 13px;
+}
+
+
+.workspace-loading
+.material-symbols-rounded {
+
+  color: #6094ff;
+
+  font-size: 28px;
+
+  animation:
+    workspace-spin 1.2s linear infinite;
+}
+
+
+@keyframes workspace-spin {
+
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+
+}/* ==========================================================
+   API ERROR STATE
+========================================================== */
+
+.workspace-error {
+
+  min-height: 220px;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: 18px;
+
+  padding: 32px;
+
+  border-radius: 24px;
+
+  background:
+    linear-gradient(
+      135deg,
+      rgba(17, 27, 46, .96),
+      rgba(9, 16, 29, .96)
+    );
+
+  border: 1px solid rgba(255, 255, 255, .06);
+
+  color: #a7b4c9;
+}
+
+
+.workspace-error
+.material-symbols-rounded {
+
+  font-size: 32px;
+
+  color: #ff8c8c;
+}
+
+
+.workspace-error strong {
+
+  display: block;
+
+  margin-bottom: 6px;
+
+  color: #e8edf6;
+
+  font-size: 14px;
+}
+
+
+.workspace-error p {
+
+  margin: 0;
+
+  color: #71819b;
+
+  font-size: 12px;
+}
+
+
+.workspace-error button {
+
+  border: 1px solid rgba(100, 150, 255, .25);
+
+  border-radius: 10px;
+
+  padding: 9px 16px;
+
+  background: rgba(75, 125, 255, .12);
+
+  color: #79a4ff;
+
+  cursor: pointer;
+
+  transition:
+    background .2s ease,
+    transform .2s ease;
+}
+
+
+.workspace-error button:hover {
+
+  background: rgba(75, 125, 255, .2);
+
+  transform: translateY(-1px);
+}

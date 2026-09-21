@@ -1,0 +1,413 @@
+/* ==========================================================
+   ASTRA STATUS BAR
+   Premium system information layer
+   ========================================================== */
+
+:host {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+}
+
+
+/* ==========================================================
+   MAIN CONTAINER
+   ========================================================== */
+
+.statusbar-container {
+
+  width: 100%;
+  height: 100%;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 0 16px;
+
+  box-sizing: border-box;
+
+  background:
+    linear-gradient(
+      180deg,
+      rgba(16, 23, 38, 0.98),
+      rgba(10, 16, 28, 0.98)
+    );
+
+  border-top: 1px solid rgba(255, 255, 255, 0.055);
+
+  color: #7f8ca5;
+
+  font-size: 10px;
+
+  letter-spacing: 0.02em;
+
+  overflow: hidden;
+}
+
+
+/* ==========================================================
+   LEFT
+   ========================================================== */
+
+.status-left {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 13px;
+
+  min-width: 0;
+
+  white-space: nowrap;
+}
+
+
+/* ==========================================================
+   SYSTEM STATUS
+   ========================================================== */
+
+.system-status {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 7px;
+}
+
+.status-dot {
+
+  width: 6px;
+  height: 6px;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+}
+
+.status-dot.online {
+
+  background: #27e88a;
+
+  box-shadow:
+    0 0 7px rgba(39, 232, 138, 0.75);
+
+  animation: statusPulse 2.4s ease-in-out infinite;
+}
+
+.status-label {
+
+  color: #aab5c9;
+
+  font-size: 9px;
+
+  font-weight: 700;
+
+  letter-spacing: 0.08em;
+}
+
+.status-value {
+
+  color: #55e99c;
+
+  font-size: 9px;
+
+  font-weight: 700;
+}
+
+
+/* ==========================================================
+   DIVIDER
+   ========================================================== */
+
+.status-divider {
+
+  width: 1px;
+
+  height: 14px;
+
+  flex-shrink: 0;
+
+  background: rgba(255, 255, 255, 0.09);
+}
+
+
+/* ==========================================================
+   BACKEND CONNECTION
+   ========================================================== */
+
+.connection-status {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 6px;
+
+  color: #71809a;
+
+  white-space: nowrap;
+}
+
+.connection-status .material-symbols-rounded {
+
+  font-size: 14px;
+
+  color: #6d91e8;
+}
+
+
+/* ==========================================================
+   CENTER
+   ========================================================== */
+
+.status-center {
+
+  position: absolute;
+
+  left: 50%;
+
+  transform: translateX(-50%);
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 18px;
+
+  white-space: nowrap;
+}
+
+
+/* ==========================================================
+   SERVICE
+   ========================================================== */
+
+.service {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 6px;
+}
+
+.service-indicator {
+
+  width: 5px;
+  height: 5px;
+
+  border-radius: 50%;
+}
+
+.service-indicator.online {
+
+  background: #35df91;
+
+  box-shadow:
+    0 0 6px rgba(53, 223, 145, 0.6);
+}
+
+.service-indicator.waiting {
+
+  background: #74839c;
+}
+
+.service-name {
+
+  color: #66748d;
+
+  font-size: 8px;
+
+  font-weight: 700;
+
+  letter-spacing: 0.08em;
+}
+
+.service-state {
+
+  color: #a0abc0;
+
+  font-size: 8px;
+
+  font-weight: 600;
+}
+
+
+/* ==========================================================
+   RIGHT
+   ========================================================== */
+
+.status-right {
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: flex-end;
+
+  gap: 13px;
+
+  min-width: 0;
+
+  white-space: nowrap;
+}
+
+
+/* ==========================================================
+   LATENCY
+   ========================================================== */
+
+.latency {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 5px;
+
+  color: #68758d;
+}
+
+.latency .material-symbols-rounded {
+
+  font-size: 13px;
+
+  color: #637da9;
+}
+
+.latency strong {
+
+  color: #a1adc1;
+
+  font-size: 9px;
+}
+
+
+/* ==========================================================
+   ENVIRONMENT
+   ========================================================== */
+
+.environment {
+
+  padding: 3px 7px;
+
+  border-radius: 5px;
+
+  background: rgba(108, 137, 194, 0.08);
+
+  border: 1px solid rgba(108, 137, 194, 0.12);
+
+  color: #7788a8;
+
+  font-size: 7px;
+
+  font-weight: 700;
+
+  letter-spacing: 0.09em;
+}
+
+
+/* ==========================================================
+   VERSION
+   ========================================================== */
+
+.version {
+
+  color: #56647b;
+
+  font-size: 8px;
+
+  font-weight: 600;
+}
+
+
+/* ==========================================================
+   ANIMATION
+   ========================================================== */
+
+@keyframes statusPulse {
+
+  0%,
+  100% {
+
+    opacity: 1;
+
+    transform: scale(1);
+
+  }
+
+  50% {
+
+    opacity: 0.45;
+
+    transform: scale(0.8);
+
+  }
+
+}
+
+
+/* ==========================================================
+   RESPONSIVE
+   ========================================================== */
+
+@media (max-width: 1100px) {
+
+  .status-center {
+
+    gap: 10px;
+  }
+
+  .service-name {
+
+    display: none;
+  }
+
+}
+
+
+@media (max-width: 850px) {
+
+  .connection-status,
+  .latency,
+  .environment {
+
+    display: none;
+  }
+
+  .status-center {
+
+    position: static;
+
+    transform: none;
+
+    margin-left: auto;
+
+    margin-right: auto;
+  }
+
+}
+
+
+@media (max-width: 600px) {
+
+  .status-center {
+
+    display: none;
+  }
+
+  .status-left {
+
+    margin-right: auto;
+  }
+
+  .status-right {
+
+    margin-left: auto;
+  }
+
+}

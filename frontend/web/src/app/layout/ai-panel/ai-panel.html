@@ -1,0 +1,289 @@
+<aside class="ai-dock">
+
+  <!-- HEADER -->
+  <header class="ai-header">
+
+    <div class="ai-identity">
+
+      <div class="ai-orb">
+        <span></span>
+      </div>
+
+      <div class="ai-title-group">
+        <div class="ai-title-row">
+          <h2>ASTRA</h2>
+
+          <span class="status-badge">
+            <span class="status-dot"></span>
+            ONLINE
+          </span>
+        </div>
+
+        <p>Intelligence Dock</p>
+      </div>
+
+    </div>
+
+    <button
+      class="dock-action"
+      type="button"
+      title="AI options"
+      (click)="toggleMenu()">
+
+      <span class="material-symbols-rounded">
+        more_horiz
+      </span>
+
+    </button>
+
+  </header>
+
+
+  <!-- CONTEXT -->
+  <section class="context-section">
+
+    <div class="section-label">
+      <span>ACTIVE CONTEXT</span>
+
+      <span class="context-indicator">
+        <span></span>
+        SYNC
+      </span>
+    </div>
+
+    <div class="context-card">
+
+      <div class="context-icon">
+        <span class="material-symbols-rounded">
+          dashboard
+        </span>
+      </div>
+
+      <div class="context-content">
+
+        <strong>
+          Research Workspace
+        </strong>
+
+        <span>
+          Current workspace context
+        </span>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- INTELLIGENCE -->
+  <section class="intelligence-section">
+
+    <div class="section-label">
+      <span>INTELLIGENCE</span>
+
+      <span class="live-label">
+        LIVE
+      </span>
+    </div>
+
+    <div class="intelligence-card">
+
+      <div class="intelligence-top">
+
+        <div class="signal-icon">
+          <span class="material-symbols-rounded">
+            auto_awesome
+          </span>
+        </div>
+
+        <div>
+          <strong>
+            Intelligence Feed
+          </strong>
+
+          <span>
+            Waiting for backend intelligence
+          </span>
+        </div>
+
+      </div>
+
+      <div class="intelligence-empty">
+
+        <span class="material-symbols-rounded">
+          hub
+        </span>
+
+        <p>
+          ASTRA will surface contextual insights here
+          when the intelligence services are connected.
+        </p>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- CONFIDENCE -->
+  <section class="confidence-section">
+
+    <div class="section-label">
+      <span>CONFIDENCE ENGINE</span>
+
+      <span class="engine-state">
+        STANDBY
+      </span>
+    </div>
+
+    <div class="confidence-card">
+
+      <div class="confidence-header">
+
+        <span>
+          Intelligence confidence
+        </span>
+
+        <span class="confidence-value">
+          —
+        </span>
+
+      </div>
+
+      <div class="confidence-track">
+
+        <div class="confidence-fill"></div>
+
+      </div>
+
+      <p>
+        Confidence will be calculated by ASTRA's
+        intelligence layer.
+      </p>
+
+    </div>
+
+  </section>
+
+
+  <!-- QUICK ACTIONS -->
+  <section class="quick-section">
+
+    <div class="section-label">
+      <span>QUICK ACTIONS</span>
+    </div>
+
+    <div class="quick-actions">
+
+      <button
+        type="button"
+        (click)="selectPrompt('Analyze this workspace')">
+
+        <span class="material-symbols-rounded">
+          analytics
+        </span>
+
+        <span>Analyze</span>
+
+      </button>
+
+      <button
+        type="button"
+        (click)="selectPrompt('Explain the current market context')">
+
+        <span class="material-symbols-rounded">
+          psychology
+        </span>
+
+        <span>Explain</span>
+
+      </button>
+
+      <button
+        type="button"
+        (click)="selectPrompt('Find important events')">
+
+        <span class="material-symbols-rounded">
+          event_note
+        </span>
+
+        <span>Events</span>
+
+      </button>
+
+    </div>
+
+  </section>
+
+
+  <!-- COMMAND INPUT -->
+  <footer class="ai-input-area">
+
+    <div class="input-shell">
+
+      <span class="material-symbols-rounded input-icon">
+        auto_awesome
+      </span>
+
+      <input
+        type="text"
+        [value]="prompt()"
+        (input)="onPromptInput($event)"
+        (keydown.enter)="submitPrompt()"
+        placeholder="Ask ASTRA..." />
+
+      <button
+        class="send-button"
+        type="button"
+        [disabled]="!prompt().trim()"
+        (click)="submitPrompt()">
+
+        <span class="material-symbols-rounded">
+          arrow_upward
+        </span>
+
+      </button>
+
+    </div>
+
+    <div class="input-hint">
+      <span>ENTER</span>
+      <span>Ask ASTRA about the active workspace</span>
+    </div>
+
+  </footer>
+
+
+  <!-- MENU -->
+  @if (menuOpen()) {
+
+    <div class="ai-menu">
+
+      <button type="button">
+        <span class="material-symbols-rounded">
+          tune
+        </span>
+        AI settings
+      </button>
+
+      <button type="button">
+        <span class="material-symbols-rounded">
+          history
+        </span>
+        Conversation history
+      </button>
+
+      <button type="button">
+        <span class="material-symbols-rounded">
+          refresh
+        </span>
+        Refresh intelligence
+      </button>
+
+    </div>
+
+  }
+
+</aside>

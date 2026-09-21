@@ -1,0 +1,461 @@
+/* ============================================================
+   ASTRA — DARK INTELLIGENCE THEME
+   ============================================================ */
+
+:root {
+
+  /* ==========================================================
+     BRAND
+     ========================================================== */
+
+  --color-primary: #4f8cff;
+  --color-primary-soft: #78a9ff;
+  --color-primary-glow: rgba(79, 140, 255, .28);
+
+  --color-secondary: #22d3ee;
+  --color-secondary-glow: rgba(34, 211, 238, .20);
+
+  /* ==========================================================
+     SYSTEM STATES
+     ========================================================== */
+
+  --color-success: #22c55e;
+  --color-warning: #f59e0b;
+  --color-danger: #ef4444;
+  --color-info: #38bdf8;
+
+  /* ==========================================================
+     BACKGROUND
+     ========================================================== */
+
+  --color-background: #060b16;
+  --color-background-deep: #030712;
+
+  --color-surface: #101827;
+  --color-surface-raised: #141e30;
+  --color-surface-hover: #19253a;
+
+  --color-surface-glass: rgba(15, 24, 39, .72);
+
+  /* ==========================================================
+     TEXT
+     ========================================================== */
+
+  --color-text-primary: #f3f6fb;
+  --color-text-secondary: #c4cfdf;
+  --color-text-muted: #8290a6;
+  --color-text-disabled: #536075;
+
+  /* ==========================================================
+     BORDERS
+     ========================================================== */
+
+  --color-border: rgba(148, 163, 184, .12);
+  --color-border-strong: rgba(148, 163, 184, .20);
+  --color-border-active: rgba(79, 140, 255, .42);
+
+  /* ==========================================================
+     SHADOWS
+     ========================================================== */
+
+  --shadow-sm:
+    0 4px 14px rgba(0, 0, 0, .18);
+
+  --shadow-md:
+    0 12px 35px rgba(0, 0, 0, .26);
+
+  --shadow-lg:
+    0 24px 70px rgba(0, 0, 0, .38);
+
+  --shadow-primary:
+    0 0 35px rgba(79, 140, 255, .16);
+
+  /* ==========================================================
+     RADII
+     ========================================================== */
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+
+  /* ==========================================================
+     TYPOGRAPHY
+     ========================================================== */
+
+  --font-size-xs: 10px;
+  --font-size-sm: 12px;
+  --font-size-md: 14px;
+  --font-size-lg: 18px;
+  --font-size-xl: 24px;
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  /* ==========================================================
+     MOTION
+     ========================================================== */
+
+  --motion-fast: 160ms;
+  --motion-normal: 240ms;
+  --motion-slow: 420ms;
+
+  --ease-standard:
+    cubic-bezier(.22, 1, .36, 1);
+}
+
+
+/* ============================================================
+   BASE
+   ============================================================ */
+
+html,
+body {
+  min-height: 100%;
+}
+
+html {
+  background: var(--color-background-deep);
+}
+
+body {
+
+  position: relative;
+
+  min-height: 100vh;
+
+  margin: 0;
+
+  overflow-x: hidden;
+
+  background:
+    radial-gradient(
+      circle at 50% -20%,
+      rgba(79, 140, 255, .075),
+      transparent 42%
+    ),
+    var(--color-background);
+
+  color: var(--color-text-primary);
+
+  font-family:
+    Inter,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+
+  -webkit-font-smoothing: antialiased;
+}
+
+
+/* ============================================================
+   ASTRA — PRIMARY AMBIENT INTELLIGENCE FIELD
+   ============================================================ */
+
+body::before {
+
+  content: "";
+
+  position: fixed;
+
+  inset: -35%;
+
+  z-index: 0;
+
+  pointer-events: none;
+
+  background:
+
+    radial-gradient(
+      circle at 18% 25%,
+      rgba(79, 140, 255, .13),
+      transparent 22%
+    ),
+
+    radial-gradient(
+      circle at 82% 28%,
+      rgba(34, 211, 238, .09),
+      transparent 20%
+    ),
+
+    radial-gradient(
+      circle at 55% 80%,
+      rgba(124, 58, 237, .07),
+      transparent 25%
+    ),
+
+    radial-gradient(
+      circle at 50% 50%,
+      rgba(79, 140, 255, .035),
+      transparent 35%
+    );
+
+  filter: blur(38px);
+
+  animation:
+    astraAurora
+    18s
+    ease-in-out
+    infinite
+    alternate;
+}
+
+
+/* ============================================================
+   ASTRA — TECHNICAL GRID
+   ============================================================ */
+
+body::after {
+
+  content: "";
+
+  position: fixed;
+
+  inset: 0;
+
+  z-index: 0;
+
+  pointer-events: none;
+
+  background-image:
+
+    linear-gradient(
+      rgba(148, 163, 184, .024) 1px,
+      transparent 1px
+    ),
+
+    linear-gradient(
+      90deg,
+      rgba(148, 163, 184, .024) 1px,
+      transparent 1px
+    );
+
+  background-size:
+    70px 70px;
+
+  mask-image:
+    linear-gradient(
+      to bottom,
+      transparent,
+      black 18%,
+      black 82%,
+      transparent
+    );
+
+  animation:
+    astraGridFlow
+    35s
+    linear
+    infinite;
+}
+
+
+/* ============================================================
+   APPLICATION LAYERS
+   ============================================================ */
+
+app-root {
+
+  position: relative;
+
+  display: block;
+
+  min-height: 100vh;
+
+  isolation: isolate;
+}
+
+
+/* ============================================================
+   APP SHELL
+   ============================================================ */
+
+.app-shell {
+
+  position: relative;
+
+  z-index: 2;
+
+  min-height: 100vh;
+}
+
+
+/* ============================================================
+   MAIN APPLICATION REGIONS
+   ============================================================ */
+
+.topbar,
+.sidebar,
+.workspace {
+
+  position: relative;
+
+  z-index: 3;
+}
+
+
+/* ============================================================
+   GLASS SURFACE
+   ============================================================ */
+
+.astra-glass {
+
+  background:
+    linear-gradient(
+      135deg,
+      rgba(255, 255, 255, .035),
+      rgba(255, 255, 255, .012)
+    ),
+    var(--color-surface-glass);
+
+  border:
+    1px solid
+    var(--color-border);
+
+  backdrop-filter:
+    blur(18px)
+    saturate(130%);
+
+  -webkit-backdrop-filter:
+    blur(18px)
+    saturate(130%);
+
+  box-shadow:
+    var(--shadow-md);
+}
+
+
+/* ============================================================
+   ASTRA GLOW BORDER
+   ============================================================ */
+
+.astra-glow-border {
+
+  border:
+    1px solid
+    rgba(79, 140, 255, .16);
+
+  box-shadow:
+    0 0 0 1px rgba(79, 140, 255, .025),
+    0 0 30px rgba(79, 140, 255, .07);
+}
+
+
+/* ============================================================
+   ASTRA SPEAKING FIELD
+   ============================================================ */
+
+.astra-speaking-field {
+
+  position: fixed;
+
+  inset: -15%;
+
+  z-index: 1;
+
+  pointer-events: none;
+
+  background:
+
+    radial-gradient(
+      circle at 50% 50%,
+      rgba(79, 140, 255, .16),
+      transparent 24%
+    ),
+
+    radial-gradient(
+      circle at 30% 50%,
+      rgba(34, 211, 238, .08),
+      transparent 25%
+    ),
+
+    radial-gradient(
+      circle at 70% 50%,
+      rgba(124, 58, 237, .06),
+      transparent 25%
+    );
+
+  filter: blur(45px);
+
+  animation:
+    astraIntelligenceBreath
+    2.2s
+    ease-in-out
+    infinite,
+    astraVoiceField
+    5s
+    ease-in-out
+    infinite;
+}
+
+
+/* ============================================================
+   SCROLLBAR
+   ============================================================ */
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background:
+    rgba(255, 255, 255, .015);
+}
+
+::-webkit-scrollbar-thumb {
+
+  background:
+    rgba(148, 163, 184, .16);
+
+  border-radius:
+    999px;
+
+  transition:
+    background
+    .2s
+    ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+
+  background:
+    rgba(79, 140, 255, .35);
+}
+
+
+/* ============================================================
+   SELECTION
+   ============================================================ */
+
+::selection {
+
+  background:
+    rgba(79, 140, 255, .28);
+
+  color:
+    var(--color-text-primary);
+}
+
+
+/* ============================================================
+   REDUCED MOTION
+   ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+
+    animation-duration: .01ms !important;
+
+    animation-iteration-count: 1 !important;
+
+    scroll-behavior: auto !important;
+  }
+}

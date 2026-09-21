@@ -1,0 +1,254 @@
+/* ============================================================
+   ASTRA — MARKET INTELLIGENCE VISIBILITY HOTFIX
+   ============================================================ */
+
+/* Remove accidental page-wide dimming */
+html,
+body {
+  opacity: 1 !important;
+  filter: none !important;
+}
+
+/* Main application containers */
+app-root,
+.app-shell,
+.app-shell *,
+.content,
+.workspace,
+.workspace * {
+  opacity: 1;
+}
+
+/* Prevent accidental dark overlays */
+.app-shell::before,
+.app-shell::after,
+.workspace::before,
+.workspace::after,
+.content::before,
+.content::after {
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------
+   PAGE TEXT VISIBILITY
+   ------------------------------------------------------------ */
+
+.workspace {
+  color: rgba(255, 255, 255, 0.92) !important;
+}
+
+.workspace h1,
+.workspace h2,
+.workspace h3,
+.workspace h4,
+.workspace h5,
+.workspace h6 {
+  color: rgba(255, 255, 255, 0.94) !important;
+  opacity: 1 !important;
+}
+
+.workspace p,
+.workspace span,
+.workspace label,
+.workspace small {
+  opacity: 1 !important;
+}
+
+.workspace .subtitle,
+.workspace .description,
+.workspace .muted,
+.workspace .secondary-text {
+  color: rgba(203, 213, 225, 0.72) !important;
+  opacity: 1 !important;
+}
+
+/* ------------------------------------------------------------
+   MARKET INTELLIGENCE CARDS
+   ------------------------------------------------------------ */
+
+.market-card,
+.index-card,
+.market-index-card,
+.market-card *,
+.index-card *,
+.market-index-card * {
+  opacity: 1 !important;
+}
+
+.market-card,
+.index-card,
+.market-index-card {
+  background: rgba(15, 23, 42, 0.72) !important;
+  border: 1px solid rgba(96, 165, 250, 0.16) !important;
+  color: rgba(255, 255, 255, 0.92) !important;
+}
+
+/* Card headings */
+.market-card h3,
+.market-card h4,
+.index-card h3,
+.index-card h4,
+.market-index-card h3,
+.market-index-card h4 {
+  color: rgba(255, 255, 255, 0.94) !important;
+}
+
+/* Card secondary information */
+.market-card p,
+.market-card span,
+.index-card p,
+.index-card span,
+.market-index-card p,
+.market-index-card span {
+  color: rgba(203, 213, 225, 0.75) !important;
+}
+
+/* ------------------------------------------------------------
+   MARKET METRICS
+   ------------------------------------------------------------ */
+
+.market-card .metric,
+.index-card .metric,
+.market-index-card .metric {
+  color: rgba(255, 255, 255, 0.95) !important;
+  opacity: 1 !important;
+}
+
+.market-card .metric-label,
+.index-card .metric-label,
+.market-index-card .metric-label {
+  color: rgba(148, 163, 184, 0.9) !important;
+  opacity: 1 !important;
+}
+
+/* ------------------------------------------------------------
+   ICON / CHART CONTAINERS
+   ------------------------------------------------------------ */
+
+.market-card .icon,
+.index-card .icon,
+.market-index-card .icon {
+  opacity: 1 !important;
+}
+
+/* ------------------------------------------------------------
+   STATUS / BADGES
+   ------------------------------------------------------------ */
+
+.market-status,
+.status-badge,
+.market-ready,
+.readiness-badge {
+  opacity: 1 !important;
+  color: rgba(226, 232, 240, 0.9) !important;
+}
+
+/* ------------------------------------------------------------
+   DIVIDERS
+   ------------------------------------------------------------ */
+
+.workspace hr,
+.market-card hr,
+.index-card hr {
+  opacity: 1 !important;
+  border-color: rgba(148, 163, 184, 0.16) !important;
+}
+
+/* ------------------------------------------------------------
+   BUTTONS / ACTIONS
+   ------------------------------------------------------------ */
+
+.workspace button {
+  opacity: 1 !important;
+}
+
+.workspace button span {
+  opacity: 1 !important;
+}
+
+/* ------------------------------------------------------------
+   REMOVE COMMON ACCIDENTAL DIMMING CLASSES
+   ------------------------------------------------------------ */
+
+.workspace .loading,
+.workspace .loading-overlay,
+.workspace .page-overlay,
+.workspace .screen-overlay,
+.workspace .backdrop,
+.workspace .dim,
+.workspace .disabled-overlay {
+  opacity: 1 !important;
+}
+
+/* ------------------------------------------------------------
+   ANGULAR MATERIAL / GLASS SURFACES
+   ------------------------------------------------------------ */
+
+.workspace .mat-mdc-card,
+.workspace mat-card {
+  opacity: 1 !important;
+  color: rgba(255, 255, 255, 0.92) !important;
+}
+
+.workspace .mat-mdc-card-title,
+.workspace .mat-mdc-card-subtitle {
+  opacity: 1 !important;
+}
+
+.workspace .mat-mdc-card-title {
+  color: rgba(255, 255, 255, 0.95) !important;
+}
+
+.workspace .mat-mdc-card-subtitle {
+  color: rgba(203, 213, 225, 0.72) !important;
+}
+
+/* ------------------------------------------------------------
+   IMPORTANT — NEVER DIM WHOLE WORKSPACE
+   ------------------------------------------------------------ */
+
+.workspace {
+  opacity: 1 !important;
+  filter: none !important;
+  visibility: visible !important;
+}
+
+.workspace > * {
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+/* Keep glass effect without making content unreadable */
+.glass,
+.glass-card,
+.glass-panel {
+  opacity: 1 !important;
+}
+
+/* ------------------------------------------------------------
+   ASTRA MARKET DATA EMPTY STATE
+   ------------------------------------------------------------ */
+
+.market-data-unavailable,
+.data-unavailable,
+.awaiting-price,
+.empty-state {
+  color: rgba(203, 213, 225, 0.68) !important;
+  opacity: 1 !important;
+}
+
+/* ------------------------------------------------------------
+   FINAL SAFETY
+   ------------------------------------------------------------ */
+
+.workspace * {
+  text-shadow: none;
+}
+
+.workspace .text-white {
+  color: rgba(255, 255, 255, 0.95) !important;
+}
+
+.workspace .text-muted {
+  color: rgba(203, 213, 225, 0.72) !important;
+}

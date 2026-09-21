@@ -1,0 +1,133 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.page-header {
+  position: relative;
+  width: 100%;
+  margin-bottom: 24px;
+}
+
+.page-header::after {
+  content: '';
+
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -12px;
+
+  height: 1px;
+
+  background: linear-gradient(
+    90deg,
+    rgba(79, 140, 255, 0.28),
+    rgba(79, 140, 255, 0.08),
+    transparent 75%
+  );
+
+  pointer-events: none;
+}
+
+.page-header-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  min-height: 62px;
+
+  gap: 24px;
+}
+
+.page-header-text {
+  min-width: 0;
+}
+
+.page-header h1 {
+  margin: 0;
+
+  color: var(--color-text-primary);
+
+  font-size: clamp(1.6rem, 2vw, 2rem);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.2;
+
+  letter-spacing: var(--letter-spacing-tight);
+}
+
+.page-header p {
+  margin: 7px 0 0;
+
+  color: var(--color-text-muted);
+
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-md);
+
+  max-width: 700px;
+}
+
+.page-header-actions {
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+
+  flex-shrink: 0;
+}
+
+/* ==========================================================
+   Premium Accent
+   ========================================================== */
+
+.page-header-text::before {
+  content: '';
+
+  display: block;
+
+  width: 32px;
+  height: 3px;
+
+  margin-bottom: 10px;
+
+  border-radius: 999px;
+
+  background: var(--gradient-primary);
+
+  box-shadow: 0 0 14px var(--glow-primary);
+}
+
+/* ==========================================================
+   Responsive
+   ========================================================== */
+
+@media (max-width: 768px) {
+  .page-header-content {
+    align-items: flex-start;
+    flex-direction: column;
+
+    gap: 16px;
+  }
+
+  .page-header-actions {
+    width: 100%;
+  }
+
+  .page-header h1 {
+    font-size: 1.5rem;
+  }
+
+  .page-header {
+    margin-bottom: 20px;
+  }
+}
+
+/* ==========================================================
+   Reduced Motion
+   ========================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .page-header::after {
+    transition: none;
+  }
+}

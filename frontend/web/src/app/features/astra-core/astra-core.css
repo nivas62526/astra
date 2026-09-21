@@ -1,0 +1,436 @@
+:host {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.astra-stage {
+  position: relative;
+
+  width: 100%;
+  height: 100%;
+  min-height: 600px;
+
+  overflow: hidden;
+
+  background:
+    radial-gradient(
+      ellipse at 50% 55%,
+      rgba(255, 132, 0, 0.14),
+      transparent 22%
+    ),
+    radial-gradient(
+      ellipse at 50% 48%,
+      rgba(24, 91, 255, 0.16),
+      transparent 48%
+    ),
+    #020712;
+
+  isolation: isolate;
+}
+
+
+/* ==========================================================
+   SPACE
+========================================================== */
+
+.space-field {
+  position: absolute;
+  inset: 0;
+
+  background:
+    radial-gradient(
+      circle at 15% 20%,
+      rgba(45, 115, 255, 0.08),
+      transparent 20%
+    ),
+    radial-gradient(
+      circle at 85% 70%,
+      rgba(255, 145, 0, 0.07),
+      transparent 20%
+    );
+
+  pointer-events: none;
+}
+
+
+/* ==========================================================
+   ENERGY CLOUDS
+========================================================== */
+
+.energy-cloud {
+  position: absolute;
+
+  width: 500px;
+  height: 500px;
+
+  border-radius: 50%;
+
+  filter: blur(100px);
+
+  pointer-events: none;
+
+  opacity: 0.12;
+}
+
+.energy-cloud-one {
+  left: 28%;
+  top: 15%;
+
+  background: #176cff;
+}
+
+.energy-cloud-two {
+  right: 15%;
+  bottom: 10%;
+
+  background: #ff8700;
+}
+
+
+/* ==========================================================
+   THREE.JS
+========================================================== */
+
+.astra-canvas {
+  position: absolute;
+
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  z-index: 2;
+}
+
+
+/* ==========================================================
+   ASTRA TITLE
+========================================================== */
+
+.astra-title {
+  position: absolute;
+
+  top: 42px;
+  left: 48px;
+
+  z-index: 10;
+
+  pointer-events: none;
+}
+
+.title-kicker {
+  margin-bottom: 7px;
+
+  font-size: 9px;
+
+  letter-spacing: 0.45em;
+
+  color: rgba(150, 180, 225, 0.55);
+}
+
+.title-main {
+  font-size: clamp(22px, 2vw, 34px);
+
+  font-weight: 300;
+
+  letter-spacing: 0.18em;
+
+  color: rgba(231, 239, 252, 0.94);
+
+  text-shadow:
+    0 0 20px rgba(73, 139, 255, 0.25);
+}
+
+.title-sub {
+  margin-top: 8px;
+
+  font-size: 7px;
+
+  letter-spacing: 0.35em;
+
+  color: rgba(155, 177, 211, 0.42);
+}
+
+
+/* ==========================================================
+   CORE IDENTITY
+========================================================== */
+
+.core-identity {
+  position: absolute;
+
+  left: 50%;
+  top: 51%;
+
+  transform:
+    translate(-50%, -50%);
+
+  z-index: 8;
+
+  text-align: center;
+
+  pointer-events: none;
+
+  mix-blend-mode: screen;
+}
+
+.core-name {
+  font-size: clamp(22px, 2.8vw, 46px);
+
+  font-weight: 600;
+
+  letter-spacing: 0.32em;
+
+  padding-left: 0.32em;
+
+  color: #ffad32;
+
+  text-shadow:
+    0 0 8px rgba(255, 154, 0, 1),
+    0 0 25px rgba(255, 132, 0, 0.8),
+    0 0 60px rgba(255, 100, 0, 0.45);
+}
+
+.core-description {
+  margin-top: 8px;
+
+  font-size: 7px;
+
+  letter-spacing: 0.42em;
+
+  color: rgba(218, 230, 250, 0.55);
+}
+
+
+/* ==========================================================
+   HOLOGRAPHIC LABELS
+========================================================== */
+
+.holo-label {
+  position: absolute;
+
+  z-index: 10;
+
+  display: flex;
+  align-items: center;
+
+  gap: 9px;
+
+  font-size: 7px;
+
+  letter-spacing: 0.28em;
+
+  color: rgba(144, 190, 255, 0.7);
+
+  text-shadow:
+    0 0 12px rgba(64, 139, 255, 0.5);
+
+  pointer-events: none;
+}
+
+.label-line {
+  width: 25px;
+  height: 1px;
+
+  background:
+    linear-gradient(
+      90deg,
+      transparent,
+      rgba(75, 157, 255, 0.8)
+    );
+
+  box-shadow:
+    0 0 8px rgba(75, 157, 255, 0.7);
+}
+
+.context {
+  top: 32%;
+  right: 18%;
+}
+
+.reasoning {
+  top: 28%;
+  left: 20%;
+}
+
+.memory {
+  bottom: 32%;
+  right: 19%;
+}
+
+.knowledge {
+  bottom: 28%;
+  left: 18%;
+}
+
+.action {
+  top: 52%;
+  right: 10%;
+}
+
+
+/* ==========================================================
+   HOLOGRAPHIC FLOOR
+========================================================== */
+
+.holo-floor {
+  position: absolute;
+
+  left: 50%;
+  bottom: 4%;
+
+  width: 62%;
+  height: 130px;
+
+  transform:
+    translateX(-50%)
+    perspective(500px)
+    rotateX(65deg);
+
+  z-index: 1;
+
+  pointer-events: none;
+}
+
+.floor-ring {
+  position: absolute;
+
+  left: 50%;
+  top: 50%;
+
+  transform:
+    translate(-50%, -50%);
+
+  border-radius: 50%;
+
+  border: 1px solid rgba(56, 135, 255, 0.4);
+
+  box-shadow:
+    0 0 20px rgba(34, 108, 255, 0.2),
+    inset 0 0 20px rgba(255, 145, 0, 0.08);
+}
+
+.ring-one {
+  width: 90%;
+  height: 90%;
+}
+
+.ring-two {
+  width: 68%;
+  height: 68%;
+
+  border-color: rgba(255, 157, 0, 0.5);
+}
+
+.ring-three {
+  width: 40%;
+  height: 40%;
+
+  border-color: rgba(86, 160, 255, 0.55);
+}
+
+
+/* ==========================================================
+   COMMAND
+========================================================== */
+
+.astra-command {
+  position: absolute;
+
+  z-index: 20;
+
+  left: 50%;
+  bottom: 22px;
+
+  transform: translateX(-50%);
+
+  width: min(520px, 65%);
+
+  height: 42px;
+
+  display: flex;
+  align-items: center;
+
+  gap: 12px;
+
+  padding: 0 15px;
+
+  border:
+    1px solid
+    rgba(72, 142, 255, 0.3);
+
+  background:
+    rgba(3, 11, 25, 0.55);
+
+  backdrop-filter: blur(18px);
+
+  box-shadow:
+    0 0 30px rgba(30, 100, 255, 0.08),
+    inset 0 0 25px rgba(30, 100, 255, 0.05);
+}
+
+.command-symbol {
+  color: #ff9d00;
+
+  font-size: 17px;
+
+  text-shadow:
+    0 0 10px rgba(255, 157, 0, 0.9);
+}
+
+.command-text {
+  flex: 1;
+
+  font-size: 9px;
+
+  letter-spacing: 0.1em;
+
+  color: rgba(165, 190, 226, 0.55);
+}
+
+.command-key {
+  font-size: 7px;
+
+  letter-spacing: 0.2em;
+
+  color: rgba(130, 157, 196, 0.35);
+}
+
+
+/* ==========================================================
+   RESPONSIVE
+========================================================== */
+
+@media (max-width: 1000px) {
+
+  .astra-title {
+    left: 25px;
+    top: 25px;
+  }
+
+  .holo-label {
+    display: none;
+  }
+
+  .astra-command {
+    width: 75%;
+  }
+
+}
+
+@media (max-width: 650px) {
+
+  .astra-title {
+    left: 18px;
+  }
+
+  .title-main {
+    font-size: 20px;
+  }
+
+  .astra-command {
+    width: calc(100% - 30px);
+  }
+
+}

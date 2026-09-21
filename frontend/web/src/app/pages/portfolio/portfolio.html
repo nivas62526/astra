@@ -1,0 +1,574 @@
+<div class="portfolio-page">
+
+  <!-- =========================================================
+       PAGE HEADER
+       ========================================================= -->
+
+  <app-page-header
+    title="Portfolio Intelligence"
+    subtitle="Unified portfolio visibility, exposure analysis and ASTRA risk intelligence.">
+  </app-page-header>
+
+
+  <!-- =========================================================
+       PORTFOLIO STATUS
+       ========================================================= -->
+
+  <section class="portfolio-status">
+
+    <div class="status-copy">
+
+      <span class="eyebrow">
+        PORTFOLIO OVERVIEW
+      </span>
+
+      <h2>
+        Portfolio Monitor
+      </h2>
+
+      <p>
+        Connect your portfolio data to let ASTRA evaluate
+        exposure, concentration, risk and market context.
+      </p>
+
+    </div>
+
+    <div class="data-state">
+
+      <span class="state-dot"></span>
+
+      <div>
+        <strong>PORTFOLIO DATA</strong>
+        <small>Awaiting connection</small>
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- =========================================================
+       PORTFOLIO SUMMARY
+       ========================================================= -->
+
+  <section class="summary-grid">
+
+    <article class="summary-card">
+
+      <div class="summary-icon">
+        <span class="material-symbols-rounded">
+          account_balance
+        </span>
+      </div>
+
+      <div class="summary-content">
+
+        <span>Portfolio Value</span>
+
+        <strong>—</strong>
+
+        <small>
+          Awaiting portfolio data
+        </small>
+
+      </div>
+
+    </article>
+
+
+    <article class="summary-card">
+
+      <div class="summary-icon">
+        <span class="material-symbols-rounded">
+          trending_up
+        </span>
+      </div>
+
+      <div class="summary-content">
+
+        <span>Day P&amp;L</span>
+
+        <strong>—</strong>
+
+        <small>
+          No market-linked positions
+        </small>
+
+      </div>
+
+    </article>
+
+
+    <article class="summary-card">
+
+      <div class="summary-icon">
+        <span class="material-symbols-rounded">
+          pie_chart
+        </span>
+      </div>
+
+      <div class="summary-content">
+
+        <span>Exposure</span>
+
+        <strong>—</strong>
+
+        <small>
+          Awaiting position analysis
+        </small>
+
+      </div>
+
+    </article>
+
+
+    <article class="summary-card">
+
+      <div class="summary-icon">
+        <span class="material-symbols-rounded">
+          shield
+        </span>
+      </div>
+
+      <div class="summary-content">
+
+        <span>Risk Status</span>
+
+        <strong>STANDBY</strong>
+
+        <small>
+          Risk engine awaiting data
+        </small>
+
+      </div>
+
+    </article>
+
+  </section>
+
+
+  <!-- =========================================================
+       HOLDINGS + EXPOSURE
+       ========================================================= -->
+
+  <section class="portfolio-grid">
+
+
+    <!-- HOLDINGS -->
+
+    <article class="panel holdings-panel">
+
+      <div class="panel-header">
+
+        <div>
+
+          <span class="eyebrow">
+            POSITIONS
+          </span>
+
+          <h2>
+            Holdings &amp; Positions
+          </h2>
+
+        </div>
+
+        <button class="panel-action">
+          <span class="material-symbols-rounded">
+            tune
+          </span>
+
+          Configure
+        </button>
+
+      </div>
+
+
+      <div class="empty-state">
+
+        <div class="empty-icon">
+
+          <span class="material-symbols-rounded">
+            inventory_2
+          </span>
+
+        </div>
+
+        <h3>
+          No portfolio data connected
+        </h3>
+
+        <p>
+          ASTRA will display holdings, quantities, average prices,
+          current values and position-level intelligence here
+          once portfolio data becomes available.
+        </p>
+
+        <span class="empty-status">
+          DATA SOURCE REQUIRED
+        </span>
+
+      </div>
+
+    </article>
+
+
+    <!-- EXPOSURE -->
+
+    <article class="panel exposure-panel">
+
+      <div class="panel-header">
+
+        <div>
+
+          <span class="eyebrow">
+            EXPOSURE
+          </span>
+
+          <h2>
+            Portfolio Allocation
+          </h2>
+
+        </div>
+
+        <span class="standby-badge">
+          STANDBY
+        </span>
+
+      </div>
+
+
+      <div class="allocation-empty">
+
+        <div class="allocation-ring">
+
+          <span>
+            —
+          </span>
+
+        </div>
+
+        <div class="allocation-copy">
+
+          <strong>
+            Exposure unavailable
+          </strong>
+
+          <p>
+            Allocation will be calculated across
+            connected positions and instruments.
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <div class="allocation-list">
+
+        <div class="allocation-row">
+
+          <span>
+            Equity
+          </span>
+
+          <strong>—</strong>
+
+        </div>
+
+        <div class="allocation-row">
+
+          <span>
+            Index F&amp;O
+          </span>
+
+          <strong>—</strong>
+
+        </div>
+
+        <div class="allocation-row">
+
+          <span>
+            Cash
+          </span>
+
+          <strong>—</strong>
+
+        </div>
+
+      </div>
+
+    </article>
+
+  </section>
+
+
+  <!-- =========================================================
+       ASTRA RISK INTELLIGENCE
+       ========================================================= -->
+
+  <section class="risk-section">
+
+    <div class="section-header">
+
+      <div>
+
+        <span class="eyebrow">
+          ASTRA INTELLIGENCE
+        </span>
+
+        <h2>
+          Portfolio Risk Intelligence
+        </h2>
+
+      </div>
+
+      <span class="engine-badge">
+        ENGINE STANDBY
+      </span>
+
+    </div>
+
+
+    <div class="risk-grid">
+
+
+      <!-- CONCENTRATION -->
+
+      <article class="risk-card">
+
+        <div class="risk-icon">
+
+          <span class="material-symbols-rounded">
+            pie_chart_outline
+          </span>
+
+        </div>
+
+        <div class="risk-content">
+
+          <span>
+            Concentration
+          </span>
+
+          <strong>
+            —
+          </strong>
+
+          <small>
+            Position concentration analysis
+          </small>
+
+        </div>
+
+      </article>
+
+
+      <!-- VOLATILITY -->
+
+      <article class="risk-card">
+
+        <div class="risk-icon">
+
+          <span class="material-symbols-rounded">
+            show_chart
+          </span>
+
+        </div>
+
+        <div class="risk-content">
+
+          <span>
+            Portfolio Volatility
+          </span>
+
+          <strong>
+            —
+          </strong>
+
+          <small>
+            Risk-adjusted volatility
+          </small>
+
+        </div>
+
+      </article>
+
+
+      <!-- DRAWDOWN -->
+
+      <article class="risk-card">
+
+        <div class="risk-icon">
+
+          <span class="material-symbols-rounded">
+            south
+          </span>
+
+        </div>
+
+        <div class="risk-content">
+
+          <span>
+            Drawdown
+          </span>
+
+          <strong>
+            —
+          </strong>
+
+          <small>
+            Portfolio drawdown monitoring
+          </small>
+
+        </div>
+
+      </article>
+
+
+      <!-- F&O -->
+
+      <article class="risk-card">
+
+        <div class="risk-icon">
+
+          <span class="material-symbols-rounded">
+            query_stats
+          </span>
+
+        </div>
+
+        <div class="risk-content">
+
+          <span>
+            F&amp;O Exposure
+          </span>
+
+          <strong>
+            —
+          </strong>
+
+          <small>
+            Index derivatives exposure
+          </small>
+
+        </div>
+
+      </article>
+
+    </div>
+
+  </section>
+
+
+  <!-- =========================================================
+       ASTRA DECISION CONTEXT
+       ========================================================= -->
+
+  <section class="decision-panel">
+
+    <div class="decision-header">
+
+      <div class="decision-title">
+
+        <div class="astra-icon">
+
+          <span class="material-symbols-rounded">
+            auto_awesome
+          </span>
+
+        </div>
+
+        <div>
+
+          <span class="eyebrow">
+            ASTRA DECISION CONTEXT
+          </span>
+
+          <h2>
+            Portfolio-Aware Intelligence
+          </h2>
+
+        </div>
+
+      </div>
+
+      <span class="decision-state">
+        WAITING FOR DATA
+      </span>
+
+    </div>
+
+
+    <div class="decision-body">
+
+      <div class="decision-message">
+
+        <span class="material-symbols-rounded">
+          psychology
+        </span>
+
+        <div>
+
+          <strong>
+            Portfolio context is not available yet
+          </strong>
+
+          <p>
+            Once connected, ASTRA can evaluate portfolio exposure
+            alongside market structure, index futures &amp; options,
+            risk conditions and validated trading intelligence.
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <div class="context-grid">
+
+        <div>
+          <span>Exposure Context</span>
+          <strong>—</strong>
+        </div>
+
+        <div>
+          <span>Risk Context</span>
+          <strong>—</strong>
+        </div>
+
+        <div>
+          <span>Market Context</span>
+          <strong>—</strong>
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- =========================================================
+       FOOTER
+       ========================================================= -->
+
+  <footer class="portfolio-footer">
+
+    <div>
+
+      <span class="material-symbols-rounded">
+        info
+      </span>
+
+      ASTRA will not infer portfolio risk without validated
+      position and market data.
+
+    </div>
+
+    <span>
+      PORTFOLIO INTELLIGENCE
+    </span>
+
+  </footer>
+
+</div>

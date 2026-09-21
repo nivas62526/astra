@@ -1,0 +1,574 @@
+<section class="dashboard">
+
+  <!-- =====================================================
+       DASHBOARD HEADER
+  ====================================================== -->
+
+  <header class="dashboard-header">
+
+    <div class="header-copy">
+      <span class="eyebrow">
+        ASTRA INTELLIGENCE
+      </span>
+
+      <h1>Dashboard</h1>
+
+      <p>
+        Your real-time intelligence overview across markets,
+        portfolio, research and system signals.
+      </p>
+    </div>
+
+    <div class="header-actions">
+
+      <button
+        class="refresh-button"
+        type="button"
+        (click)="refresh()">
+
+        <span class="material-symbols-rounded">
+          refresh
+        </span>
+
+        <span>Refresh</span>
+
+      </button>
+
+    </div>
+
+  </header>
+
+
+  <!-- =====================================================
+       CONNECTION / SYSTEM STATE
+  ====================================================== -->
+
+  <section class="system-strip">
+
+    <div class="system-main">
+
+      <div class="system-icon">
+        <span class="material-symbols-rounded">
+          hub
+        </span>
+      </div>
+
+      <div>
+        <strong>ASTRA Intelligence Layer</strong>
+
+        <span>
+          Dashboard is ready for backend intelligence
+        </span>
+      </div>
+
+    </div>
+
+    <div class="system-status">
+
+      <span class="status-dot"></span>
+
+      <span>Awaiting live data</span>
+
+    </div>
+
+  </section>
+
+
+  <!-- =====================================================
+       INTELLIGENCE OVERVIEW
+  ====================================================== -->
+
+  <section class="section">
+
+    <div class="section-heading">
+
+      <div>
+        <span class="section-eyebrow">
+          OVERVIEW
+        </span>
+
+        <h2>Intelligence at a glance</h2>
+      </div>
+
+      <span class="live-state">
+        <span></span>
+        BACKEND READY
+      </span>
+
+    </div>
+
+
+    <div class="overview-grid">
+
+      <!-- Market Regime -->
+
+      <article class="overview-card">
+
+        <div class="card-top">
+
+          <div class="card-icon market">
+            <span class="material-symbols-rounded">
+              monitoring
+            </span>
+          </div>
+
+          <span class="card-state">
+            PENDING
+          </span>
+
+        </div>
+
+        <div class="card-content">
+
+          <span class="card-label">
+            Market Regime
+          </span>
+
+          <strong>Awaiting intelligence</strong>
+
+          <p>
+            Market regime will be determined from
+            ASTRA's market intelligence engine.
+          </p>
+
+        </div>
+
+        <div class="card-footer">
+          <span>MARKET INTELLIGENCE</span>
+          <span class="material-symbols-rounded">arrow_forward</span>
+        </div>
+
+      </article>
+
+
+      <!-- Intelligence -->
+
+      <article class="overview-card featured">
+
+        <div class="card-top">
+
+          <div class="card-icon intelligence">
+            <span class="material-symbols-rounded">
+              auto_awesome
+            </span>
+          </div>
+
+          <span class="card-state">
+            STANDBY
+          </span>
+
+        </div>
+
+        <div class="card-content">
+
+          <span class="card-label">
+            ASTRA Intelligence
+          </span>
+
+          <strong>Waiting for signals</strong>
+
+          <p>
+            Contextual intelligence will appear here
+            when backend services provide analysis.
+          </p>
+
+        </div>
+
+        <div class="card-footer">
+          <span>INTELLIGENCE ENGINE</span>
+          <span class="material-symbols-rounded">arrow_forward</span>
+        </div>
+
+      </article>
+
+
+      <!-- Portfolio -->
+
+      <article class="overview-card">
+
+        <div class="card-top">
+
+          <div class="card-icon portfolio">
+            <span class="material-symbols-rounded">
+              account_balance_wallet
+            </span>
+          </div>
+
+          <span class="card-state">
+            PENDING
+          </span>
+
+        </div>
+
+        <div class="card-content">
+
+          <span class="card-label">
+            Portfolio Intelligence
+          </span>
+
+          <strong>Awaiting portfolio data</strong>
+
+          <p>
+            Portfolio exposure and risk intelligence
+            will be supplied by the backend.
+          </p>
+
+        </div>
+
+        <div class="card-footer">
+          <span>PORTFOLIO ENGINE</span>
+          <span class="material-symbols-rounded">arrow_forward</span>
+        </div>
+
+      </article>
+
+    </div>
+
+  </section>
+
+
+  <!-- =====================================================
+       MAIN INTELLIGENCE GRID
+  ====================================================== -->
+
+  <section class="intelligence-grid">
+
+
+    <!-- ===================================================
+         MARKET CONTEXT
+    ==================================================== -->
+
+    <article class="panel market-panel">
+
+      <header class="panel-header">
+
+        <div>
+
+          <span class="section-eyebrow">
+            MARKET CONTEXT
+          </span>
+
+          <h2>Market intelligence</h2>
+
+        </div>
+
+        <button
+          class="panel-action"
+          type="button">
+
+          <span class="material-symbols-rounded">
+            open_in_new
+          </span>
+
+        </button>
+
+      </header>
+
+
+      <div class="empty-state">
+
+        <div class="empty-orb">
+
+          <span class="material-symbols-rounded">
+            insights
+          </span>
+
+        </div>
+
+        <h3>Market intelligence is waiting</h3>
+
+        <p>
+          ASTRA will populate this workspace with
+          index context, market regime, volatility,
+          breadth and relevant intelligence once the
+          market intelligence services are connected.
+        </p>
+
+        <div class="data-flow">
+
+          <span>MARKET DATA</span>
+
+          <span class="material-symbols-rounded">
+            east
+          </span>
+
+          <span>ASTRA ENGINE</span>
+
+          <span class="material-symbols-rounded">
+            east
+          </span>
+
+          <span>INSIGHT</span>
+
+        </div>
+
+      </div>
+
+    </article>
+
+
+    <!-- ===================================================
+         SIGNALS
+    ==================================================== -->
+
+    <article class="panel signals-panel">
+
+      <header class="panel-header">
+
+        <div>
+
+          <span class="section-eyebrow">
+            ASTRA SIGNALS
+          </span>
+
+          <h2>Intelligence feed</h2>
+
+        </div>
+
+        <span class="feed-status">
+          LIVE
+        </span>
+
+      </header>
+
+
+      <div class="signal-empty">
+
+        <div class="signal-icon">
+
+          <span class="material-symbols-rounded">
+            radar
+          </span>
+
+        </div>
+
+        <h3>No intelligence signals yet</h3>
+
+        <p>
+          Signals generated by ASTRA's intelligence
+          and confidence engines will appear here.
+        </p>
+
+      </div>
+
+    </article>
+
+  </section>
+
+
+  <!-- =====================================================
+       KNOWLEDGE + SYSTEM
+  ====================================================== -->
+
+  <section class="bottom-grid">
+
+
+    <!-- Knowledge -->
+
+    <article class="panel knowledge-panel">
+
+      <header class="panel-header">
+
+        <div>
+
+          <span class="section-eyebrow">
+            KNOWLEDGE CORRELATION
+          </span>
+
+          <h2>Context engine</h2>
+
+        </div>
+
+        <span class="engine-badge">
+          KCE
+        </span>
+
+      </header>
+
+
+      <div class="knowledge-content">
+
+        <div class="knowledge-visual">
+
+          <div class="node node-main">
+            <span class="material-symbols-rounded">
+              hub
+            </span>
+          </div>
+
+          <div class="node node-one">
+            <span class="material-symbols-rounded">
+              newspaper
+            </span>
+          </div>
+
+          <div class="node node-two">
+            <span class="material-symbols-rounded">
+              show_chart
+            </span>
+          </div>
+
+          <div class="node node-three">
+            <span class="material-symbols-rounded">
+              public
+            </span>
+          </div>
+
+          <div class="connection connection-one"></div>
+          <div class="connection connection-two"></div>
+          <div class="connection connection-three"></div>
+
+        </div>
+
+
+        <div class="knowledge-copy">
+
+          <strong>
+            Knowledge Correlation Engine
+          </strong>
+
+          <p>
+            ASTRA will correlate news, financials,
+            technical context, sectors, macro events
+            and other knowledge sources into a unified
+            intelligence layer.
+          </p>
+
+          <span class="coming-state">
+            Waiting for backend knowledge services
+          </span>
+
+        </div>
+
+      </div>
+
+    </article>
+
+
+    <!-- System -->
+
+    <article class="panel system-panel">
+
+      <header class="panel-header">
+
+        <div>
+
+          <span class="section-eyebrow">
+            SYSTEM
+          </span>
+
+          <h2>ASTRA services</h2>
+
+        </div>
+
+        <span class="system-online">
+          ONLINE
+        </span>
+
+      </header>
+
+
+      <div class="service-list">
+
+        <div class="service-row">
+
+          <div class="service-info">
+
+            <span class="service-icon">
+              <span class="material-symbols-rounded">
+                data_object
+              </span>
+            </span>
+
+            <div>
+              <strong>Market Data</strong>
+              <span>Data service</span>
+            </div>
+
+          </div>
+
+          <span class="service-state pending">
+            WAITING
+          </span>
+
+        </div>
+
+
+        <div class="service-row">
+
+          <div class="service-info">
+
+            <span class="service-icon">
+              <span class="material-symbols-rounded">
+                psychology
+              </span>
+            </span>
+
+            <div>
+              <strong>Intelligence Engine</strong>
+              <span>Analysis service</span>
+            </div>
+
+          </div>
+
+          <span class="service-state pending">
+            WAITING
+          </span>
+
+        </div>
+
+
+        <div class="service-row">
+
+          <div class="service-info">
+
+            <span class="service-icon">
+              <span class="material-symbols-rounded">
+                verified
+              </span>
+            </span>
+
+            <div>
+              <strong>Confidence Engine</strong>
+              <span>Decision service</span>
+            </div>
+
+          </div>
+
+          <span class="service-state pending">
+            WAITING
+          </span>
+
+        </div>
+
+
+        <div class="service-row">
+
+          <div class="service-info">
+
+            <span class="service-icon">
+              <span class="material-symbols-rounded">
+                account_tree
+              </span>
+            </span>
+
+            <div>
+              <strong>Knowledge Engine</strong>
+              <span>Correlation service</span>
+            </div>
+
+          </div>
+
+          <span class="service-state pending">
+            WAITING
+          </span>
+
+        </div>
+
+      </div>
+
+    </article>
+
+  </section>
+
+</section>

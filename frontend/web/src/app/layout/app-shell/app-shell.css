@@ -1,0 +1,263 @@
+/* ==========================================================
+   ASTRA Application Shell
+   Premium Workspace Layout
+========================================================== */
+
+:host{
+    display:block;
+    width:100%;
+    height:100%;
+}
+
+/* ================================
+   Root
+================================ */
+
+.app-shell{
+
+    height:100dvh;
+
+    display:flex;
+    flex-direction:column;
+
+    overflow:hidden;
+
+    background:
+    radial-gradient(circle at top left,#17315d 0%,transparent 30%),
+    radial-gradient(circle at top right,#122447 0%,transparent 25%),
+    radial-gradient(circle at bottom,#0f1728 0%,transparent 35%),
+    #070B14;
+
+    color:var(--color-text);
+
+    position:relative;
+}
+
+/* Aurora */
+
+.app-shell::before{
+
+    content:"";
+
+    position:absolute;
+
+    inset:0;
+
+    pointer-events:none;
+
+    opacity:.35;
+
+    background:
+    radial-gradient(circle at 20% 10%,#3b82f630 0%,transparent 30%),
+    radial-gradient(circle at 80% 25%,#2563eb25 0%,transparent 35%),
+    radial-gradient(circle at 50% 90%,#1d4ed820 0%,transparent 40%);
+}
+
+/* ================================
+   Topbar
+================================ */
+
+.topbar{
+
+    height:72px;
+
+    flex-shrink:0;
+
+    position:sticky;
+
+    top:0;
+
+    z-index:100;
+
+    backdrop-filter:blur(24px);
+
+    background:rgba(10,16,28,.72);
+
+    border-bottom:1px solid rgba(255,255,255,.05);
+
+    box-shadow:0 10px 40px rgba(0,0,0,.35);
+}
+
+/* ================================
+   Main Grid
+================================ */
+
+.content{
+
+    flex:1;
+
+    display:grid;
+
+    grid-template-columns:
+        260px
+        minmax(0,1fr)
+        360px;
+
+    gap:24px;
+
+    padding:24px;
+
+    overflow:hidden;
+}
+
+/* ================================
+   Shared Panels
+================================ */
+
+.sidebar,
+.workspace,
+.ai-panel{
+
+    border-radius:20px;
+
+    overflow:hidden;
+
+    border:1px solid rgba(255,255,255,.06);
+
+    background:rgba(16,22,35,.55);
+
+    backdrop-filter:blur(22px);
+
+    box-shadow:
+    0 20px 60px rgba(0,0,0,.35);
+
+    transition:
+    transform .25s ease,
+    box-shadow .25s ease,
+    border-color .25s ease;
+}
+
+.sidebar:hover,
+.workspace:hover,
+.ai-panel:hover{
+
+    border-color:rgba(79,140,255,.15);
+}
+
+/* ================================
+   Sidebar
+================================ */
+
+.sidebar{
+
+    display:flex;
+
+    flex-direction:column;
+
+    min-width:0;
+}
+
+/* ================================
+   Workspace
+================================ */
+
+.workspace{
+
+    overflow-y:auto;
+
+    padding:28px;
+
+    min-width:0;
+}
+
+/* custom scrollbar */
+
+.workspace::-webkit-scrollbar{
+
+    width:8px;
+}
+
+.workspace::-webkit-scrollbar-thumb{
+
+    background:#243654;
+
+    border-radius:20px;
+}
+
+/* ================================
+   AI Panel
+================================ */
+
+.ai-panel{
+
+    overflow-y:auto;
+
+    min-width:0;
+}
+
+/* ================================
+   Statusbar
+================================ */
+
+.statusbar{
+
+    height:30px;
+
+    flex-shrink:0;
+
+    display:flex;
+
+    align-items:center;
+
+    padding:0 18px;
+
+    background:rgba(9,14,24,.92);
+
+    border-top:1px solid rgba(255,255,255,.05);
+
+    color:#8e9ab1;
+
+    font-size:12px;
+}
+
+/* ================================
+   Responsive
+================================ */
+
+@media(max-width:1600px){
+
+.content{
+
+grid-template-columns:
+240px
+minmax(0,1fr)
+330px;
+
+}
+}
+
+@media(max-width:1300px){
+
+.content{
+
+grid-template-columns:
+220px
+minmax(0,1fr);
+
+}
+
+.ai-panel{
+
+display:none;
+
+}
+
+}
+
+@media(max-width:900px){
+
+.content{
+
+grid-template-columns:1fr;
+
+padding:16px;
+
+}
+
+.sidebar{
+
+display:none;
+
+}
+
+}

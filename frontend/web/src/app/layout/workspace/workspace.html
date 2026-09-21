@@ -1,0 +1,61 @@
+<div class="workspace-page">
+
+  @if (loading()) {
+
+    <div class="workspace-loading">
+
+      <span class="material-symbols-rounded">
+        sync
+      </span>
+
+      <span>
+        Synchronizing ASTRA intelligence...
+      </span>
+
+    </div>
+
+  }
+
+
+  @else if (error()) {
+
+    <div class="workspace-error">
+
+      <span class="material-symbols-rounded">
+        cloud_off
+      </span>
+
+      <div>
+
+        <strong>
+          ASTRA intelligence unavailable
+        </strong>
+
+        <p>
+          {{ error() }}
+        </p>
+
+      </div>
+
+      <button
+        type="button"
+        (click)="dashboardFacade.loadDashboard()">
+
+        Retry
+
+      </button>
+
+    </div>
+
+  }
+
+
+  @else if (dashboard(); as vm) {
+
+    <app-dashboard-hero
+      [dashboard]="vm">
+    </app-dashboard-hero>
+
+  }
+
+</div>

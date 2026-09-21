@@ -1,0 +1,111 @@
+<section class="watchlist-page">
+  <app-page-header
+    title="Watchlist"
+    subtitle="Live instrument intelligence from your connected market-data provider.">
+    <div class="header-actions">
+      <button class="subtle-button" type="button" (click)="reload()" [disabled]="loading()">
+        <span class="material-symbols-rounded" [class.spin]="loading()">refresh</span>
+        Refresh live data
+      </button>
+    </div>
+  </app-page-header>
+
+  @if (loading()) {
+    <section class="feed-state" aria-live="polite">
+      <span class="state-orb"><span class="material-symbols-rounded spin">sync</span></span>
+      <h2>Connecting to live market data</h2>
+      <p>ASTRA is requesting the latest watchlist snapshot from your provider.</p>
+    </section>
+  } @else if (error()) {
+    <section class="feed-state error-state" aria-live="assertive">
+      <span class="state-orb"><span class="material-symbols-rounded">cloud_off</span></span>
+      <h2>Live market feed is not connected</h2>
+      <p>{{ error() }}</p>
+      <button class="primary-button" type="button" (click)="reload()"><span class="material-symbols-rounded">refresh</span>Retry connection</button>
+    </section>
+  } @else if (watchlist(); as vm) {
+    <section class="watchlist-hero" aria-label="Live watchlist overview">
+      <div class="hero-copy">
+        <div class="hero-eyebrow">
+          <span class="live-dot"></span>
+          LIVE MARKET DATA · {{ vm.provider }}
+        </div>
+        <h2>{{ vm.name }}</h2>
+        <p>Latest provider update: {{ formatUpdatedAt(vm.lastUpdatedAt) }}</p>
+      </div>
+
+      <div class="hero-metrics">
+        <div class="hero-metric"><span>In watchlist</span><strong>{{ items().length }}</strong></div>
+        <div class="hero-metric positive"><span>Advancing</span><strong>{{ gainers() }}</strong></div>
+        <div class="hero-metric warning"><span>Active alerts</span><strong>{{ alerts() }}</strong></div>
+      </div>
+
+      <div class="hero-orbit orbit-one"></div>
+      <div class="hero-orbit orbit-two"></div>
+    </section>
+
+    <p class="data-notice">
+      <span class="material-symbols-rounded">verified</span>
+      {{ vm.provider }} · {{ vm.marketStatus.replace('_', ' ') }} · {{ formatUpdatedAt(vm.lastUpdatedAt) }}
+    </p>
+
+    <section class="watchlist-grid">
+      <div class="table-card">
+        <div class="table-toolbar">
+          <div class="filter-group" aria-label="Watchlist filters">
+            <button type="button" [class.active]="filter() === 'all'" (click)="setFilter('all')">All <span>{{ items().length }}</span></button>
+            <button type="button" [class.active]="filter() === 'favorites'" (click)="setFilter('favorites')">Favorites <span>{{ favorites() }}</span></button>
+            <button type="button" [class.active]="filter() === 'gainers'" (click)="setFilter('gainers')">Gainers</button>
+            <button type="button" [class.active]="filter() === 'losers'" (click)="setFilter('losers')">Losers</button>
+          </div>
+
+          <label class="search-box">
+            <span class="material-symbols-rounded">search</span>
+            <input type="search" aria-label="Search watchlist" placeholder="Search instrument" [value]="query()" (input)="setQuery($event)" />
+          </label>
+        </div>
+
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th class="favorite-column"><span class="sr-only">Favorite</span></th>
+                <th><button type="button" (click)="setSort('symbol')">Instrument <span class="material-symbols-rounded">{{ sortLabel('symbol') }}</span></button></th>
+                <th class="number"><button type="button" (click)="setSort('price')">Last price <span class="material-symbols-rounded">{{ sortLabel('price') }}</span></button></th>
+                <th class="number"><button type="button" (click)="setSort('changePercent')">Day change <span class="material-symbols-rounded">{{ sortLabel('changePercent') }}</span></button></th>
+                <th class="chart-column">Trend</th>
+                <th class="number"><button type="button" (click)="setSort('volume')">Volume <span class="material-symbols-rounded">{{ sortLabel('volume') }}</span></button></th>
+                <th>Alerts</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of filteredItems(); track item.id) {
+                <tr [class.selected]="selectedItem().id === item.id" (click)="selectItem(item.id)" tabindex="0" (keydown.enter)="selectItem(item.id)">
+                  <td class="favorite-column"><button class="icon-toggle" [class.active]="item.favorite" [disabled]="savingItemId() === item.id" type="button" [attr.aria-label]="item.favorite ? 'Remove ' + item.symbol + ' from favorites' : 'Add ' + item.symbol + ' to favorites'" (click)="toggleFavorite(item, $event)"><span class="material-symbols-rounded">{{ item.favorite ? 'star' : 'star_outline' }}</span></button></td>
+                  <td><div class="instrument-cell"><span class="symbol-mark">{{ item.symbol.slice(0, 1) }}</span><div><strong>{{ item.symbol }}</strong><span>{{ item.company }} · {{ item.exchange }}</span></div></div></td>
+                  <td class="number price">₹{{ item.price | number:'1.2-2' }}</td>
+                  <td class="number"><span class="change" [class.positive]="isPositive(item.changePercent)" [class.negative]="!isPositive(item.changePercent)"><span class="material-symbols-rounded">{{ isPositive(item.changePercent) ? 'north_east' : 'south_east' }}</span>{{ isPositive(item.change) ? '+' : '' }}{{ item.change | number:'1.2-2' }} <small>({{ isPositive(item.changePercent) ? '+' : '' }}{{ item.changePercent | number:'1.2-2' }}%)</small></span></td>
+                  <td class="chart-column">@if (item.trend?.length) { <svg class="sparkline" [class.positive]="isPositive(item.changePercent)" [class.negative]="!isPositive(item.changePercent)" viewBox="0 0 116 36" role="img" [attr.aria-label]="item.symbol + ' live intraday trend'"><polyline [attr.points]="trendPoints(item.trend)" fill="none" /></svg> } @else { <span class="no-trend">—</span> }</td>
+                  <td class="number muted">{{ formatVolume(item.volume) }}</td>
+                  <td><button class="alert-toggle" [class.active]="item.alert" [disabled]="savingItemId() === item.id" type="button" [attr.aria-label]="item.alert ? 'Pause alert for ' + item.symbol : 'Enable alert for ' + item.symbol" (click)="toggleAlert(item, $event)"><span class="material-symbols-rounded">{{ item.alert ? 'notifications_active' : 'notifications_none' }}</span><span>{{ item.alert ? 'On' : 'Off' }}</span></button></td>
+                </tr>
+              } @empty {
+                <tr><td class="empty-row" colspan="7"><span class="material-symbols-rounded">visibility_off</span>This live watchlist has no instruments yet.</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      @if (selectedItem(); as item) {
+        <aside class="details-card" aria-label="Selected instrument details">
+          <div class="detail-topline"><span>LIVE INSTRUMENT FOCUS</span><button class="icon-toggle" [disabled]="savingItemId() === item.id" type="button" (click)="toggleFavorite(item, $event)" [attr.aria-label]="'Toggle ' + item.symbol + ' favorite'"><span class="material-symbols-rounded">{{ item.favorite ? 'star' : 'star_outline' }}</span></button></div>
+          <div class="detail-company"><span class="large-symbol">{{ item.symbol.slice(0, 1) }}</span><div><h3>{{ item.symbol }}</h3><p>{{ item.company }}</p></div></div>
+          <div class="detail-price"><strong>₹{{ item.price | number:'1.2-2' }}</strong><span [class.positive]="isPositive(item.changePercent)" [class.negative]="!isPositive(item.changePercent)">{{ isPositive(item.changePercent) ? '+' : '' }}{{ item.changePercent | number:'1.2-2' }}% today</span></div>
+          @if (item.trend?.length) { <svg class="detail-chart" [class.positive]="isPositive(item.changePercent)" [class.negative]="!isPositive(item.changePercent)" viewBox="0 0 116 36" role="img" [attr.aria-label]="item.symbol + ' live intraday trend'"><polyline [attr.points]="trendPoints(item.trend)" fill="none" /></svg> }
+          <dl class="detail-stats"><div><dt>Exchange</dt><dd>{{ item.exchange }}</dd></div><div><dt>Sector</dt><dd>{{ item.sector ?? '—' }}</dd></div><div><dt>Market cap</dt><dd>{{ item.marketCap ?? '—' }}</dd></div><div><dt>Live volume</dt><dd>{{ formatVolume(item.volume) }}</dd></div></dl>
+        </aside>
+      }
+    </section>
+  }
+</section>

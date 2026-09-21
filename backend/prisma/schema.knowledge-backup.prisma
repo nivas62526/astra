@@ -1,0 +1,91 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum EntityStatus {
+  CREATED
+  VALIDATED
+  ACTIVE
+  ARCHIVED
+  SOFT_DELETED
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+}
+
+model Conversation {
+  id          String       @id @default(uuid()) @db.Uuid
+  ueid        String       @unique @db.VarChar(100)
+  entityType  String       @default("CONVERSATION") @db.VarChar(50)
+  title       String?      @db.VarChar(250)
+  status      EntityStatus @default(CREATED)
+  version     Int          @default(1)
+  source      String?      @db.VarChar(150)
+  confidence  Decimal?     @db.Decimal(5, 4)
+  dataQuality Decimal?     @db.Decimal(5, 4)
+  deletedAt   DateTime?    @db.Timestamptz(6)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+
+  messages Message[]
+
+  @@index([status])
+  @@index([createdAt])
+  @@index([entityType])
+  @@map("conversation")
+}
+
+model Message {
+  id             String       @id @default(uuid()) @db.Uuid
+  ueid           String       @unique @db.VarChar(100)
+  entityType     String       @default("MESSAGE") @db.VarChar(50)
+  conversationId String       @db.Uuid
+  role           String       @db.VarChar(30)
+  content        String
+  status         EntityStatus @default(CREATED)
+  version        Int          @default(1)
+  source         String?      @db.VarChar(150)
+  confidence     Decimal?     @db.Decimal(5, 4)
+  dataQuality    Decimal?     @db.Decimal(5, 4)
+  deletedAt      DateTime?    @db.Timestamptz(6)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+  @@index([status])
+  @@index([entityType])
+  @@map("message")
+}
+
+model AuditLog {
+  id         String @id @default(uuid()) @db.Uuid
+  ueid       String @unique @db.VarChar(100)
+  entityType String @default("AUDIT_LOG") @db.VarChar(50)
+
+  action String @db.VarChar(100)
+  actor  String @default("SYSTEM") @db.VarChar(50)
+
+  entityUeid  String? @db.VarChar(100)
+  description String?
+
+  metadata Json?
+
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([action])
+  @@index([actor])
+  @@index([entityUeid])
+  @@index([createdAt])
+  @@map("audit_log")
+}

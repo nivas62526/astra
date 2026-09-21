@@ -1,0 +1,337 @@
+/* ============================================================
+   ASTRA — GLOBAL ANIMATION SYSTEM
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   CORE KEYFRAMES
+   ------------------------------------------------------------ */
+
+@keyframes astraAurora {
+  0% {
+    transform: translate3d(-4%, -2%, 0) scale(1);
+  }
+
+  50% {
+    transform: translate3d(4%, 2%, 0) scale(1.08);
+  }
+
+  100% {
+    transform: translate3d(-4%, -2%, 0) scale(1);
+  }
+}
+
+@keyframes astraAuroraSecondary {
+  0% {
+    transform: translate3d(5%, -3%, 0) rotate(0deg) scale(1);
+  }
+
+  50% {
+    transform: translate3d(-4%, 4%, 0) rotate(8deg) scale(1.12);
+  }
+
+  100% {
+    transform: translate3d(5%, -3%, 0) rotate(0deg) scale(1);
+  }
+}
+
+@keyframes astraGridFlow {
+  0% {
+    background-position:
+      0 0,
+      0 0;
+  }
+
+  100% {
+    background-position:
+      80px 40px,
+      -80px 40px;
+  }
+}
+
+@keyframes astraParticleFloat {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: .25;
+  }
+
+  50% {
+    transform: translate3d(18px, -28px, 0);
+    opacity: .7;
+  }
+
+  100% {
+    transform: translate3d(0, 0, 0);
+    opacity: .25;
+  }
+}
+
+@keyframes astraOrbFloat {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+  50% {
+    transform: translate3d(0, -18px, 0) scale(1.04);
+  }
+
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes astraEnergyPulse {
+  0% {
+    transform: scale(.92);
+    opacity: .25;
+  }
+
+  50% {
+    transform: scale(1.08);
+    opacity: .65;
+  }
+
+  100% {
+    transform: scale(.92);
+    opacity: .25;
+  }
+}
+
+@keyframes astraGlowPulse {
+  0%,
+  100% {
+    opacity: .35;
+    filter: blur(24px);
+  }
+
+  50% {
+    opacity: .8;
+    filter: blur(34px);
+  }
+}
+
+@keyframes astraWaveMove {
+  0% {
+    transform: translateX(-12%) rotate(-2deg);
+  }
+
+  50% {
+    transform: translateX(8%) rotate(2deg);
+  }
+
+  100% {
+    transform: translateX(-12%) rotate(-2deg);
+  }
+}
+
+@keyframes astraSpinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes astraFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes astraFadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes astraScaleIn {
+  from {
+    opacity: 0;
+    transform: scale(.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes astraShimmer {
+  0% {
+    background-position: -800px 0;
+  }
+
+  100% {
+    background-position: 800px 0;
+  }
+}
+
+/* ------------------------------------------------------------
+   ASTRA SPEAKING / INTELLIGENCE ACTIVITY
+   ------------------------------------------------------------ */
+
+@keyframes astraSpeakingPulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: .45;
+  }
+
+  50% {
+    transform: scale(1.22);
+    opacity: .9;
+  }
+}
+
+@keyframes astraSpeakingWave {
+  0% {
+    transform: scaleX(.82);
+    opacity: .25;
+  }
+
+  50% {
+    transform: scaleX(1.12);
+    opacity: .8;
+  }
+
+  100% {
+    transform: scaleX(.82);
+    opacity: .25;
+  }
+}
+
+@keyframes astraVoiceRing {
+  0% {
+    transform: scale(.8);
+    opacity: .7;
+  }
+
+  100% {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+
+/* ------------------------------------------------------------
+   REUSABLE ANIMATION CLASSES
+   ------------------------------------------------------------ */
+
+.astra-animate-fade-in {
+  animation: astraFadeIn .45s ease both;
+}
+
+.astra-animate-fade-up {
+  animation: astraFadeUp .55s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.astra-animate-scale-in {
+  animation: astraScaleIn .4s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.astra-animate-float {
+  animation: astraOrbFloat 6s ease-in-out infinite;
+}
+
+.astra-animate-pulse {
+  animation: astraEnergyPulse 3s ease-in-out infinite;
+}
+
+.astra-animate-glow {
+  animation: astraGlowPulse 4s ease-in-out infinite;
+}
+
+/* ------------------------------------------------------------
+   STAGGERED PAGE ENTRANCE
+   ------------------------------------------------------------ */
+
+.astra-stagger > * {
+  animation: astraFadeUp .5s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.astra-stagger > *:nth-child(1) {
+  animation-delay: .04s;
+}
+
+.astra-stagger > *:nth-child(2) {
+  animation-delay: .08s;
+}
+
+.astra-stagger > *:nth-child(3) {
+  animation-delay: .12s;
+}
+
+.astra-stagger > *:nth-child(4) {
+  animation-delay: .16s;
+}
+
+.astra-stagger > *:nth-child(5) {
+  animation-delay: .20s;
+}
+
+.astra-stagger > *:nth-child(6) {
+  animation-delay: .24s;
+}
+
+/* ------------------------------------------------------------
+   SHIMMER
+   ------------------------------------------------------------ */
+
+.astra-shimmer {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(255,255,255,.025) 25%,
+      rgba(255,255,255,.08) 50%,
+      rgba(255,255,255,.025) 75%
+    );
+
+  background-size: 800px 100%;
+  animation: astraShimmer 1.8s linear infinite;
+}
+
+/* ------------------------------------------------------------
+   AI SPEAKING STATE
+   ------------------------------------------------------------ */
+
+.astra-speaking {
+  .astra-speaking-pulse {
+    animation:
+      astraSpeakingPulse 1.25s ease-in-out infinite;
+  }
+
+  .astra-speaking-wave {
+    animation:
+      astraSpeakingWave 1.4s ease-in-out infinite;
+  }
+
+  .astra-voice-ring {
+    animation:
+      astraVoiceRing 1.8s ease-out infinite;
+  }
+}
+
+/* ------------------------------------------------------------
+   REDUCED MOTION
+   ------------------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}

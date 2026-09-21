@@ -1,0 +1,49 @@
+<article
+  class="stat-card"
+  [class.stat-primary]="variant === 'primary'"
+  [class.stat-success]="variant === 'success'"
+  [class.stat-danger]="variant === 'danger'"
+  [class.is-loading]="loading"
+>
+  <div class="stat-top">
+    <div class="stat-label">
+      {{ label }}
+    </div>
+
+    @if (icon) {
+      <div class="stat-icon">
+        <span class="material-symbols-rounded">{{ icon }}</span>
+      </div>
+    }
+  </div>
+
+  @if (loading) {
+    <div class="skeleton skeleton-value"></div>
+    <div class="skeleton skeleton-change"></div>
+  } @else {
+    <div class="stat-value">
+      {{ value }}
+    </div>
+
+    @if (change || changeLabel) {
+      <div
+        class="stat-change"
+        [class.trend-up]="trend === 'up'"
+        [class.trend-down]="trend === 'down'"
+        [class.trend-neutral]="trend === 'neutral'"
+      >
+        @if (trend !== 'neutral') {
+          <span class="material-symbols-rounded trend-icon">
+            {{ trend === 'up' ? 'trending_up' : 'trending_down' }}
+          </span>
+        }
+
+        <span>{{ change }}</span>
+
+        @if (changeLabel) {
+          <span class="change-label">{{ changeLabel }}</span>
+        }
+      </div>
+    }
+  }
+</article>

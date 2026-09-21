@@ -1,0 +1,722 @@
+<div class="settings-page">
+
+  <!-- =========================================================
+       PAGE HEADER
+       ========================================================= -->
+
+  <header class="settings-header">
+
+    <div class="header-copy">
+
+      <div class="breadcrumb">
+        <span>ASTRA</span>
+        <span class="material-symbols-rounded">chevron_right</span>
+        <span>Settings</span>
+      </div>
+
+      <div class="title-row">
+
+        <div>
+          <h1>Settings</h1>
+
+          <p>
+            Configure ASTRA's workspace, intelligence,
+            trading and system preferences.
+          </p>
+        </div>
+
+        <div class="system-state">
+
+          <span class="state-dot"></span>
+
+          <div>
+            <strong>ASTRA SYSTEM</strong>
+            <small>Configuration available</small>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </header>
+
+
+  <!-- =========================================================
+       SETTINGS LAYOUT
+       ========================================================= -->
+
+  <div class="settings-layout">
+
+
+    <!-- =======================================================
+         SETTINGS NAVIGATION
+         ======================================================= -->
+
+    <aside class="settings-nav">
+
+      <div class="nav-label">
+        SETTINGS
+      </div>
+
+      <button
+        *ngFor="let section of sections"
+        type="button"
+        class="settings-nav-item"
+        [class.active]="activeSection === section.id"
+        (click)="setSection(section.id)">
+
+        <span class="material-symbols-rounded">
+          {{ section.icon }}
+        </span>
+
+        <div>
+          <strong>
+            {{ section.title }}
+          </strong>
+
+          <small>
+            {{ section.description }}
+          </small>
+        </div>
+
+        <span
+          *ngIf="activeSection === section.id"
+          class="material-symbols-rounded active-arrow">
+          chevron_right
+        </span>
+
+      </button>
+
+    </aside>
+
+
+    <!-- =======================================================
+         SETTINGS CONTENT
+         ======================================================= -->
+
+    <main class="settings-content">
+
+
+      <!-- =====================================================
+           GENERAL
+           ===================================================== -->
+
+      <section *ngIf="activeSection === 'general'" class="settings-section">
+
+        <div class="section-heading">
+
+          <div>
+            <span class="eyebrow">GENERAL</span>
+            <h2>Workspace Preferences</h2>
+
+            <p>
+              Control how the ASTRA workspace behaves and appears.
+            </p>
+          </div>
+
+        </div>
+
+
+        <article class="settings-card">
+
+          <div class="setting-row">
+
+            <div class="setting-info">
+
+              <span class="material-symbols-rounded setting-icon">
+                language
+              </span>
+
+              <div>
+                <strong>Interface Language</strong>
+
+                <small>
+                  Language used across the ASTRA workspace.
+                </small>
+              </div>
+
+            </div>
+
+            <select>
+              <option>English</option>
+            </select>
+
+          </div>
+
+
+          <div class="setting-row">
+
+            <div class="setting-info">
+
+              <span class="material-symbols-rounded setting-icon">
+                dark_mode
+              </span>
+
+              <div>
+                <strong>Appearance</strong>
+
+                <small>
+                  ASTRA currently uses the dark intelligence workspace.
+                </small>
+              </div>
+
+            </div>
+
+            <span class="setting-value">
+              Dark
+            </span>
+
+          </div>
+
+
+          <div class="setting-row">
+
+            <div class="setting-info">
+
+              <span class="material-symbols-rounded setting-icon">
+                dashboard
+              </span>
+
+              <div>
+                <strong>Default Workspace</strong>
+
+                <small>
+                  Page displayed when ASTRA starts.
+                </small>
+              </div>
+
+            </div>
+
+            <select>
+              <option>Dashboard</option>
+              <option>Markets</option>
+              <option>Research</option>
+            </select>
+
+          </div>
+
+        </article>
+
+      </section>
+
+
+      <!-- =====================================================
+           AI & INTELLIGENCE
+           ===================================================== -->
+
+      <section
+        *ngIf="activeSection === 'intelligence'"
+        class="settings-section">
+
+        <div class="section-heading">
+
+          <div>
+            <span class="eyebrow">AI & INTELLIGENCE</span>
+
+            <h2>ASTRA Intelligence</h2>
+
+            <p>
+              Configure intelligence behaviour and analytical depth.
+            </p>
+          </div>
+
+        </div>
+
+
+        <article class="settings-card">
+
+          <div class="setting-row">
+
+            <div class="setting-info">
+
+              <span class="material-symbols-rounded setting-icon">
+                auto_awesome
+              </span>
+
+              <div>
+                <strong>Knowledge Correlation Engine</strong>
+
+                <small>
+                  Connects market information across multiple
+                  intelligence sources.
+                </small>
+              </div>
+
+            </div>
+
+            <span class="status-pill">
+              READY
+            </span>
+
+          </div>
+
+
+          <div class="setting-row">
+
+            <div class="setting-info">
+
+              <span class="material-symbols-rounded setting-icon">
+                psychology
+              </span>
+
+              <div>
+                <strong>Analysis Depth</strong>
+
+                <small>
+                  Controls the depth of ASTRA's analytical reasoning.
+                </small>
+              </div>
+
+            </div>
+
+            <select>
+              <option>Balanced</option>
+              <option>Deep</option>
+              <option>Fast</option>
+            </select>
+
+          </div>
+
+
+          <div class="setting-row">
+
+            <div class="setting-info">
+
+              <span class="material-symbols-rounded setting-icon">
+                verified
+              </span>
+
+              <div>
+                <strong>Confidence Validation</strong>
+
+                <small>
+                  Require validated intelligence before generating
+                  high-confidence decisions.
+                </small>
+              </div>
+
+            </div>
+
+            <label class="toggle">
+              <input type="checkbox" checked>
+              <span></span>
+            </label>
+
+          </div>
+
+        </article>
+
+      </section>
+
+
+      <!-- =====================================================
+           MARKET & TRADING
+           ===================================================== -->
+
+      <section
+        *ngIf="activeSection === 'trading'"
+        class="settings-section">
+
+        <div class="section-heading">
+
+          <div>
+            <span class="eyebrow">MARKET & TRADING</span>
+
+            <h2>Trading Configuration</h2>
+
+            <p>
+              Define ASTRA's supported market and trading scope.
+            </p>
+
+          </div>
+
+          <span class="scope-badge">
+            INDEX F&O
+          </span>
+
+        </div>
+
+
+        <article class="settings-card">
+
+          <div class="setting-row">
+
+            <div class="setting-info">
+
+              <span class="material-symbols-rounded setting-icon">
+                account_balance
+              </span>
+
+              <div>
+                <strong>Market Scope</strong>
+
+                <small>
+                  Markets currently supported by ASTRA.
+                </small>
+              </div>
+
+            </div>
+
+            <span class="setting-value">
+              Indian Indices
+            </span>
+
+          </div>
+
+
+          <div class="setting-row">
+
+            <div class="setting-info">
+
+              <span class="material-symbols-rounded setting-icon">
+                candlestick_chart
+              </span>
+
+              <div>
+                <strong>Instrument Scope</strong>
+
+                <small>
+                  ASTRA trading intelligence is restricted to
+                  index futures and options.
+                </small>
+
+              </div>
+
+            </div>
+
+            <span class="status-pill">
+              INDEX F&O
+            </span>
+
+          </div>
+
+
+          <div class="setting-row">
+
+            <div class="setting-info">
+
+              <span class="material-symbols-rounded setting-icon">
+                smart_toy
+              </span>
+
+              <div>
+                <strong>Autonomous Trading</strong>
+
+                <small>
+                  Autonomous execution will remain unavailable until
+                  the required backend, data and risk systems are validated.
+                </small>
+
+              </div>
+
+            </div>
+
+            <span class="status-pill standby">
+              STANDBY
+            </span>
+
+          </div>
+
+        </article>
+
+      </section>
+
+
+      <!-- =====================================================
+           NOTIFICATIONS
+           ===================================================== -->
+
+      <section
+        *ngIf="activeSection === 'notifications'"
+        class="settings-section">
+
+        <div class="section-heading">
+
+          <div>
+            <span class="eyebrow">NOTIFICATIONS</span>
+
+            <h2>Intelligence Alerts</h2>
+
+            <p>
+              Configure how ASTRA communicates important events.
+            </p>
+          </div>
+
+        </div>
+
+
+        <article class="settings-card">
+
+          <div class="setting-row">
+
+            <div class="setting-info">
+
+              <span class="material-symbols-rounded setting-icon">
+                notifications_active
+              </span>
+
+              <div>
+                <strong>Market Alerts</strong>
+
+                <small>
+                  Notify when significant market conditions are detected.
+                </small>
+              </div>
+
+            </div>
+
+            <label class="toggle">
+              <input type="checkbox" checked>
+              <span></span>
+            </label>
+
+          </div>
+
+
+          <div class="setting-row">
+
+            <div class="setting-info">
+
+              <span class="material-symbols-rounded setting-icon">
+                insights
+              </span>
+
+              <div>
+                <strong>Intelligence Updates</strong>
+
+                <small>
+                  Receive important ASTRA analytical updates.
+                </small>
+              </div>
+
+            </div>
+
+            <label class="toggle">
+              <input type="checkbox" checked>
+              <span></span>
+            </label>
+
+          </div>
+
+
+          <div class="setting-row">
+
+            <div class="setting-info">
+
+              <span class="material-symbols-rounded setting-icon">
+                warning
+              </span>
+
+              <div>
+                <strong>Risk Alerts</strong>
+
+                <small>
+                  Notify when risk conditions require attention.
+                </small>
+              </div>
+
+            </div>
+
+            <label class="toggle">
+              <input type="checkbox" checked>
+              <span></span>
+            </label>
+
+          </div>
+
+        </article>
+
+      </section>
+
+
+      <!-- =====================================================
+           SECURITY
+           ===================================================== -->
+
+      <section
+        *ngIf="activeSection === 'security'"
+        class="settings-section">
+
+        <div class="section-heading">
+
+          <div>
+            <span class="eyebrow">SECURITY & PRIVACY</span>
+
+            <h2>Security Controls</h2>
+
+            <p>
+              Manage ASTRA access and privacy preferences.
+            </p>
+
+          </div>
+
+        </div>
+
+
+        <article class="settings-card">
+
+          <div class="setting-row">
+
+            <div class="setting-info">
+
+              <span class="material-symbols-rounded setting-icon">
+                lock
+              </span>
+
+              <div>
+                <strong>Session Security</strong>
+
+                <small>
+                  Current session is protected.
+                </small>
+              </div>
+
+            </div>
+
+            <span class="status-pill">
+              SECURE
+            </span>
+
+          </div>
+
+
+          <div class="setting-row">
+
+            <div class="setting-info">
+
+              <span class="material-symbols-rounded setting-icon">
+                data_object
+              </span>
+
+              <div>
+                <strong>Data Processing</strong>
+
+                <small>
+                  ASTRA will process information according to the
+                  configured intelligence architecture.
+                </small>
+              </div>
+
+            </div>
+
+            <span class="status-pill">
+              CONTROLLED
+            </span>
+
+          </div>
+
+        </article>
+
+      </section>
+
+
+      <!-- =====================================================
+           SYSTEM
+           ===================================================== -->
+
+      <section
+        *ngIf="activeSection === 'system'"
+        class="settings-section">
+
+        <div class="section-heading">
+
+          <div>
+            <span class="eyebrow">SYSTEM</span>
+
+            <h2>ASTRA System Information</h2>
+
+            <p>
+              Runtime and architecture information.
+            </p>
+
+          </div>
+
+        </div>
+
+
+        <article class="system-card">
+
+          <div class="system-brand">
+
+            <div class="system-orb">
+              <span class="material-symbols-rounded">
+                auto_awesome
+              </span>
+            </div>
+
+            <div>
+              <strong>ASTRA</strong>
+              <span>AI Operating System</span>
+            </div>
+
+          </div>
+
+
+          <div class="system-grid">
+
+            <div>
+              <span>VERSION</span>
+              <strong>v1.0</strong>
+            </div>
+
+            <div>
+              <span>FRONTEND</span>
+              <strong>Angular</strong>
+            </div>
+
+            <div>
+              <span>INTELLIGENCE</span>
+              <strong>ASTRA Core</strong>
+            </div>
+
+            <div>
+              <span>TRADING SCOPE</span>
+              <strong>INDEX F&O</strong>
+            </div>
+
+          </div>
+
+
+          <div class="system-status">
+
+            <span class="state-dot"></span>
+
+            <div>
+              <strong>Frontend system operational</strong>
+              <small>
+                Backend intelligence services will connect when available.
+              </small>
+            </div>
+
+          </div>
+
+        </article>
+
+      </section>
+
+
+    </main>
+
+  </div>
+
+
+  <!-- =========================================================
+       FOOTER
+       ========================================================= -->
+
+  <footer class="settings-footer">
+
+    <span>
+      ASTRA Configuration
+    </span>
+
+    <span>
+      v1.0 · INDEX FUTURES & OPTIONS
+    </span>
+
+  </footer>
+
+</div>
+

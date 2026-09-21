@@ -1,0 +1,51 @@
+<article
+  class="astra-card"
+  [class.card-glass]="variant === 'glass'"
+  [class.card-accent]="variant === 'accent'"
+  [class.card-success]="variant === 'success'"
+  [class.card-warning]="variant === 'warning'"
+  [class.card-danger]="variant === 'danger'"
+  [class.card-hover]="hover"
+  [class.card-clickable]="clickable"
+  [class.padding-sm]="padding === 'sm'"
+  [class.padding-md]="padding === 'md'"
+  [class.padding-lg]="padding === 'lg'"
+>
+  @if (title || subtitle || icon) {
+    <header class="card-header">
+
+      <div class="card-heading">
+
+        @if (icon) {
+          <div class="card-icon">
+            <span class="material-symbols-rounded">{{ icon }}</span>
+          </div>
+        }
+
+        <div class="card-title-group">
+          @if (title) {
+            <h3 class="card-title">{{ title }}</h3>
+          }
+
+          @if (subtitle) {
+            <p class="card-subtitle">{{ subtitle }}</p>
+          }
+        </div>
+
+      </div>
+
+      <div class="card-actions">
+        <ng-content select="[card-actions]"></ng-content>
+      </div>
+
+    </header>
+  }
+
+  <div class="card-content">
+    <ng-content></ng-content>
+  </div>
+
+  <footer class="card-footer">
+    <ng-content select="[card-footer]"></ng-content>
+  </footer>
+</article>

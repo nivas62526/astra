@@ -1,0 +1,321 @@
+<section class="hero">
+
+  <!-- Ambient lighting -->
+  <div class="hero-glow hero-glow-primary"></div>
+  <div class="hero-glow hero-glow-secondary"></div>
+
+  <!-- ======================================================
+       Main Hero
+  ======================================================= -->
+
+  <div class="hero-main">
+
+    <div class="hero-copy">
+
+      <div class="eyebrow">
+
+        <span class="eyebrow-line"></span>
+
+        <span>ASTRA INTELLIGENCE</span>
+
+      </div>
+
+      <h1>
+        {{ dashboard.user.displayName
+          ? 'Welcome back, ' + dashboard.user.displayName
+          : 'Welcome back' }}
+      </h1>
+
+      <p>
+        Your intelligence workspace is synchronized with
+        ASTRA's market, portfolio and knowledge engines.
+      </p>
+
+      <!-- ==================================================
+           System indicators
+      =================================================== -->
+
+      <div class="system-strip">
+
+        <!-- AI -->
+
+        <div class="system-item">
+
+          <span
+            class="indicator"
+            [class.online]="dashboard.ai.status === 'ready'"
+            [class.warning]="dashboard.ai.status === 'processing'"
+            [class.offline]="dashboard.ai.status === 'offline'">
+          </span>
+
+          <div>
+
+            <span class="system-label">
+              AI Engine
+            </span>
+
+            <strong>
+              {{ formatAiStatus(dashboard.ai.status) }}
+            </strong>
+
+          </div>
+
+        </div>
+
+        <!-- Backend -->
+
+        <div class="system-item">
+
+          <span
+            class="indicator"
+            [class.online]="dashboard.system.backendStatus === 'online'"
+            [class.warning]="dashboard.system.backendStatus === 'degraded'"
+            [class.offline]="dashboard.system.backendStatus === 'offline'">
+          </span>
+
+          <div>
+
+            <span class="system-label">
+              Backend
+            </span>
+
+            <strong>
+              {{ formatSystemStatus(dashboard.system.backendStatus) }}
+            </strong>
+
+          </div>
+
+        </div>
+
+        <!-- Knowledge -->
+
+        <div class="system-item">
+
+          <span
+            class="indicator"
+            [class.online]="dashboard.system.knowledgeEngineStatus === 'online'"
+            [class.warning]="dashboard.system.knowledgeEngineStatus === 'degraded'"
+            [class.offline]="dashboard.system.knowledgeEngineStatus === 'offline'">
+          </span>
+
+          <div>
+
+            <span class="system-label">
+              Knowledge Engine
+            </span>
+
+            <strong>
+              {{ formatSystemStatus(dashboard.system.knowledgeEngineStatus) }}
+            </strong>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- ====================================================
+         AI CORE
+    ===================================================== -->
+
+    <div class="ai-core-wrapper">
+
+      <div class="orbit orbit-one"></div>
+
+      <div class="orbit orbit-two"></div>
+
+      <div class="orbit orbit-three"></div>
+
+      <div class="core-halo"></div>
+
+      <div class="ai-core">
+
+        <div class="core-inner">
+
+          <span class="material-symbols-rounded">
+            auto_awesome
+          </span>
+
+        </div>
+
+      </div>
+
+      <span class="core-label">
+        ASTRA CORE
+      </span>
+
+    </div>
+
+  </div>
+
+  <!-- ======================================================
+       Intelligence Metrics
+  ======================================================= -->
+
+  <div class="hero-metrics">
+
+    <!-- Market -->
+
+    <div class="metric">
+
+      <div class="metric-icon">
+
+        <span class="material-symbols-rounded">
+          monitoring
+        </span>
+
+      </div>
+
+      <div class="metric-content">
+
+        <span class="metric-label">
+          Market
+        </span>
+
+        <strong>
+          {{ formatMarketStatus(dashboard.market.marketStatus) }}
+        </strong>
+
+        <small>
+          {{ formatSentiment(dashboard.market.sentiment) }}
+        </small>
+
+      </div>
+
+    </div>
+
+    <!-- AI Confidence -->
+
+    <div class="metric">
+
+      <div class="metric-icon">
+
+        <span class="material-symbols-rounded">
+          psychology
+        </span>
+
+      </div>
+
+      <div class="metric-content">
+
+        <span class="metric-label">
+          AI Confidence
+        </span>
+
+        <strong>
+          {{ dashboard.ai.confidencePercent != null
+              ? dashboard.ai.confidencePercent + '%'
+              : '—' }}
+        </strong>
+
+        <small>
+          Intelligence confidence
+        </small>
+
+      </div>
+
+    </div>
+
+    <!-- Knowledge -->
+
+    <div class="metric">
+
+      <div class="metric-icon">
+
+        <span class="material-symbols-rounded">
+          hub
+        </span>
+
+      </div>
+
+      <div class="metric-content">
+
+        <span class="metric-label">
+          Correlations
+        </span>
+
+        <strong>
+          {{ dashboard.knowledge.correlationsDetected ?? '—' }}
+        </strong>
+
+        <small>
+          Knowledge signals
+        </small>
+
+      </div>
+
+    </div>
+
+    <!-- Portfolio -->
+
+    <div class="metric">
+
+      <div class="metric-icon">
+
+        <span class="material-symbols-rounded">
+          account_balance
+        </span>
+
+      </div>
+
+      <div class="metric-content">
+
+        <span class="metric-label">
+          Portfolio Risk
+        </span>
+
+        <strong>
+          {{ dashboard.portfolio.riskScore != null
+              ? dashboard.portfolio.riskScore
+              : '—' }}
+        </strong>
+
+        <small>
+          Current risk score
+        </small>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- ======================================================
+       Footer Intelligence Row
+  ======================================================= -->
+
+  <div class="hero-footer">
+
+    <div class="sync-status">
+
+      <span class="material-symbols-rounded">
+        sync
+      </span>
+
+      <span>
+        Last synchronized
+      </span>
+
+      <strong>
+        {{ formatSyncTime(dashboard.system.lastSynchronizedAt) }}
+      </strong>
+
+    </div>
+
+    <div class="workspace-name">
+
+      <span class="material-symbols-rounded">
+        account_tree
+      </span>
+
+      <span>
+        {{ dashboard.user.workspaceName || 'ASTRA Workspace' }}
+      </span>
+
+    </div>
+
+  </div>
+
+</section>
