@@ -83,8 +83,12 @@ venv/
 # -----------------------------
 # Local backups
 # -----------------------------
-*.bak
-*.backup
+*.bak*
+*.backup*
+*backup*
+*.before-*
+*before-*
+.*-backups/
 .git-backup/
 
 # -----------------------------
