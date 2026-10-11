@@ -5,7 +5,7 @@ import {
   NestInterceptor,
 } from '@nestjs/common';
 import { Response } from 'express';
-import { Observable, finalize } from 'rxjs';
+import { Observable } from 'rxjs';
 import { AstraLoggerService } from '../common/logging/astra-logger.service';
 import { RequestContextService } from '../common/request-context/request-context.service';
 import { MetricsService } from './metrics.service';
@@ -21,34 +21,34 @@ export class HttpLoggingInterceptor implements NestInterceptor {
   intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
     const startedAt = performance.now();
     const response = context.switchToHttp().getResponse<Response>();
+    const request = this.requestContext.get();
 
-    return next.handle().pipe(
-      finalize(() => {
-        const request = this.requestContext.get();
-        const durationMs =
-          Math.round((performance.now() - startedAt) * 100) / 100;
+    response.once('finish', () => {
+      if (!request) {
+        return;
+      }
 
-        if (!request) {
-          return;
-        }
+      const durationMs =
+        Math.round((performance.now() - startedAt) * 100) / 100;
 
-        this.metrics.recordRequest(
-          request.method,
-          request.path,
-          response.statusCode,
+      this.metrics.recordRequest(
+        request.method,
+        request.path,
+        response.statusCode,
+        durationMs,
+      );
+      this.logger.log(
+        {
+          event: 'http.request.completed',
+          method: request.method,
+          path: request.path,
+          statusCode: response.statusCode,
           durationMs,
-        );
-        this.logger.log(
-          {
-            event: 'http.request.completed',
-            method: request.method,
-            path: request.path,
-            statusCode: response.statusCode,
-            durationMs,
-          },
-          'Http',
-        );
-      }),
-    );
+        },
+        'Http',
+      );
+    });
+
+    return next.handle();
   }
 }

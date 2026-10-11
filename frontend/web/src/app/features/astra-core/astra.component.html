@@ -1,0 +1,34 @@
+<div class="stage" (click)="onUserClick()">
+  <img class="bgimg" [style.filter]="bgFilter" [style.transform]="bgTransform" src="assets/astra-core.jpg" alt="ASTRA core">
+  <canvas #halo class="halo"></canvas>
+  <div class="vignette"></div>
+  <div class="scanlines"></div>
+
+  <!-- Hidden Headless Camera & Canvas for Hand Gesture Recognition -->
+  <video #camVideo style="display:none;" autoplay playsinline muted></video>
+  <canvas #camOverlay style="display:none;"></canvas>
+
+  <div class="hud topbar">
+    <div class="topbar-left">
+      <div class="brand" [class.listening]="brandListening" [class.speaking]="brandSpeaking" [class.gesture]="brandGesture">
+        <span class="dot"></span>ASTRA OS
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <div class="mode-badge">{{ currentModeText }}</div>
+      <div class="clock">{{ clockText }}</div>
+    </div>
+  </div>
+
+  @if (showTranscript) {
+    <div class="hud transcript show">
+      <span class="who">{{ transcriptWho }}</span>
+      <span class="body">{{ transcriptBody }}</span>
+    </div>
+  }
+
+  @if (showGestureTagFlag) {
+    <div class="hud gesture-tag show">⚡ GESTURE: {{ gestureTagText }}</div>
+  }
+</div>

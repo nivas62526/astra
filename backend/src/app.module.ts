@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+﻿import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { LoggingModule } from './common/logging/logging.module';
 import configuration from './config/configuration';
@@ -32,6 +32,10 @@ import { RedisModule } from './common/redis/redis.module';
 import { MongoDbModule } from './common/mongodb/mongodb.module';
 import { QdrantModule } from './common/qdrant/qdrant.module';
 import { KnowledgeModule } from './knowledge/knowledge.module';
+import { PatternMemoryModule } from './market-intelligence/pattern-intelligence/memory/pattern-memory.module';
+import { PatternDatasetModule } from './market-intelligence/pattern-intelligence/dataset/pattern-dataset.module';
+import { OrchestrationModule } from './market-intelligence/pattern-intelligence/orchestration/orchestration.module';
+import { MarketIntelligenceModule } from './market-intelligence/market-intelligence.module';
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -77,6 +81,10 @@ import { KnowledgeModule } from './knowledge/knowledge.module';
     MessageModule,
     ConversationModule,
     KnowledgeModule,
+    PatternMemoryModule,
+    PatternDatasetModule,
+    OrchestrationModule,
+    MarketIntelligenceModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: IdentityGuard },
@@ -85,3 +93,5 @@ import { KnowledgeModule } from './knowledge/knowledge.module';
   ],
 })
 export class AppModule {}
+
+

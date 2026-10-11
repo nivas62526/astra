@@ -305,3 +305,64 @@ model KnowledgeChunk {
   @@index([vectorId])
   @@map("knowledge_chunk")
 }
+
+model HistoricalPatternMemory {
+  id                         String   @id @default(uuid()) @db.Uuid
+
+  observationId              String   @unique
+  observationKey             String   @unique
+  identityHash               String   @unique
+
+  symbol                     String
+  exchange                   String
+  assetType                  String
+  currency                   String
+  timeframe                  String
+  observedAt                 DateTime
+  source                     String
+
+  currentPrice               Float?
+
+  contractVersion            String
+  snapshotVersion            String
+  vectorVersion              String
+  featureVocabularyVersion   String
+  memoryContractVersion      String
+  memorySchemaVersion        String
+  memoryVectorVersion        String
+
+  semanticFingerprintKey     String
+
+  qualityScore               Float
+  qualityValid               Boolean
+  qualityIssueCount          Int
+  featureCoverage            Float
+  missingFeatureCount        Int
+  invalidFeatureCount        Int
+  staleData                  Boolean
+  timeframeCoverage          Float
+
+  featureNames               String[]
+  featureValues              Float[]
+  featureAvailability        String[]
+
+  observation                Json
+
+  qdrantCollectionName       String?
+  qdrantPointId              String?
+  vectorIndexStatus          String
+  vectorIndexedAt            DateTime?
+  vectorIndexError           String?
+
+  storedAt                   DateTime @default(now())
+
+  @@index([symbol, observedAt])
+  @@index([exchange, symbol, timeframe, observedAt])
+  @@index([assetType, timeframe, observedAt])
+  @@index([source, observedAt])
+  @@index([semanticFingerprintKey])
+  @@index([qualityValid, observedAt])
+  @@index([vectorIndexStatus])
+  @@index([contractVersion, snapshotVersion, vectorVersion])
+  @@index([featureVocabularyVersion])
+}

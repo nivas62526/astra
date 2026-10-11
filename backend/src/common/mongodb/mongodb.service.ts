@@ -14,6 +14,11 @@ export class MongoDbService implements OnModuleInit, OnModuleDestroy {
   ) {
     this.client = new MongoClient(
       configService.getOrThrow<string>('mongodb.url'),
+      {
+        serverSelectionTimeoutMS: configService.getOrThrow<number>(
+          'mongodb.serverSelectionTimeoutMs',
+        ),
+      },
     );
   }
 

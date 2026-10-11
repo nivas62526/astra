@@ -28,8 +28,8 @@ export const routes: Routes = [
   {
     path: 'astra',
     loadComponent: () =>
-      import('./features/astra-core/astra-core')
-        .then(m => m.AstraCoreComponent)
+      import('./features/astra-core/astra.component')
+        .then(m => m.AstraComponent)
   },
 
   { path: '**', redirectTo: 'astra' }

@@ -11,11 +11,16 @@ import { AstraLoggerService } from '../logging/astra-logger.service';
 @Injectable()
 export class RedisService implements OnModuleInit, OnModuleDestroy {
   private readonly client: Redis;
+  private readonly retryCooldownMs: number;
+  private nextConnectionAttemptAt = 0;
 
   constructor(
     configService: ConfigService,
     private readonly logger: AstraLoggerService,
   ) {
+    this.retryCooldownMs = configService.getOrThrow<number>(
+      'redis.retryCooldownMs',
+    );
     this.client = new Redis(configService.getOrThrow<string>('redis.url'), {
       keyPrefix: configService.getOrThrow<string>('redis.keyPrefix'),
       connectTimeout: configService.getOrThrow<number>(
@@ -24,8 +29,7 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
       enableOfflineQueue: false,
       lazyConnect: true,
       maxRetriesPerRequest: 1,
-      retryStrategy: (attempt) =>
-        attempt > 10 ? null : Math.min(attempt * 200, 2000),
+      retryStrategy: () => null,
     });
 
     this.client.on('error', (error: Error) => {
@@ -75,10 +79,15 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
   }
 
   async isHealthy(): Promise<boolean> {
+    if (Date.now() < this.nextConnectionAttemptAt) {
+      return false;
+    }
+
     try {
       await this.ensureConnected();
       return (await this.client.ping()) === 'PONG';
     } catch {
+      this.nextConnectionAttemptAt = Date.now() + this.retryCooldownMs;
       return false;
     }
   }

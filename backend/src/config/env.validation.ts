@@ -23,6 +23,7 @@ function positiveInteger(
   environment: Environment,
   key: string,
   defaultValue: number,
+  maximum = Number.MAX_SAFE_INTEGER,
 ): number {
   const value = optionalString(environment, key);
 
@@ -32,8 +33,8 @@ function positiveInteger(
 
   const parsed = Number(value);
 
-  if (!Number.isInteger(parsed) || parsed < 1 || parsed > 65_535) {
-    throw new Error(`${key} must be an integer between 1 and 65535.`);
+  if (!Number.isInteger(parsed) || parsed < 1 || parsed > maximum) {
+    throw new Error(`${key} must be an integer between 1 and ${maximum}.`);
   }
 
   return parsed;
@@ -80,7 +81,7 @@ export function validateEnvironment(environment: Environment): Environment {
     );
   }
 
-  const port = positiveInteger(environment, 'PORT', 3000);
+  const port = positiveInteger(environment, 'PORT', 3000, 65_535);
   const databaseUrl = url(environment, 'DATABASE_URL', [
     'postgres:',
     'postgresql:',
@@ -103,6 +104,47 @@ export function validateEnvironment(environment: Environment): Environment {
     ['http:', 'https:'],
     'http://localhost:6333',
   );
+  const redisConnectTimeoutMs = positiveInteger(
+    environment,
+    'REDIS_CONNECT_TIMEOUT_MS',
+    5000,
+    300_000,
+  );
+  const redisRetryCooldownMs = positiveInteger(
+    environment,
+    'REDIS_RETRY_COOLDOWN_MS',
+    5000,
+    300_000,
+  );
+  const mongoServerSelectionTimeoutMs = positiveInteger(
+    environment,
+    'MONGODB_SERVER_SELECTION_TIMEOUT_MS',
+    5000,
+    300_000,
+  );
+  const qdrantTimeoutMs = positiveInteger(
+    environment,
+    'QDRANT_TIMEOUT_MS',
+    5000,
+    300_000,
+  );
+  const storageMaxFileSizeBytes = positiveInteger(
+    environment,
+    'STORAGE_MAX_FILE_SIZE_BYTES',
+    26_214_400,
+  );
+  const rateLimitTtlMs = positiveInteger(
+    environment,
+    'RATE_LIMIT_TTL_MS',
+    60_000,
+    3_600_000,
+  );
+  const rateLimitMax = positiveInteger(
+    environment,
+    'RATE_LIMIT_MAX',
+    100,
+    100_000,
+  );
 
   return {
     ...environment,
@@ -112,5 +154,12 @@ export function validateEnvironment(environment: Environment): Environment {
     REDIS_URL: redisUrl,
     MONGODB_URL: mongoUrl,
     QDRANT_URL: qdrantUrl,
+    REDIS_CONNECT_TIMEOUT_MS: String(redisConnectTimeoutMs),
+    REDIS_RETRY_COOLDOWN_MS: String(redisRetryCooldownMs),
+    MONGODB_SERVER_SELECTION_TIMEOUT_MS: String(mongoServerSelectionTimeoutMs),
+    QDRANT_TIMEOUT_MS: String(qdrantTimeoutMs),
+    STORAGE_MAX_FILE_SIZE_BYTES: String(storageMaxFileSizeBytes),
+    RATE_LIMIT_TTL_MS: String(rateLimitTtlMs),
+    RATE_LIMIT_MAX: String(rateLimitMax),
   };
 }

@@ -1,0 +1,66 @@
+services:
+  postgres:
+    image: postgis/postgis:16-3.5-alpine
+    environment:
+      POSTGRES_USER: ${ASTRA_DB_USER:-astra}
+      POSTGRES_PASSWORD: ${ASTRA_DB_PASSWORD:-astra-dev-password}
+      POSTGRES_DB: ${ASTRA_DB_NAME:-astra_db}
+    ports:
+      - '5432:5432'
+    volumes:
+      - astra-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  redis:
+    image: redis:7.0.15-alpine3.20
+    command: ['redis-server', '--appendonly', 'yes']
+    ports:
+      - '6379:6379'
+    volumes:
+      - astra-redis-data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  mongodb:
+    image: mongo:7.0.40-jammy
+    ports:
+      - '27017:27017'
+    volumes:
+      - astra-mongodb-data:/data/db
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'mongosh',
+          '--quiet',
+          '--eval',
+          'db.adminCommand({ ping: 1 }).ok',
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  qdrant:
+    image: qdrant/qdrant:v1.19.0
+    ports:
+      - '6333:6333'
+      - '6334:6334'
+    volumes:
+      - astra-qdrant-data:/qdrant/storage
+    restart: unless-stopped
+
+volumes:
+  astra-postgres-data:
+  astra-redis-data:
+  astra-mongodb-data:
+  astra-qdrant-data:

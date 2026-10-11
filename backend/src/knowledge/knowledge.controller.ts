@@ -1,7 +1,8 @@
 import { Body, Controller, Get, Param, Post } from '@nestjs/common';
-import { Prisma } from '../generated/prisma/client';
 
 import { KnowledgeService } from './knowledge.service';
+import { CreateKnowledgeDocumentDto } from './dto/create-knowledge-document.dto';
+import { CreateKnowledgeSourceDto } from './dto/create-knowledge-source.dto';
 
 @Controller('knowledge')
 export class KnowledgeController {
@@ -13,16 +14,7 @@ export class KnowledgeController {
   }
 
   @Post('sources')
-  createSource(
-    @Body()
-    body: {
-      name: string;
-      type: 'FILE' | 'WEB' | 'RESEARCH' | 'MARKET' | 'USER' | 'SYSTEM';
-      uri?: string;
-      description?: string;
-      metadata?: Prisma.InputJsonValue;
-    },
-  ) {
+  createSource(@Body() body: CreateKnowledgeSourceDto) {
     return this.knowledgeService.createSource(body);
   }
 
@@ -34,17 +26,7 @@ export class KnowledgeController {
   @Post('sources/:ueid/documents')
   createDocument(
     @Param('ueid') sourceUeid: string,
-    @Body()
-    body: {
-      title: string;
-      fileName?: string;
-      mimeType?: string;
-      fileSize?: number;
-      checksum?: string;
-      language?: string;
-      description?: string;
-      metadata?: Prisma.InputJsonValue;
-    },
+    @Body() body: CreateKnowledgeDocumentDto,
   ) {
     return this.knowledgeService.createDocument(sourceUeid, body);
   }

@@ -407,7 +407,8 @@ export const ModelName = {
   AuditLog: 'AuditLog',
   KnowledgeSource: 'KnowledgeSource',
   KnowledgeDocument: 'KnowledgeDocument',
-  KnowledgeChunk: 'KnowledgeChunk'
+  KnowledgeChunk: 'KnowledgeChunk',
+  HistoricalPatternMemory: 'HistoricalPatternMemory'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -423,7 +424,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "role" | "permission" | "userRole" | "rolePermission" | "conversation" | "message" | "auditLog" | "knowledgeSource" | "knowledgeDocument" | "knowledgeChunk"
+    modelProps: "user" | "role" | "permission" | "userRole" | "rolePermission" | "conversation" | "message" | "auditLog" | "knowledgeSource" | "knowledgeDocument" | "knowledgeChunk" | "historicalPatternMemory"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1241,6 +1242,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    HistoricalPatternMemory: {
+      payload: Prisma.$HistoricalPatternMemoryPayload<ExtArgs>
+      fields: Prisma.HistoricalPatternMemoryFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.HistoricalPatternMemoryFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HistoricalPatternMemoryPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.HistoricalPatternMemoryFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HistoricalPatternMemoryPayload>
+        }
+        findFirst: {
+          args: Prisma.HistoricalPatternMemoryFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HistoricalPatternMemoryPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.HistoricalPatternMemoryFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HistoricalPatternMemoryPayload>
+        }
+        findMany: {
+          args: Prisma.HistoricalPatternMemoryFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HistoricalPatternMemoryPayload>[]
+        }
+        create: {
+          args: Prisma.HistoricalPatternMemoryCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HistoricalPatternMemoryPayload>
+        }
+        createMany: {
+          args: Prisma.HistoricalPatternMemoryCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.HistoricalPatternMemoryCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HistoricalPatternMemoryPayload>[]
+        }
+        delete: {
+          args: Prisma.HistoricalPatternMemoryDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HistoricalPatternMemoryPayload>
+        }
+        update: {
+          args: Prisma.HistoricalPatternMemoryUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HistoricalPatternMemoryPayload>
+        }
+        deleteMany: {
+          args: Prisma.HistoricalPatternMemoryDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.HistoricalPatternMemoryUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.HistoricalPatternMemoryUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HistoricalPatternMemoryPayload>[]
+        }
+        upsert: {
+          args: Prisma.HistoricalPatternMemoryUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HistoricalPatternMemoryPayload>
+        }
+        aggregate: {
+          args: Prisma.HistoricalPatternMemoryAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateHistoricalPatternMemory>
+        }
+        groupBy: {
+          args: Prisma.HistoricalPatternMemoryGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.HistoricalPatternMemoryGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.HistoricalPatternMemoryCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.HistoricalPatternMemoryCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1465,6 +1540,50 @@ export const KnowledgeChunkScalarFieldEnum = {
 export type KnowledgeChunkScalarFieldEnum = (typeof KnowledgeChunkScalarFieldEnum)[keyof typeof KnowledgeChunkScalarFieldEnum]
 
 
+export const HistoricalPatternMemoryScalarFieldEnum = {
+  id: 'id',
+  observationId: 'observationId',
+  observationKey: 'observationKey',
+  identityHash: 'identityHash',
+  symbol: 'symbol',
+  exchange: 'exchange',
+  assetType: 'assetType',
+  currency: 'currency',
+  timeframe: 'timeframe',
+  observedAt: 'observedAt',
+  source: 'source',
+  currentPrice: 'currentPrice',
+  contractVersion: 'contractVersion',
+  snapshotVersion: 'snapshotVersion',
+  vectorVersion: 'vectorVersion',
+  featureVocabularyVersion: 'featureVocabularyVersion',
+  memoryContractVersion: 'memoryContractVersion',
+  memorySchemaVersion: 'memorySchemaVersion',
+  memoryVectorVersion: 'memoryVectorVersion',
+  semanticFingerprintKey: 'semanticFingerprintKey',
+  qualityScore: 'qualityScore',
+  qualityValid: 'qualityValid',
+  qualityIssueCount: 'qualityIssueCount',
+  featureCoverage: 'featureCoverage',
+  missingFeatureCount: 'missingFeatureCount',
+  invalidFeatureCount: 'invalidFeatureCount',
+  staleData: 'staleData',
+  timeframeCoverage: 'timeframeCoverage',
+  featureNames: 'featureNames',
+  featureValues: 'featureValues',
+  featureAvailability: 'featureAvailability',
+  observation: 'observation',
+  qdrantCollectionName: 'qdrantCollectionName',
+  qdrantPointId: 'qdrantPointId',
+  vectorIndexStatus: 'vectorIndexStatus',
+  vectorIndexedAt: 'vectorIndexedAt',
+  vectorIndexError: 'vectorIndexError',
+  storedAt: 'storedAt'
+} as const
+
+export type HistoricalPatternMemoryScalarFieldEnum = (typeof HistoricalPatternMemoryScalarFieldEnum)[keyof typeof HistoricalPatternMemoryScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1479,6 +1598,13 @@ export const NullableJsonNullValueInput = {
 } as const
 
 export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
 export const QueryMode = {
@@ -1693,6 +1819,13 @@ export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, '
 export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>
     
 
+
+/**
+ * Reference to a field of type 'Boolean'
+ */
+export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
+    
+
 /**
  * Batch Payload for updateMany & deleteMany & createMany
  */
@@ -1855,6 +1988,7 @@ export type GlobalOmitConfig = {
   knowledgeSource?: Prisma.KnowledgeSourceOmit
   knowledgeDocument?: Prisma.KnowledgeDocumentOmit
   knowledgeChunk?: Prisma.KnowledgeChunkOmit
+  historicalPatternMemory?: Prisma.HistoricalPatternMemoryOmit
 }
 
 /* Types for Logging */

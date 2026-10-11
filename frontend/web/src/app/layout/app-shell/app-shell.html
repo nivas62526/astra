@@ -1,27 +1,31 @@
-<div class="app-shell">
+@if (isAstraRoute) {
+  <router-outlet></router-outlet>
+} @else {
+  <div class="app-shell">
 
-  <header class="topbar">
-    <app-topbar></app-topbar>
-  </header>
+    <header class="topbar">
+      <app-topbar></app-topbar>
+    </header>
 
-  <div class="content">
+    <div class="content">
 
-    <aside class="sidebar">
-      <app-sidebar></app-sidebar>
-    </aside>
+      <aside class="sidebar">
+        <app-sidebar></app-sidebar>
+      </aside>
 
-    <main class="workspace">
-      <router-outlet></router-outlet>
-    </main>
+      <main class="workspace">
+        <router-outlet></router-outlet>
+      </main>
 
-    <aside class="ai-panel">
-      <app-ai-panel></app-ai-panel>
-    </aside>
+      <aside class="ai-panel">
+        <app-ai-panel></app-ai-panel>
+      </aside>
+
+    </div>
+
+    <footer class="statusbar">
+      <app-statusbar></app-statusbar>
+    </footer>
 
   </div>
-
-  <footer class="statusbar">
-    <app-statusbar></app-statusbar>
-  </footer>
-
-</div>
+}

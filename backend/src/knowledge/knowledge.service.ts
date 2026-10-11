@@ -15,7 +15,6 @@ export class KnowledgeService {
 
   getStatus() {
     return {
-      success: true,
       service: 'ASTRA Knowledge Engine',
       status: 'ready',
     };

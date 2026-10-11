@@ -21,6 +21,15 @@ describe('validateEnvironment', () => {
     ).toThrow('PORT must be an integer between 1 and 65535.');
   });
 
+  it('rejects an invalid dependency timeout', () => {
+    expect(() =>
+      validateEnvironment({
+        ...minimumEnvironment,
+        REDIS_CONNECT_TIMEOUT_MS: 'not-a-number',
+      }),
+    ).toThrow('REDIS_CONNECT_TIMEOUT_MS must be an integer');
+  });
+
   it('rejects an infrastructure URL with the wrong protocol', () => {
     expect(() =>
       validateEnvironment({

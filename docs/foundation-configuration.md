@@ -16,3 +16,6 @@ requires a PostgreSQL `DATABASE_URL`, enforces valid port ranges, and validates
 the supported protocol for Redis, MongoDB, and Qdrant URLs. Copy
 `backend/.env.example` to `backend/.env` and replace placeholder credentials
 for a new environment.
+
+For the reproducible local PostgreSQL/PostGIS, Redis, MongoDB, and Qdrant
+stack, see [the Foundation Gate](foundation-gate.md).

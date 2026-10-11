@@ -94,3 +94,8 @@ export type KnowledgeDocument = Prisma.KnowledgeDocumentModel
  * 
  */
 export type KnowledgeChunk = Prisma.KnowledgeChunkModel
+/**
+ * Model HistoricalPatternMemory
+ * 
+ */
+export type HistoricalPatternMemory = Prisma.HistoricalPatternMemoryModel
