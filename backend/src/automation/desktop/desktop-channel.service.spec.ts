@@ -276,11 +276,30 @@ describe('DesktopChannelService', () => {
         expect.objectContaining({ data: expect.objectContaining({ status: 'FAILED', errorCode: 'POLICY_BLOCKED' }) }),
       );
     });
+
+    it('A16 — duplicate report for same execution is rejected (second report returns accepted:false)', async () => {
+      await service.dispatchFromExecutor(ctx);
+
+      // First report accepted
+      await service.handleReport('socket-1', {
+        taskUeid: ctx.taskUeid,
+        executionUeid: ctx.executionUeid,
+        success: true,
+      });
+
+      // Second report for the same executionUeid must be rejected
+      const second = await service.handleReport('socket-1', {
+        taskUeid: ctx.taskUeid,
+        executionUeid: ctx.executionUeid,
+        success: true,
+      });
+      expect(second.accepted).toBe(false);
+    });
   });
 
-  // ─── isDeviceConnected() ─────────────────────────────────────────────────
+  // ─── isDeviceConnected() — A13 ───────────────────────────────────────────
 
-  it('isDeviceConnected() reflects session registry state', async () => {
+  it('A13/isDeviceConnected() — reflects session registry state and cleans up on disconnect', async () => {
     mockIdentityService.resolveActiveIdentity.mockResolvedValue({ ueid: 'USR-abc' });
     mockIdentityService.hasPermissions.mockReturnValue(true);
     mockPrisma.jarvisDevice.findUnique.mockResolvedValue({ ueid: 'DEV-xyz', userId: 'UID', status: 'ACTIVE' });
@@ -294,5 +313,86 @@ describe('DesktopChannelService', () => {
 
     service.onDisconnect('socket-1');
     expect(service.isDeviceConnected('DEV-xyz')).toBe(false);
+  });
+
+  // ─── A14 — disconnect during execution ───────────────────────────────────
+
+  it('A14 — disconnect during execution marks pending executions as FAILED', async () => {
+    mockIdentityService.resolveActiveIdentity.mockResolvedValue({ ueid: 'USR-abc' });
+    mockIdentityService.hasPermissions.mockReturnValue(true);
+    mockPrisma.jarvisDevice.findUnique.mockResolvedValue({ ueid: 'DEV-xyz', userId: 'UID', status: 'ACTIVE' });
+    mockPrisma.user.findUnique.mockResolvedValue({ id: 'UID', ueid: 'USR-abc' });
+    mockPrisma.jarvisDevice.update.mockResolvedValue({});
+    mockAuditService.record.mockResolvedValue({});
+    mockPrisma.automationTask.findUnique.mockResolvedValue({ actorUeid: 'USR-abc' });
+    mockPrisma.automationTaskExecution.update.mockResolvedValue({});
+    mockPrisma.automationTask.update.mockResolvedValue({});
+
+    // Register and dispatch
+    await service.register('socket-1', { actorUeid: 'USR-abc', deviceUeid: 'DEV-xyz', supportedActions: ['LOCK_SCREEN'] });
+    service.registerSocket('socket-1', makeSocket());
+    await service.dispatchFromExecutor({
+      taskUeid: 'ATASK-DISC',
+      executionUeid: 'AEXEC-DISC',
+      actionType: 'LOCK_SCREEN' as const,
+      parameters: {},
+      targetDeviceUeid: 'DEV-xyz',
+    });
+
+    // Socket drops — cleanup should mark execution FAILED with DEVICE_DISCONNECTED
+    service.onDisconnect('socket-1');
+
+    // Device is removed from index
+    expect(service.isDeviceConnected('DEV-xyz')).toBe(false);
+
+    // DB update should eventually be called with FAILED status
+    // (async void chain — wait a tick)
+    await new Promise((r) => setTimeout(r, 10));
+    expect(mockPrisma.automationTaskExecution.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ status: 'FAILED', errorCode: 'DEVICE_DISCONNECTED' }),
+      }),
+    );
+  });
+
+  // ─── A17 — timedOutAt field written on timeout ────────────────────────────
+
+  it('A17 — timedOutAt is written when errorCode is EXECUTION_TIMEOUT', async () => {
+    jest.useFakeTimers();
+    mockIdentityService.resolveActiveIdentity.mockResolvedValue({ ueid: 'USR-abc' });
+    mockIdentityService.hasPermissions.mockReturnValue(true);
+    mockPrisma.jarvisDevice.findUnique.mockResolvedValue({ ueid: 'DEV-xyz', userId: 'UID', status: 'ACTIVE' });
+    mockPrisma.user.findUnique.mockResolvedValue({ id: 'UID', ueid: 'USR-abc' });
+    mockPrisma.jarvisDevice.update.mockResolvedValue({});
+    mockAuditService.record.mockResolvedValue({});
+    mockPrisma.automationTask.findUnique.mockResolvedValue({ actorUeid: 'USR-abc' });
+    mockPrisma.automationTaskExecution.update.mockResolvedValue({});
+    mockPrisma.automationTask.update.mockResolvedValue({});
+
+    await service.register('socket-1', { actorUeid: 'USR-abc', deviceUeid: 'DEV-xyz', supportedActions: ['OPEN_APPLICATION'] });
+    service.registerSocket('socket-1', makeSocket());
+    await service.dispatchFromExecutor({
+      taskUeid: 'ATASK-TO',
+      executionUeid: 'AEXEC-TO',
+      actionType: 'OPEN_APPLICATION' as const,
+      parameters: {},
+      targetDeviceUeid: 'DEV-xyz',
+    });
+
+    // Advance clock past 60s timeout
+    jest.advanceTimersByTime(65_000);
+    await Promise.resolve(); // flush microtasks
+
+    expect(mockPrisma.automationTaskExecution.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          status: 'FAILED',
+          errorCode: 'EXECUTION_TIMEOUT',
+          timedOutAt: expect.any(Date),
+        }),
+      }),
+    );
+
+    jest.useRealTimers();
   });
 });

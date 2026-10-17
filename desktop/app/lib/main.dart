@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
+import 'automation_dispatch_client.dart';
 import 'jarvis_api_client.dart';
 
 void main() => runApp(const AstraDesktopApp());
@@ -31,8 +32,26 @@ class _JarvisDesktopHomeState extends State<JarvisDesktopHome> {
   String _status = 'Ready. Connect the shared ASTRA backend to begin.';
   bool _sending = false;
 
+  // ─── Automation dispatch client ────────────────────────────────────────
+  late final AutomationDispatchClient _automationClient;
+
+  @override
+  void initState() {
+    super.initState();
+    // Read identity from environment variables set at launch time.
+    // Example: flutter run --dart-define=ASTRA_ACTOR_UEID=USR-xxx --dart-define=ASTRA_DEVICE_UEID=DEV-yyy
+    const actorUeid = String.fromEnvironment('ASTRA_ACTOR_UEID', defaultValue: 'USR-local');
+    const deviceUeid = String.fromEnvironment('ASTRA_DEVICE_UEID', defaultValue: 'DEV-local');
+    _automationClient = AutomationDispatchClient(
+      actorUeid: actorUeid,
+      deviceUeid: deviceUeid,
+    );
+    _automationClient.connect();
+  }
+
   @override
   void dispose() {
+    _automationClient.dispose();
     _input.dispose();
     _tts.stop();
     super.dispose();

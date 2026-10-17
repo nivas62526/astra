@@ -478,9 +478,14 @@ export class DesktopChannelService {
     output?: Record<string, unknown>;
     failureReason?: string;
     errorCode?: string;
+    /** Set to true when the failure is due to a timeout or device disconnect. */
+    isTimeout?: boolean;
   }): Promise<void> {
     const now = new Date();
     const finalStatus = report.success ? 'COMPLETED' : 'FAILED';
+
+    // Write timedOutAt when the failure is timeout/disconnect-induced
+    const timedOutAt = (!report.success && report.isTimeout) ? now : undefined;
 
     await this.prisma.automationTaskExecution.update({
       where: { ueid: report.executionUeid },
@@ -490,6 +495,7 @@ export class DesktopChannelService {
         failureReason: report.failureReason,
         errorCode: report.errorCode,
         completedAt: now,
+        ...(timedOutAt ? { timedOutAt } : {}),
       },
     });
 
@@ -510,13 +516,15 @@ export class DesktopChannelService {
     errorCode: string,
     failureReason: string,
   ): Promise<void> {
+    // Mark as timeout if the error code indicates a timeout or disconnect
+    const isTimeout = errorCode === 'EXECUTION_TIMEOUT' || errorCode === 'DEVICE_DISCONNECTED';
     try {
-      await this.persistExecutionResult({ executionUeid, taskUeid, success: false, failureReason, errorCode });
+      await this.persistExecutionResult({ executionUeid, taskUeid, success: false, failureReason, errorCode, isTimeout });
       await this.auditService.record({
         action: 'DESKTOP_TASK_FAILED',
         entityUeid: taskUeid,
         description: `Execution ${executionUeid} marked failed: ${failureReason}`,
-        metadata: { executionUeid, errorCode },
+        metadata: { executionUeid, errorCode, isTimeout },
       });
     } catch (err) {
       this.logger.error(
