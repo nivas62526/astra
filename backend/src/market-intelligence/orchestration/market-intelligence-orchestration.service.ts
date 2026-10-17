@@ -1,4 +1,4 @@
-﻿import { Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 
 import { MarketDataAdapterRegistry } from '../adapters/market-data-adapter.registry';
@@ -95,10 +95,10 @@ export class MarketIntelligenceOrchestrationService {
     private readonly liquidityStructureService: LiquidityStructureService,
     private readonly evidenceFusionService: EvidenceFusionService,
     private readonly riskIntelligenceService: RiskIntelligenceService,
-    private readonly scenarioIntelligenceService = new ScenarioIntelligenceService(),
-    private readonly confidenceCalibrationService = new ConfidenceCalibrationService(),
-    private readonly explanationService = new ExplanationService(),
-    private readonly marketReportService = new MarketReportService(),
+    private readonly scenarioIntelligenceService: ScenarioIntelligenceService,
+    private readonly confidenceCalibrationService: ConfidenceCalibrationService,
+    private readonly explanationService: ExplanationService,
+    private readonly marketReportService: MarketReportService,
   ) {}
 
   async execute(

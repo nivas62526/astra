@@ -104,3 +104,13 @@ export type KnowledgeChunk = Prisma.KnowledgeChunkModel
  * 
  */
 export type HistoricalPatternMemory = Prisma.HistoricalPatternMemoryModel
+/**
+ * Model AutomationTask
+ * 
+ */
+export type AutomationTask = Prisma.AutomationTaskModel
+/**
+ * Model AutomationTaskExecution
+ * 
+ */
+export type AutomationTaskExecution = Prisma.AutomationTaskExecutionModel

@@ -63,7 +63,9 @@ export const ModelName = {
   KnowledgeSource: 'KnowledgeSource',
   KnowledgeDocument: 'KnowledgeDocument',
   KnowledgeChunk: 'KnowledgeChunk',
-  HistoricalPatternMemory: 'HistoricalPatternMemory'
+  HistoricalPatternMemory: 'HistoricalPatternMemory',
+  AutomationTask: 'AutomationTask',
+  AutomationTaskExecution: 'AutomationTaskExecution'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -326,6 +328,56 @@ export const HistoricalPatternMemoryScalarFieldEnum = {
 } as const
 
 export type HistoricalPatternMemoryScalarFieldEnum = (typeof HistoricalPatternMemoryScalarFieldEnum)[keyof typeof HistoricalPatternMemoryScalarFieldEnum]
+
+
+export const AutomationTaskScalarFieldEnum = {
+  id: 'id',
+  ueid: 'ueid',
+  entityType: 'entityType',
+  userId: 'userId',
+  actorUeid: 'actorUeid',
+  actionType: 'actionType',
+  summary: 'summary',
+  parameters: 'parameters',
+  status: 'status',
+  approvedBy: 'approvedBy',
+  approvedAt: 'approvedAt',
+  rejectedBy: 'rejectedBy',
+  rejectedAt: 'rejectedAt',
+  rejectReason: 'rejectReason',
+  scheduledAt: 'scheduledAt',
+  recurring: 'recurring',
+  cronExpr: 'cronExpr',
+  result: 'result',
+  failureReason: 'failureReason',
+  startedAt: 'startedAt',
+  completedAt: 'completedAt',
+  targetDeviceUeid: 'targetDeviceUeid',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AutomationTaskScalarFieldEnum = (typeof AutomationTaskScalarFieldEnum)[keyof typeof AutomationTaskScalarFieldEnum]
+
+
+export const AutomationTaskExecutionScalarFieldEnum = {
+  id: 'id',
+  ueid: 'ueid',
+  entityType: 'entityType',
+  taskId: 'taskId',
+  attempt: 'attempt',
+  status: 'status',
+  deviceUeid: 'deviceUeid',
+  progressNote: 'progressNote',
+  result: 'result',
+  failureReason: 'failureReason',
+  errorCode: 'errorCode',
+  startedAt: 'startedAt',
+  completedAt: 'completedAt',
+  timedOutAt: 'timedOutAt'
+} as const
+
+export type AutomationTaskExecutionScalarFieldEnum = (typeof AutomationTaskExecutionScalarFieldEnum)[keyof typeof AutomationTaskExecutionScalarFieldEnum]
 
 
 export const SortOrder = {

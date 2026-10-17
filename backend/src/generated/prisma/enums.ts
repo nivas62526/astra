@@ -42,6 +42,32 @@ export const PermissionAction = {
 export type PermissionAction = (typeof PermissionAction)[keyof typeof PermissionAction]
 
 
+export const AutomationTaskStatus = {
+  PENDING_APPROVAL: 'PENDING_APPROVAL',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+  EXECUTING: 'EXECUTING',
+  COMPLETED: 'COMPLETED',
+  FAILED: 'FAILED',
+  CANCELLATION_REQUESTED: 'CANCELLATION_REQUESTED',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type AutomationTaskStatus = (typeof AutomationTaskStatus)[keyof typeof AutomationTaskStatus]
+
+
+export const AutomationTaskExecutionStatus = {
+  STARTED: 'STARTED',
+  DISPATCHED: 'DISPATCHED',
+  RUNNING: 'RUNNING',
+  COMPLETED: 'COMPLETED',
+  FAILED: 'FAILED',
+  TIMED_OUT: 'TIMED_OUT'
+} as const
+
+export type AutomationTaskExecutionStatus = (typeof AutomationTaskExecutionStatus)[keyof typeof AutomationTaskExecutionStatus]
+
+
 export const KnowledgeSourceType = {
   FILE: 'FILE',
   WEB: 'WEB',

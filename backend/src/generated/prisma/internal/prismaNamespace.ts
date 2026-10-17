@@ -409,7 +409,9 @@ export const ModelName = {
   KnowledgeSource: 'KnowledgeSource',
   KnowledgeDocument: 'KnowledgeDocument',
   KnowledgeChunk: 'KnowledgeChunk',
-  HistoricalPatternMemory: 'HistoricalPatternMemory'
+  HistoricalPatternMemory: 'HistoricalPatternMemory',
+  AutomationTask: 'AutomationTask',
+  AutomationTaskExecution: 'AutomationTaskExecution'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -425,7 +427,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "jarvisDevice" | "role" | "permission" | "userRole" | "rolePermission" | "conversation" | "message" | "auditLog" | "knowledgeSource" | "knowledgeDocument" | "knowledgeChunk" | "historicalPatternMemory"
+    modelProps: "user" | "jarvisDevice" | "role" | "permission" | "userRole" | "rolePermission" | "conversation" | "message" | "auditLog" | "knowledgeSource" | "knowledgeDocument" | "knowledgeChunk" | "historicalPatternMemory" | "automationTask" | "automationTaskExecution"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1391,6 +1393,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    AutomationTask: {
+      payload: Prisma.$AutomationTaskPayload<ExtArgs>
+      fields: Prisma.AutomationTaskFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AutomationTaskFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationTaskPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AutomationTaskFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationTaskPayload>
+        }
+        findFirst: {
+          args: Prisma.AutomationTaskFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationTaskPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AutomationTaskFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationTaskPayload>
+        }
+        findMany: {
+          args: Prisma.AutomationTaskFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationTaskPayload>[]
+        }
+        create: {
+          args: Prisma.AutomationTaskCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationTaskPayload>
+        }
+        createMany: {
+          args: Prisma.AutomationTaskCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AutomationTaskCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationTaskPayload>[]
+        }
+        delete: {
+          args: Prisma.AutomationTaskDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationTaskPayload>
+        }
+        update: {
+          args: Prisma.AutomationTaskUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationTaskPayload>
+        }
+        deleteMany: {
+          args: Prisma.AutomationTaskDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AutomationTaskUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AutomationTaskUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationTaskPayload>[]
+        }
+        upsert: {
+          args: Prisma.AutomationTaskUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationTaskPayload>
+        }
+        aggregate: {
+          args: Prisma.AutomationTaskAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAutomationTask>
+        }
+        groupBy: {
+          args: Prisma.AutomationTaskGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AutomationTaskGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AutomationTaskCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AutomationTaskCountAggregateOutputType> | number
+        }
+      }
+    }
+    AutomationTaskExecution: {
+      payload: Prisma.$AutomationTaskExecutionPayload<ExtArgs>
+      fields: Prisma.AutomationTaskExecutionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AutomationTaskExecutionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationTaskExecutionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AutomationTaskExecutionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationTaskExecutionPayload>
+        }
+        findFirst: {
+          args: Prisma.AutomationTaskExecutionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationTaskExecutionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AutomationTaskExecutionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationTaskExecutionPayload>
+        }
+        findMany: {
+          args: Prisma.AutomationTaskExecutionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationTaskExecutionPayload>[]
+        }
+        create: {
+          args: Prisma.AutomationTaskExecutionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationTaskExecutionPayload>
+        }
+        createMany: {
+          args: Prisma.AutomationTaskExecutionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AutomationTaskExecutionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationTaskExecutionPayload>[]
+        }
+        delete: {
+          args: Prisma.AutomationTaskExecutionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationTaskExecutionPayload>
+        }
+        update: {
+          args: Prisma.AutomationTaskExecutionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationTaskExecutionPayload>
+        }
+        deleteMany: {
+          args: Prisma.AutomationTaskExecutionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AutomationTaskExecutionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AutomationTaskExecutionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationTaskExecutionPayload>[]
+        }
+        upsert: {
+          args: Prisma.AutomationTaskExecutionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationTaskExecutionPayload>
+        }
+        aggregate: {
+          args: Prisma.AutomationTaskExecutionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAutomationTaskExecution>
+        }
+        groupBy: {
+          args: Prisma.AutomationTaskExecutionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AutomationTaskExecutionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AutomationTaskExecutionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AutomationTaskExecutionCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1676,6 +1826,56 @@ export const HistoricalPatternMemoryScalarFieldEnum = {
 export type HistoricalPatternMemoryScalarFieldEnum = (typeof HistoricalPatternMemoryScalarFieldEnum)[keyof typeof HistoricalPatternMemoryScalarFieldEnum]
 
 
+export const AutomationTaskScalarFieldEnum = {
+  id: 'id',
+  ueid: 'ueid',
+  entityType: 'entityType',
+  userId: 'userId',
+  actorUeid: 'actorUeid',
+  actionType: 'actionType',
+  summary: 'summary',
+  parameters: 'parameters',
+  status: 'status',
+  approvedBy: 'approvedBy',
+  approvedAt: 'approvedAt',
+  rejectedBy: 'rejectedBy',
+  rejectedAt: 'rejectedAt',
+  rejectReason: 'rejectReason',
+  scheduledAt: 'scheduledAt',
+  recurring: 'recurring',
+  cronExpr: 'cronExpr',
+  result: 'result',
+  failureReason: 'failureReason',
+  startedAt: 'startedAt',
+  completedAt: 'completedAt',
+  targetDeviceUeid: 'targetDeviceUeid',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AutomationTaskScalarFieldEnum = (typeof AutomationTaskScalarFieldEnum)[keyof typeof AutomationTaskScalarFieldEnum]
+
+
+export const AutomationTaskExecutionScalarFieldEnum = {
+  id: 'id',
+  ueid: 'ueid',
+  entityType: 'entityType',
+  taskId: 'taskId',
+  attempt: 'attempt',
+  status: 'status',
+  deviceUeid: 'deviceUeid',
+  progressNote: 'progressNote',
+  result: 'result',
+  failureReason: 'failureReason',
+  errorCode: 'errorCode',
+  startedAt: 'startedAt',
+  completedAt: 'completedAt',
+  timedOutAt: 'timedOutAt'
+} as const
+
+export type AutomationTaskExecutionScalarFieldEnum = (typeof AutomationTaskExecutionScalarFieldEnum)[keyof typeof AutomationTaskExecutionScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1918,6 +2118,34 @@ export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaMode
 export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
     
 
+
+/**
+ * Reference to a field of type 'AutomationTaskStatus'
+ */
+export type EnumAutomationTaskStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AutomationTaskStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'AutomationTaskStatus[]'
+ */
+export type ListEnumAutomationTaskStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AutomationTaskStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'AutomationTaskExecutionStatus'
+ */
+export type EnumAutomationTaskExecutionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AutomationTaskExecutionStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'AutomationTaskExecutionStatus[]'
+ */
+export type ListEnumAutomationTaskExecutionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AutomationTaskExecutionStatus[]'>
+    
+
 /**
  * Batch Payload for updateMany & deleteMany & createMany
  */
@@ -2082,6 +2310,8 @@ export type GlobalOmitConfig = {
   knowledgeDocument?: Prisma.KnowledgeDocumentOmit
   knowledgeChunk?: Prisma.KnowledgeChunkOmit
   historicalPatternMemory?: Prisma.HistoricalPatternMemoryOmit
+  automationTask?: Prisma.AutomationTaskOmit
+  automationTaskExecution?: Prisma.AutomationTaskExecutionOmit
 }
 
 /* Types for Logging */

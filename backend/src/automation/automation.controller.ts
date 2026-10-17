@@ -13,7 +13,7 @@ import { RequestActor } from '../identity/decorators/request-actor.decorator';
 import { AutomationTaskService } from './automation-task.service';
 import { CreateAutomationTaskDto } from './dto/create-automation-task.dto';
 import { RejectAutomationTaskDto } from './dto/reject-automation-task.dto';
-import { AutomationTaskStatus } from './automation.types';
+import type { AutomationTaskStatus } from './automation.types';
 
 /**
  * Automation Task API
@@ -25,7 +25,7 @@ import { AutomationTaskStatus } from './automation.types';
  * Approval endpoints (approve / reject) additionally require the approver's
  * identity and will be separated into a privileged role in a future iteration.
  */
-@Controller('api/v1/automation/tasks')
+@Controller('automation/tasks')
 export class AutomationController {
   constructor(private readonly service: AutomationTaskService) {}
 

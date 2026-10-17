@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { WebSocket } from 'ws';
+import { Prisma } from '../../generated/prisma/client';
 import { UeidService } from '../../common/ueid/ueid.service';
 import { AuditService } from '../../audit/audit.service';
 import { PrismaService } from '../../database/prisma/prisma.service';
@@ -491,7 +492,7 @@ export class DesktopChannelService {
       where: { ueid: report.executionUeid },
       data: {
         status: finalStatus,
-        result: report.output ?? undefined,
+        result: report.output as Prisma.InputJsonValue ?? Prisma.JsonNull,
         failureReason: report.failureReason,
         errorCode: report.errorCode,
         completedAt: now,
@@ -503,7 +504,7 @@ export class DesktopChannelService {
       where: { ueid: report.taskUeid },
       data: {
         status: finalStatus,
-        result: report.output ?? undefined,
+        result: report.output as Prisma.InputJsonValue ?? Prisma.JsonNull,
         failureReason: report.failureReason,
         completedAt: now,
       },

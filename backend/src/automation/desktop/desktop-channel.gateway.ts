@@ -13,9 +13,9 @@ import {
   ExecutionReportPayload,
   RegisterPayload,
   WS_MESSAGE_TYPE,
-  WsEnvelope,
   WsErrorPayload,
 } from './desktop-channel.types';
+import type { WsEnvelope } from './desktop-channel.types';
 
 /**
  * DesktopChannelGateway

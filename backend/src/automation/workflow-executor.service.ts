@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { AutomationActionType } from '../automation.types';
+import { AutomationActionType } from './automation.types';
 
 export interface DispatchContext {
   taskUeid: string;

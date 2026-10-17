@@ -40,7 +40,7 @@ import { AUTOMATION_ACTION_TYPES } from './automation.types';
   ],
   controllers: [AutomationController],
   providers: [AutomationTaskService, WorkflowExecutorService],
-  exports: [AutomationTaskService, WorkflowExecutorService, DesktopChannelService],
+  exports: [AutomationTaskService, WorkflowExecutorService, DesktopChannelModule],
 })
 export class AutomationModule implements OnModuleInit {
   constructor(

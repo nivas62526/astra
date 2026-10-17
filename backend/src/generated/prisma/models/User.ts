@@ -262,6 +262,7 @@ export type UserWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
   roles?: Prisma.UserRoleListRelationFilter
   jarvisDevices?: Prisma.JarvisDeviceListRelationFilter
+  automationTasks?: Prisma.AutomationTaskListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -278,6 +279,7 @@ export type UserOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   roles?: Prisma.UserRoleOrderByRelationAggregateInput
   jarvisDevices?: Prisma.JarvisDeviceOrderByRelationAggregateInput
+  automationTasks?: Prisma.AutomationTaskOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -297,6 +299,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
   roles?: Prisma.UserRoleListRelationFilter
   jarvisDevices?: Prisma.JarvisDeviceListRelationFilter
+  automationTasks?: Prisma.AutomationTaskListRelationFilter
 }, "id" | "ueid" | "username">
 
 export type UserOrderByWithAggregationInput = {
@@ -349,6 +352,7 @@ export type UserCreateInput = {
   updatedAt?: Date | string
   roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
   jarvisDevices?: Prisma.JarvisDeviceCreateNestedManyWithoutUserInput
+  automationTasks?: Prisma.AutomationTaskCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -365,6 +369,7 @@ export type UserUncheckedCreateInput = {
   updatedAt?: Date | string
   roles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
   jarvisDevices?: Prisma.JarvisDeviceUncheckedCreateNestedManyWithoutUserInput
+  automationTasks?: Prisma.AutomationTaskUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -381,6 +386,7 @@ export type UserUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
   jarvisDevices?: Prisma.JarvisDeviceUpdateManyWithoutUserNestedInput
+  automationTasks?: Prisma.AutomationTaskUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -397,6 +403,7 @@ export type UserUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   roles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
   jarvisDevices?: Prisma.JarvisDeviceUncheckedUpdateManyWithoutUserNestedInput
+  automationTasks?: Prisma.AutomationTaskUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -546,6 +553,20 @@ export type UserUpdateOneRequiredWithoutRolesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutRolesInput, Prisma.UserUpdateWithoutRolesInput>, Prisma.UserUncheckedUpdateWithoutRolesInput>
 }
 
+export type UserCreateNestedOneWithoutAutomationTasksInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAutomationTasksInput, Prisma.UserUncheckedCreateWithoutAutomationTasksInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAutomationTasksInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutAutomationTasksNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAutomationTasksInput, Prisma.UserUncheckedCreateWithoutAutomationTasksInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAutomationTasksInput
+  upsert?: Prisma.UserUpsertWithoutAutomationTasksInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAutomationTasksInput, Prisma.UserUpdateWithoutAutomationTasksInput>, Prisma.UserUncheckedUpdateWithoutAutomationTasksInput>
+}
+
 export type UserCreateWithoutJarvisDevicesInput = {
   id?: string
   ueid: string
@@ -559,6 +580,7 @@ export type UserCreateWithoutJarvisDevicesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
+  automationTasks?: Prisma.AutomationTaskCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutJarvisDevicesInput = {
@@ -574,6 +596,7 @@ export type UserUncheckedCreateWithoutJarvisDevicesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   roles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
+  automationTasks?: Prisma.AutomationTaskUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutJarvisDevicesInput = {
@@ -605,6 +628,7 @@ export type UserUpdateWithoutJarvisDevicesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
+  automationTasks?: Prisma.AutomationTaskUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutJarvisDevicesInput = {
@@ -620,6 +644,7 @@ export type UserUncheckedUpdateWithoutJarvisDevicesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   roles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
+  automationTasks?: Prisma.AutomationTaskUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutRolesInput = {
@@ -635,6 +660,7 @@ export type UserCreateWithoutRolesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   jarvisDevices?: Prisma.JarvisDeviceCreateNestedManyWithoutUserInput
+  automationTasks?: Prisma.AutomationTaskCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutRolesInput = {
@@ -650,6 +676,7 @@ export type UserUncheckedCreateWithoutRolesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   jarvisDevices?: Prisma.JarvisDeviceUncheckedCreateNestedManyWithoutUserInput
+  automationTasks?: Prisma.AutomationTaskUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutRolesInput = {
@@ -681,6 +708,7 @@ export type UserUpdateWithoutRolesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   jarvisDevices?: Prisma.JarvisDeviceUpdateManyWithoutUserNestedInput
+  automationTasks?: Prisma.AutomationTaskUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRolesInput = {
@@ -696,6 +724,87 @@ export type UserUncheckedUpdateWithoutRolesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   jarvisDevices?: Prisma.JarvisDeviceUncheckedUpdateManyWithoutUserNestedInput
+  automationTasks?: Prisma.AutomationTaskUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutAutomationTasksInput = {
+  id?: string
+  ueid: string
+  entityType?: string
+  username: string
+  displayName: string
+  status?: $Enums.UserStatus
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  version?: number
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
+  jarvisDevices?: Prisma.JarvisDeviceCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutAutomationTasksInput = {
+  id?: string
+  ueid: string
+  entityType?: string
+  username: string
+  displayName: string
+  status?: $Enums.UserStatus
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  version?: number
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  roles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
+  jarvisDevices?: Prisma.JarvisDeviceUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutAutomationTasksInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAutomationTasksInput, Prisma.UserUncheckedCreateWithoutAutomationTasksInput>
+}
+
+export type UserUpsertWithoutAutomationTasksInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAutomationTasksInput, Prisma.UserUncheckedUpdateWithoutAutomationTasksInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAutomationTasksInput, Prisma.UserUncheckedCreateWithoutAutomationTasksInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAutomationTasksInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAutomationTasksInput, Prisma.UserUncheckedUpdateWithoutAutomationTasksInput>
+}
+
+export type UserUpdateWithoutAutomationTasksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  ueid?: Prisma.StringFieldUpdateOperationsInput | string
+  entityType?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
+  jarvisDevices?: Prisma.JarvisDeviceUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAutomationTasksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  ueid?: Prisma.StringFieldUpdateOperationsInput | string
+  entityType?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  roles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
+  jarvisDevices?: Prisma.JarvisDeviceUncheckedUpdateManyWithoutUserNestedInput
 }
 
 
@@ -706,11 +815,13 @@ export type UserUncheckedUpdateWithoutRolesInput = {
 export type UserCountOutputType = {
   roles: number
   jarvisDevices: number
+  automationTasks: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   roles?: boolean | UserCountOutputTypeCountRolesArgs
   jarvisDevices?: boolean | UserCountOutputTypeCountJarvisDevicesArgs
+  automationTasks?: boolean | UserCountOutputTypeCountAutomationTasksArgs
 }
 
 /**
@@ -737,6 +848,13 @@ export type UserCountOutputTypeCountJarvisDevicesArgs<ExtArgs extends runtime.Ty
   where?: Prisma.JarvisDeviceWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountAutomationTasksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AutomationTaskWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -752,6 +870,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   updatedAt?: boolean
   roles?: boolean | Prisma.User$rolesArgs<ExtArgs>
   jarvisDevices?: boolean | Prisma.User$jarvisDevicesArgs<ExtArgs>
+  automationTasks?: boolean | Prisma.User$automationTasksArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -801,6 +920,7 @@ export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = run
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   roles?: boolean | Prisma.User$rolesArgs<ExtArgs>
   jarvisDevices?: boolean | Prisma.User$jarvisDevicesArgs<ExtArgs>
+  automationTasks?: boolean | Prisma.User$automationTasksArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -811,6 +931,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   objects: {
     roles: Prisma.$UserRolePayload<ExtArgs>[]
     jarvisDevices: Prisma.$JarvisDevicePayload<ExtArgs>[]
+    automationTasks: Prisma.$AutomationTaskPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1220,6 +1341,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   readonly [Symbol.toStringTag]: "PrismaPromise"
   roles<T extends Prisma.User$rolesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$rolesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserRolePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   jarvisDevices<T extends Prisma.User$jarvisDevicesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$jarvisDevicesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$JarvisDevicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  automationTasks<T extends Prisma.User$automationTasksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$automationTasksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AutomationTaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1698,6 +1820,30 @@ export type User$jarvisDevicesArgs<ExtArgs extends runtime.Types.Extensions.Inte
   take?: number
   skip?: number
   distinct?: Prisma.JarvisDeviceScalarFieldEnum | Prisma.JarvisDeviceScalarFieldEnum[]
+}
+
+/**
+ * User.automationTasks
+ */
+export type User$automationTasksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AutomationTask
+   */
+  select?: Prisma.AutomationTaskSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AutomationTask
+   */
+  omit?: Prisma.AutomationTaskOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AutomationTaskInclude<ExtArgs> | null
+  where?: Prisma.AutomationTaskWhereInput
+  orderBy?: Prisma.AutomationTaskOrderByWithRelationInput | Prisma.AutomationTaskOrderByWithRelationInput[]
+  cursor?: Prisma.AutomationTaskWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AutomationTaskScalarFieldEnum | Prisma.AutomationTaskScalarFieldEnum[]
 }
 
 /**

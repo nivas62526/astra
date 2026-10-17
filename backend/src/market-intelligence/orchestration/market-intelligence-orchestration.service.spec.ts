@@ -1,4 +1,4 @@
-﻿import { MarketDataAdapterRegistry } from '../adapters/market-data-adapter.registry';
+import { MarketDataAdapterRegistry } from '../adapters/market-data-adapter.registry';
 import { MarketDataAdapter } from '../adapters/market-data.adapter';
 import { MarketSnapshot } from '../domain/market.types';
 import { MarketDataQualityService } from '../data-quality/data-quality.service';
@@ -39,6 +39,10 @@ import { LiquidityZoneService } from '../liquidity-structure/algorithms/liquidit
 import { BreakoutSweepService } from '../liquidity-structure/algorithms/breakout-sweep.service';
 import { EvidenceFusionService } from '../evidence-fusion/evidence-fusion.service';
 import { RiskIntelligenceService } from '../risk-intelligence/risk-intelligence.service';
+import { ScenarioIntelligenceService } from '../scenario-intelligence/scenario-intelligence.service';
+import { ConfidenceCalibrationService } from '../confidence-calibration/confidence-calibration.service';
+import { ExplanationService } from '../explanation/explanation.service';
+import { MarketReportService } from '../reporting/market-report.service';
 
 const createKnowledgeContextService = () =>
   new KnowledgeContextService(
@@ -328,6 +332,10 @@ describe('MarketIntelligenceOrchestrationService', () => {
       createLiquidityStructureService(),
       createEvidenceFusionService(),
       createRiskIntelligenceService(),
+      new ScenarioIntelligenceService(),
+      new ConfidenceCalibrationService(),
+      new ExplanationService(),
+      new MarketReportService(),
     );
   });
 
