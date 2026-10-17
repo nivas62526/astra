@@ -26,6 +26,12 @@ export const routes: Routes = [
   { path: 'settings', component: Settings },
 
   {
+    path: 'automation',
+    loadComponent: () =>
+      import('./pages/automation/automation').then(m => m.AutomationPage),
+  },
+
+  {
     path: 'astra',
     loadComponent: () =>
       import('./features/astra-core/astra.component')
@@ -34,4 +40,4 @@ export const routes: Routes = [
 
   { path: '**', redirectTo: 'astra' }
 
-];
+];

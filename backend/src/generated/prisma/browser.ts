@@ -23,6 +23,11 @@ export * from './enums.js';
  */
 export type User = Prisma.UserModel
 /**
+ * Model JarvisDevice
+ * 
+ */
+export type JarvisDevice = Prisma.JarvisDeviceModel
+/**
  * Model Role
  * 
  */

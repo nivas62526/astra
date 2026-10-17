@@ -1,17 +1,15 @@
-# astra_mobile
+# ASTRA mobile voice client
 
-A new Flutter project.
+The Android client uses push-to-talk. Speech is recognized on the device, then the final transcript is sent to the shared JARVIS turn endpoint. The client speaks only a persisted assistant reply; it does not turn backend errors or unavailable-provider notices into a fabricated spoken answer.
 
-## Getting Started
+## Run against a local backend
 
-This project is a starting point for a Flutter application.
+Start the backend on port 3000, then run an Android emulator with:
 
-A few resources to get you started if this is your first Flutter project:
+```powershell
+flutter run --dart-define=ASTRA_API_BASE_URL=http://10.0.2.2:3000/api/v1 --dart-define=ASTRA_USER_UEID=USR-YOUR-IDENTITY
+```
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+For a physical Android phone, replace `10.0.2.2` with the computer's LAN IP. Debug builds permit clear-text HTTP only for this local-development workflow. Use HTTPS for any non-local deployment.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+The supplied user UEID must be active and have `jarvis:WRITE`; JARVIS endpoints do not accept anonymous turns.

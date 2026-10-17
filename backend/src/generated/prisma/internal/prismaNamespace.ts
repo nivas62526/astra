@@ -398,6 +398,7 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 
 export const ModelName = {
   User: 'User',
+  JarvisDevice: 'JarvisDevice',
   Role: 'Role',
   Permission: 'Permission',
   UserRole: 'UserRole',
@@ -424,7 +425,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "role" | "permission" | "userRole" | "rolePermission" | "conversation" | "message" | "auditLog" | "knowledgeSource" | "knowledgeDocument" | "knowledgeChunk" | "historicalPatternMemory"
+    modelProps: "user" | "jarvisDevice" | "role" | "permission" | "userRole" | "rolePermission" | "conversation" | "message" | "auditLog" | "knowledgeSource" | "knowledgeDocument" | "knowledgeChunk" | "historicalPatternMemory"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -499,6 +500,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.UserCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.UserCountAggregateOutputType> | number
+        }
+      }
+    }
+    JarvisDevice: {
+      payload: Prisma.$JarvisDevicePayload<ExtArgs>
+      fields: Prisma.JarvisDeviceFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.JarvisDeviceFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JarvisDevicePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.JarvisDeviceFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JarvisDevicePayload>
+        }
+        findFirst: {
+          args: Prisma.JarvisDeviceFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JarvisDevicePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.JarvisDeviceFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JarvisDevicePayload>
+        }
+        findMany: {
+          args: Prisma.JarvisDeviceFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JarvisDevicePayload>[]
+        }
+        create: {
+          args: Prisma.JarvisDeviceCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JarvisDevicePayload>
+        }
+        createMany: {
+          args: Prisma.JarvisDeviceCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.JarvisDeviceCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JarvisDevicePayload>[]
+        }
+        delete: {
+          args: Prisma.JarvisDeviceDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JarvisDevicePayload>
+        }
+        update: {
+          args: Prisma.JarvisDeviceUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JarvisDevicePayload>
+        }
+        deleteMany: {
+          args: Prisma.JarvisDeviceDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.JarvisDeviceUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.JarvisDeviceUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JarvisDevicePayload>[]
+        }
+        upsert: {
+          args: Prisma.JarvisDeviceUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JarvisDevicePayload>
+        }
+        aggregate: {
+          args: Prisma.JarvisDeviceAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateJarvisDevice>
+        }
+        groupBy: {
+          args: Prisma.JarvisDeviceGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.JarvisDeviceGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.JarvisDeviceCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.JarvisDeviceCountAggregateOutputType> | number
         }
       }
     }
@@ -1372,6 +1447,23 @@ export const UserScalarFieldEnum = {
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
 
 
+export const JarvisDeviceScalarFieldEnum = {
+  id: 'id',
+  ueid: 'ueid',
+  entityType: 'entityType',
+  userId: 'userId',
+  client: 'client',
+  deviceId: 'deviceId',
+  displayName: 'displayName',
+  status: 'status',
+  lastSeenAt: 'lastSeenAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type JarvisDeviceScalarFieldEnum = (typeof JarvisDeviceScalarFieldEnum)[keyof typeof JarvisDeviceScalarFieldEnum]
+
+
 export const RoleScalarFieldEnum = {
   id: 'id',
   ueid: 'ueid',
@@ -1709,20 +1801,6 @@ export type ListDateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaM
 
 
 /**
- * Reference to a field of type 'PermissionAction'
- */
-export type EnumPermissionActionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PermissionAction'>
-    
-
-
-/**
- * Reference to a field of type 'PermissionAction[]'
- */
-export type ListEnumPermissionActionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PermissionAction[]'>
-    
-
-
-/**
  * Reference to a field of type 'EntityStatus'
  */
 export type EnumEntityStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EntityStatus'>
@@ -1733,6 +1811,20 @@ export type EnumEntityStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$Pri
  * Reference to a field of type 'EntityStatus[]'
  */
 export type ListEnumEntityStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EntityStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'PermissionAction'
+ */
+export type EnumPermissionActionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PermissionAction'>
+    
+
+
+/**
+ * Reference to a field of type 'PermissionAction[]'
+ */
+export type ListEnumPermissionActionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PermissionAction[]'>
     
 
 
@@ -1978,6 +2070,7 @@ export interface PrismaClientOptionsWithAdapter extends PrismaClientBaseOptions 
 export type PrismaClientOptions = PrismaClientOptionsWithAccelerateUrl | PrismaClientOptionsWithAdapter
 export type GlobalOmitConfig = {
   user?: Prisma.UserOmit
+  jarvisDevice?: Prisma.JarvisDeviceOmit
   role?: Prisma.RoleOmit
   permission?: Prisma.PermissionOmit
   userRole?: Prisma.UserRoleOmit

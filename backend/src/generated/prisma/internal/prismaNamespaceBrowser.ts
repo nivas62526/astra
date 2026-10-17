@@ -52,6 +52,7 @@ export const AnyNull = runtime.AnyNull
 
 export const ModelName = {
   User: 'User',
+  JarvisDevice: 'JarvisDevice',
   Role: 'Role',
   Permission: 'Permission',
   UserRole: 'UserRole',
@@ -96,6 +97,23 @@ export const UserScalarFieldEnum = {
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
+
+
+export const JarvisDeviceScalarFieldEnum = {
+  id: 'id',
+  ueid: 'ueid',
+  entityType: 'entityType',
+  userId: 'userId',
+  client: 'client',
+  deviceId: 'deviceId',
+  displayName: 'displayName',
+  status: 'status',
+  lastSeenAt: 'lastSeenAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type JarvisDeviceScalarFieldEnum = (typeof JarvisDeviceScalarFieldEnum)[keyof typeof JarvisDeviceScalarFieldEnum]
 
 
 export const RoleScalarFieldEnum = {

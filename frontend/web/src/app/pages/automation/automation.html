@@ -1,0 +1,175 @@
+<section class="automation-page">
+
+  <header class="page-header">
+    <div class="header-left">
+      <h1>Automation Tasks</h1>
+      <p class="subtitle">Review, approve, and track JARVIS automation tasks.</p>
+    </div>
+    <button id="btn-new-task" class="btn-primary" (click)="showForm.set(!showForm())">
+      {{ showForm() ? 'Cancel' : '+ New Task' }}
+    </button>
+  </header>
+
+  <!-- Feedback banner -->
+  @if (actionFeedback()) {
+    <div class="feedback-banner" role="status">
+      {{ actionFeedback() }}
+      <button class="dismiss" (click)="actionFeedback.set(null)" aria-label="Dismiss">✕</button>
+    </div>
+  }
+
+  <!-- New task form -->
+  @if (showForm()) {
+    <div class="task-form-card" role="form" aria-label="Create automation task">
+      <h2>Create New Task</h2>
+
+      @if (formError()) {
+        <p class="form-error" role="alert">{{ formError() }}</p>
+      }
+
+      <label for="action-type">Action Type</label>
+      <select id="action-type" [(ngModel)]="newTask.actionType">
+        @for (type of actionTypes; track type) {
+          <option [value]="type">{{ type.replace('_', ' ') }}</option>
+        }
+      </select>
+
+      <label for="summary">Summary</label>
+      <input
+        id="summary"
+        type="text"
+        placeholder="Describe what this task should do…"
+        [(ngModel)]="newTask.summary"
+        maxlength="500"
+      />
+
+      <label for="target-device">Target Device UEID (optional)</label>
+      <input
+        id="target-device"
+        type="text"
+        placeholder="Leave blank for any registered device"
+        [(ngModel)]="newTask.targetDeviceUeid"
+      />
+
+      <div class="form-actions">
+        <button
+          id="btn-submit-task"
+          class="btn-primary"
+          [disabled]="submitting()"
+          (click)="submitTask()"
+        >
+          {{ submitting() ? 'Creating…' : 'Create Task' }}
+        </button>
+      </div>
+    </div>
+  }
+
+  <!-- Status filter -->
+  <div class="filter-bar">
+    <span class="filter-label">Filter:</span>
+    @for (f of ['', 'PENDING_APPROVAL', 'EXECUTING', 'COMPLETED', 'FAILED', 'CANCELLED']; track f) {
+      <button
+        class="filter-chip"
+        [class.active]="statusFilter() === f"
+        (click)="applyFilter(f)"
+      >
+        {{ f || 'All' }}
+      </button>
+    }
+    <button class="btn-icon" title="Refresh" (click)="loadTasks()" id="btn-refresh">↻</button>
+  </div>
+
+  <!-- Task list -->
+  @if (loading()) {
+    <div class="loading-state" role="status" aria-live="polite">Loading tasks…</div>
+  } @else if (error()) {
+    <div class="error-state" role="alert">
+      <p>{{ error() }}</p>
+      <button class="btn-secondary" (click)="loadTasks()">Retry</button>
+    </div>
+  } @else if (tasks().length === 0) {
+    <div class="empty-state">
+      <p>No automation tasks found{{ statusFilter() ? ' for this filter' : '' }}.</p>
+      <button class="btn-secondary" (click)="showForm.set(true)">Create your first task</button>
+    </div>
+  } @else {
+    <ul class="task-list" role="list">
+      @for (task of tasks(); track trackByUeid($index, task)) {
+        <li class="task-card" [attr.data-task-ueid]="task.ueid">
+
+          <div class="task-header">
+            <span class="task-action-type">{{ task.actionType.replace('_', ' ') }}</span>
+            <span class="task-status-badge" [class]="statusClass(task.status)">
+              {{ task.status.replace('_', ' ') }}
+            </span>
+          </div>
+
+          <p class="task-summary">{{ task.summary }}</p>
+
+          <div class="task-meta">
+            <span class="meta-item">ID: {{ task.ueid }}</span>
+            <span class="meta-item">Created: {{ task.createdAt | date:'dd MMM, HH:mm' }}</span>
+            @if (task.approvedBy) {
+              <span class="meta-item">Approved by: {{ task.approvedBy }}</span>
+            }
+            @if (task.rejectedBy) {
+              <span class="meta-item rejected">Rejected by: {{ task.rejectedBy }}</span>
+            }
+            @if (task.failureReason) {
+              <span class="meta-item failed">Failure: {{ task.failureReason }}</span>
+            }
+            @if (task.completedAt) {
+              <span class="meta-item">Completed: {{ task.completedAt | date:'dd MMM, HH:mm' }}</span>
+            }
+          </div>
+
+          <!-- Execution history (if any) -->
+          @if (task.executions && task.executions.length > 0) {
+            <details class="executions">
+              <summary>{{ task.executions.length }} execution(s)</summary>
+              <ul>
+                @for (exec of task.executions; track exec.ueid) {
+                  <li>
+                    #{{ exec.attempt }} · {{ exec.status }}
+                    @if (exec.failureReason) { — {{ exec.failureReason }} }
+                  </li>
+                }
+              </ul>
+            </details>
+          }
+
+          <!-- Action buttons -->
+          <div class="task-actions">
+            @if (canApprove(task)) {
+              <button
+                class="btn-approve"
+                [id]="'btn-approve-' + task.ueid"
+                (click)="approve(task)"
+              >
+                ✓ Approve
+              </button>
+              <button
+                class="btn-reject"
+                [id]="'btn-reject-' + task.ueid"
+                (click)="reject(task)"
+              >
+                ✕ Reject
+              </button>
+            }
+            @if (canCancel(task)) {
+              <button
+                class="btn-cancel"
+                [id]="'btn-cancel-' + task.ueid"
+                (click)="cancel(task)"
+              >
+                Cancel
+              </button>
+            }
+          </div>
+
+        </li>
+      }
+    </ul>
+  }
+
+</section>

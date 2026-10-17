@@ -1,0 +1,23 @@
+{
+  "name": "groww-browser-poc",
+  "version": "2.0.0",
+  "description": "ASTRA - Groww browser-automation prototype (isolated experiment, not production)",
+  "main": "index.js",
+  "scripts": {
+    "baseline":   "node src/stage-01-baseline/preserve-baseline.js",
+    "session":    "node src/stage-02-session/session-verify.js",
+    "extract":    "node src/stage-03-extract/extractor.js",
+    "store":      "node src/stage-04-store/snapshot-store.js",
+    "quality":    "node src/stage-05-quality/quality-engine.js",
+    "collect":    "node src/stage-06-scheduler/collector.js",
+    "test":       "node src/stage-07-tests/run-tests.js",
+    "poc":        "node index.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "playwright": "^1.64.1"
+  }
+}

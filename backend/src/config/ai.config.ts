@@ -3,4 +3,6 @@ import { registerAs } from '@nestjs/config';
 export default registerAs('ai', () => ({
   provider: process.env.AI_PROVIDER ?? null,
   apiKey: process.env.AI_API_KEY ?? null,
+  model: process.env.AI_MODEL ?? null,
+  requestTimeoutMs: Number(process.env.AI_REQUEST_TIMEOUT_MS ?? 30_000),
 }));

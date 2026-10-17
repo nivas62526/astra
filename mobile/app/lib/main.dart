@@ -1,5 +1,8 @@
 ﻿import 'package:flutter/material.dart';
 
+import 'jarvis/jarvis_api_client.dart';
+import 'jarvis/voice/jarvis_voice_controller.dart';
+
 void main() => runApp(const AstraApp());
 
 const bg = Color(0xFF070B12);
@@ -40,7 +43,11 @@ class AstraHome extends StatefulWidget {
 
 class _AstraHomeState extends State<AstraHome> {
   int selected = 0;
-  bool listening = false;
+  late final JarvisVoiceController _voiceController;
+  late final JarvisApiClient _apiClient;
+  AstraHealth? _backendHealth;
+  String? _backendError;
+  bool _checkingBackend = false;
 
   static const pages = [
     'Intelligence',
@@ -48,6 +55,72 @@ class _AstraHomeState extends State<AstraHome> {
     'Memory',
     'Settings',
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    _voiceController = JarvisVoiceController();
+    _apiClient = JarvisApiClient();
+    _checkBackendHealth();
+  }
+
+  @override
+  void dispose() {
+    _voiceController.dispose();
+    _apiClient.dispose();
+    super.dispose();
+  }
+
+  Future<void> _checkBackendHealth() async {
+    if (_checkingBackend) return;
+    setState(() {
+      _checkingBackend = true;
+      _backendError = null;
+    });
+
+    try {
+      final health = await _apiClient.checkHealth();
+      if (!mounted) return;
+      setState(() => _backendHealth = health);
+    } on JarvisApiException catch (error) {
+      if (!mounted) return;
+      setState(() => _backendError = error.message);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _backendError = 'Cannot reach the ASTRA backend.');
+    } finally {
+      if (mounted) {
+        setState(() => _checkingBackend = false);
+      }
+    }
+  }
+
+  String get _backendStatus {
+    if (_checkingBackend) return 'CHECKING';
+    if (_backendHealth?.isReady == true) return 'READY';
+    if (_backendHealth != null) return 'NOT READY';
+    return 'OFFLINE';
+  }
+
+  Color get _backendStatusColor {
+    if (_checkingBackend) return muted;
+    if (_backendHealth?.isReady == true) return cyan;
+    return Colors.redAccent;
+  }
+
+  Future<void> _toggleVoice() async {
+    if (_voiceController.isListening) {
+      await _voiceController.stopListening(onChanged: _refreshVoiceUi);
+      return;
+    }
+    await _voiceController.startListening(onChanged: _refreshVoiceUi);
+  }
+
+  void _refreshVoiceUi() {
+    if (mounted) {
+      setState(() {});
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -120,11 +193,22 @@ class _AstraHomeState extends State<AstraHome> {
               border: Border.all(color: line),
               borderRadius: BorderRadius.circular(30),
             ),
-            child: const Row(
+            child: Row(
               children: [
-                Icon(Icons.circle, size: 7, color: cyan),
-                SizedBox(width: 6),
-                Text('LOCAL UI', style: TextStyle(fontSize: 9, color: muted)),
+                Icon(
+                  Icons.circle,
+                  size: 7,
+                  color: _voiceController.state == JarvisVoiceState.error
+                      ? Colors.redAccent
+                      : cyan,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  _voiceController.state == JarvisVoiceState.error
+                      ? 'VOICE ERROR'
+                      : 'VOICE READY',
+                  style: const TextStyle(fontSize: 9, color: muted),
+                ),
               ],
             ),
           ),
@@ -174,7 +258,7 @@ class _AstraHomeState extends State<AstraHome> {
               ),
               const SizedBox(height: 6),
               Text(
-                listening ? 'LISTENING · DEMO MODE' : 'READY FOR YOUR COMMAND',
+                _voiceController.statusMessage.toUpperCase(),
                 style: const TextStyle(
                   color: cyan,
                   fontSize: 9,
@@ -186,14 +270,14 @@ class _AstraHomeState extends State<AstraHome> {
         ),
         const SizedBox(height: 24),
         GestureDetector(
-          onTap: () => setState(() => listening = !listening),
+          onTap: _toggleVoice,
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 16),
             decoration: BoxDecoration(
               color: panel,
               borderRadius: BorderRadius.circular(17),
               border: Border.all(
-                color: listening ? cyan : line,
+                color: _voiceController.isListening ? cyan : line,
               ),
             ),
             child: Row(
@@ -206,7 +290,9 @@ class _AstraHomeState extends State<AstraHome> {
                     borderRadius: BorderRadius.circular(13),
                   ),
                   child: Icon(
-                    listening ? Icons.graphic_eq : Icons.mic_none_rounded,
+                    _voiceController.isListening
+                        ? Icons.graphic_eq
+                        : Icons.mic_none_rounded,
                     color: cyan,
                   ),
                 ),
@@ -216,16 +302,22 @@ class _AstraHomeState extends State<AstraHome> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        listening ? 'Stop demo listening' : 'Talk to ASTRA',
+                        _voiceController.isListening
+                            ? 'Stop and send command'
+                            : 'Talk to ASTRA',
                         style: const TextStyle(
                           fontWeight: FontWeight.w600,
                           fontSize: 14,
                         ),
                       ),
                       const SizedBox(height: 4),
-                      const Text(
-                        'Voice integration comes next',
-                        style: TextStyle(color: muted, fontSize: 11),
+                      Text(
+                        _voiceController.transcript.isEmpty
+                            ? 'Push to talk · speech stays on device until sent'
+                            : _voiceController.transcript,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: muted, fontSize: 11),
                       ),
                     ],
                   ),
@@ -259,8 +351,13 @@ class _AstraHomeState extends State<AstraHome> {
         const SizedBox(height: 22),
         const _SectionTitle(title: 'SYSTEM STATUS', trailing: 'INITIAL SETUP'),
         const SizedBox(height: 12),
-        _statusRow(Icons.phone_android, 'Mobile interface', 'READY', cyan),
-        _statusRow(Icons.cloud_outlined, 'ASTRA backend', 'NOT CONNECTED', muted),
+        _statusRow(Icons.phone_android, 'Mobile voice interface', 'READY', cyan),
+        _statusRow(
+          Icons.cloud_outlined,
+          'ASTRA backend',
+          _backendStatus,
+          _backendStatusColor,
+        ),
         _statusRow(Icons.auto_awesome, 'AI services', 'PENDING', muted),
         _statusRow(Icons.storage_outlined, 'Shared memory', 'PENDING', muted),
       ],
@@ -458,8 +555,38 @@ class _AstraHomeState extends State<AstraHome> {
             style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold)),
         const SizedBox(height: 20),
         _settingsTile(Icons.palette_outlined, 'Appearance', 'Dark interface'),
-        _settingsTile(Icons.dns_outlined, 'Backend connection', 'Not configured'),
-        _settingsTile(Icons.mic_none, 'Voice assistant', 'Not configured'),
+        _settingsTile(
+          Icons.dns_outlined,
+          'Backend connection',
+          _backendHealth == null
+              ? (_backendError ?? 'Checking ${_apiClient.baseUrl}')
+              : '${_backendHealth!.status.toUpperCase()} · ${_apiClient.baseUrl}',
+        ),
+        _settingsTile(
+          Icons.mic_none,
+          'Voice assistant',
+          _backendHealth?.isReady == true
+              ? 'Ready to send recognised speech'
+              : 'Waiting for a ready backend',
+        ),
+        const SizedBox(height: 4),
+        FilledButton.icon(
+          onPressed: _checkingBackend ? null : _checkBackendHealth,
+          icon: const Icon(Icons.refresh),
+          label: Text(_checkingBackend ? 'Checking backend…' : 'Check backend connection'),
+        ),
+        if (_backendHealth != null && _backendHealth!.services.isNotEmpty) ...[
+          const SizedBox(height: 18),
+          const Text('DEPENDENCY STATUS',
+              style: TextStyle(color: cyan, fontSize: 10, letterSpacing: 2)),
+          const SizedBox(height: 10),
+          for (final entry in _backendHealth!.services.entries)
+            _settingsTile(
+              Icons.storage_outlined,
+              entry.key,
+              entry.value.toUpperCase(),
+            ),
+        ],
         _settingsTile(Icons.security_outlined, 'Security', 'Authentication integration pending'),
         _settingsTile(Icons.info_outline, 'About ASTRA', 'Personal AI Operating System'),
       ],
@@ -515,7 +642,7 @@ class _AstraHomeState extends State<AstraHome> {
             child: InkWell(
               onTap: () => setState(() {
                 selected = i;
-                listening = false;
+                _voiceController.stopListening(onChanged: _refreshVoiceUi);
               }),
               borderRadius: BorderRadius.circular(13),
               child: Padding(

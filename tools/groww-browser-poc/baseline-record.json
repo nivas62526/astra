@@ -1,0 +1,17 @@
+{
+  "recordedAt": "2026-10-15T13:13:46.052Z",
+  "stage": "01-baseline",
+  "nodeVersion": "v24.15.0",
+  "playwrightVersion": "1.64.1",
+  "platform": "win32",
+  "scope": "Suzlon stock page — read-only, no trading actions",
+  "targetUrl": "https://groww.in/stocks/suzlon-energy-ltd",
+  "profileDir": "C:\\Users\\LAKSHMI NIVAS REDDY\\Documents\\ASTRA\\tools\\groww-browser-poc\\groww-browser-profile",
+  "profileExists": true,
+  "extraction": {
+    "ok": true,
+    "pageTitle": "Suzlon Energy Share Price, Stock Price, LIVE NSE/BSE - Groww",
+    "bodyLength": 4406,
+    "error": null
+  }
+}

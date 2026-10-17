@@ -97,3 +97,12 @@ venv/
 docker-compose.override.yml
 # Local project archives
 *.zip
+
+# -----------------------------
+# Groww Browser POC — local-only
+# -----------------------------
+tools/groww-browser-poc/groww-browser-profile/
+tools/groww-browser-poc/snapshots/
+tools/groww-browser-poc/*.png
+tools/groww-browser-poc/*.jsonl
+tools/groww-browser-poc/.env

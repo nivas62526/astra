@@ -1,4 +1,4 @@
-﻿import { Module } from '@nestjs/common';
+import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { LoggingModule } from './common/logging/logging.module';
 import configuration from './config/configuration';
@@ -36,6 +36,8 @@ import { PatternMemoryModule } from './market-intelligence/pattern-intelligence/
 import { PatternDatasetModule } from './market-intelligence/pattern-intelligence/dataset/pattern-dataset.module';
 import { OrchestrationModule } from './market-intelligence/pattern-intelligence/orchestration/orchestration.module';
 import { MarketIntelligenceModule } from './market-intelligence/market-intelligence.module';
+import { JarvisModule } from './jarvis/jarvis.module';
+import { AutomationModule } from './automation/automation.module';
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -85,6 +87,8 @@ import { MarketIntelligenceModule } from './market-intelligence/market-intellige
     PatternDatasetModule,
     OrchestrationModule,
     MarketIntelligenceModule,
+    JarvisModule,
+    AutomationModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: IdentityGuard },

@@ -76,53 +76,48 @@
   </section>
 
 
-  <!-- INTELLIGENCE -->
+  <!-- CONVERSATION HISTORY -->
   <section class="intelligence-section">
 
     <div class="section-label">
-      <span>INTELLIGENCE</span>
-
-      <span class="live-label">
-        LIVE
-      </span>
+      <span>JARVIS</span>
+      <span class="live-label">{{ sending() ? 'THINKING…' : 'READY' }}</span>
     </div>
 
-    <div class="intelligence-card">
-
-      <div class="intelligence-top">
-
-        <div class="signal-icon">
-          <span class="material-symbols-rounded">
-            auto_awesome
-          </span>
+    @if (messages().length === 0 && !sending() && !lastError()) {
+      <div class="intelligence-card">
+        <div class="intelligence-empty">
+          <span class="material-symbols-rounded">hub</span>
+          <p>Ask ASTRA anything about your workspace, market context, or active tasks.</p>
         </div>
-
-        <div>
-          <strong>
-            Intelligence Feed
-          </strong>
-
-          <span>
-            Waiting for backend intelligence
-          </span>
-        </div>
-
       </div>
+    }
 
-      <div class="intelligence-empty">
-
-        <span class="material-symbols-rounded">
-          hub
-        </span>
-
-        <p>
-          ASTRA will surface contextual insights here
-          when the intelligence services are connected.
-        </p>
-
+    @if (lastError()) {
+      <div class="intelligence-card error-card" role="alert">
+        <span class="material-symbols-rounded error-icon">error_outline</span>
+        <p>{{ lastError() }}</p>
       </div>
+    }
 
-    </div>
+    @if (messages().length > 0) {
+      <div class="messages-list" role="log" aria-live="polite">
+        @for (msg of messages(); track $index) {
+          <div class="message-bubble" [class.user-bubble]="msg.role === 'user'" [class.assistant-bubble]="msg.role === 'assistant'">
+            <span class="msg-role">{{ msg.role === 'user' ? 'You' : 'ASTRA' }}</span>
+            <p class="msg-content">{{ msg.content }}</p>
+          </div>
+        }
+        @if (sending()) {
+          <div class="message-bubble assistant-bubble thinking-bubble">
+            <span class="msg-role">ASTRA</span>
+            <p class="msg-content thinking-dots">
+              <span></span><span></span><span></span>
+            </p>
+          </div>
+        }
+      </div>
+    }
 
   </section>
 
@@ -268,11 +263,11 @@
         AI settings
       </button>
 
-      <button type="button">
+      <button type="button" (click)="clearHistory()">
         <span class="material-symbols-rounded">
           history
         </span>
-        Conversation history
+        Clear history
       </button>
 
       <button type="button">

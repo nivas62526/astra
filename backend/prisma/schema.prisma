@@ -31,6 +31,26 @@ enum PermissionAction {
   ADMIN
 }
 
+enum AutomationTaskStatus {
+  PENDING_APPROVAL
+  APPROVED
+  REJECTED
+  EXECUTING
+  COMPLETED
+  FAILED
+  CANCELLATION_REQUESTED
+  CANCELLED
+}
+
+enum AutomationTaskExecutionStatus {
+  STARTED
+  DISPATCHED
+  RUNNING
+  COMPLETED
+  FAILED
+  TIMED_OUT
+}
+
 model User {
   id          String     @id @default(uuid()) @db.Uuid
   ueid        String     @unique @db.VarChar(100)
@@ -46,9 +66,31 @@ model User {
   updatedAt DateTime @updatedAt @db.Timestamptz(6)
 
   roles UserRole[]
+  jarvisDevices JarvisDevice[]
+  automationTasks AutomationTask[]
 
   @@index([status])
   @@map("astra_user")
+}
+
+model JarvisDevice {
+  id          String       @id @default(uuid()) @db.Uuid
+  ueid        String       @unique @db.VarChar(100)
+  entityType  String       @default("JARVIS_DEVICE") @db.VarChar(50)
+  userId      String       @db.Uuid
+  client      String       @db.VarChar(30)
+  deviceId    String       @db.VarChar(200)
+  displayName String?      @db.VarChar(150)
+  status      EntityStatus @default(ACTIVE)
+  lastSeenAt  DateTime     @default(now()) @db.Timestamptz(6)
+  createdAt   DateTime     @default(now()) @db.Timestamptz(6)
+  updatedAt   DateTime     @updatedAt @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, client, deviceId])
+  @@index([userId, status])
+  @@map("jarvis_device")
 }
 
 model Role {
@@ -365,4 +407,88 @@ model HistoricalPatternMemory {
   @@index([vectorIndexStatus])
   @@index([contractVersion, snapshotVersion, vectorVersion])
   @@index([featureVocabularyVersion])
+}
+
+model AutomationTask {
+  id         String                 @id @default(uuid()) @db.Uuid
+  ueid       String                 @unique @db.VarChar(100)
+  entityType String                 @default("AUTOMATION_TASK") @db.VarChar(50)
+
+  // Who requested this task
+  userId     String                 @db.Uuid
+  actorUeid  String                 @db.VarChar(100)
+
+  // What to do
+  actionType String                 @db.VarChar(100)
+  summary    String                 @db.VarChar(500)
+  parameters Json?
+
+  // Lifecycle state machine
+  status     AutomationTaskStatus   @default(PENDING_APPROVAL)
+
+  // Approval tracking
+  approvedBy  String?               @db.VarChar(100)
+  approvedAt  DateTime?             @db.Timestamptz(6)
+  rejectedBy  String?               @db.VarChar(100)
+  rejectedAt  DateTime?             @db.Timestamptz(6)
+  rejectReason String?              @db.VarChar(500)
+
+  // Scheduling
+  scheduledAt DateTime?             @db.Timestamptz(6)
+  recurring   Boolean               @default(false)
+  cronExpr    String?               @db.VarChar(100)
+
+  // Execution result
+  result        Json?
+  failureReason String?             @db.VarChar(1000)
+  startedAt     DateTime?           @db.Timestamptz(6)
+  completedAt   DateTime?           @db.Timestamptz(6)
+
+  // Target desktop device (optional — null means any registered device)
+  targetDeviceUeid String?          @db.VarChar(100)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt      @db.Timestamptz(6)
+
+  user       User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  executions AutomationTaskExecution[]
+
+  @@index([status])
+  @@index([actorUeid])
+  @@index([actionType])
+  @@index([scheduledAt])
+  @@index([userId, status])
+  @@index([createdAt])
+  @@map("automation_task")
+}
+
+model AutomationTaskExecution {
+  id         String                         @id @default(uuid()) @db.Uuid
+  ueid       String                         @unique @db.VarChar(100)
+  entityType String                         @default("AUTOMATION_TASK_EXECUTION") @db.VarChar(50)
+
+  taskId     String                         @db.Uuid
+  attempt    Int                            @default(1)
+
+  status     AutomationTaskExecutionStatus  @default(STARTED)
+
+  // Device this was dispatched to
+  deviceUeid String?                        @db.VarChar(100)
+
+  // Progress and diagnostics
+  progressNote String?                      @db.VarChar(500)
+  result       Json?
+  failureReason String?                     @db.VarChar(1000)
+  errorCode     String?                     @db.VarChar(100)
+
+  startedAt     DateTime  @default(now())   @db.Timestamptz(6)
+  completedAt   DateTime?                   @db.Timestamptz(6)
+  timedOutAt    DateTime?                   @db.Timestamptz(6)
+
+  task AutomationTask @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@index([taskId])
+  @@index([status])
+  @@index([startedAt])
+  @@map("automation_task_execution")
 }
