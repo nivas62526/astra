@@ -1,4 +1,4 @@
-<div class="copilot-page">
+﻿<div class="copilot-page">
 
   <!-- =========================================================
        COPILOT HEADER
@@ -34,11 +34,15 @@
 
     <div class="copilot-state">
 
-      <span class="state-dot"></span>
+      <span class="state-dot"
+            [class.state-dot--ready]="backendStatus === 'ready'"
+            [class.state-dot--error]="backendStatus === 'unavailable'"
+            [class.state-dot--checking]="backendStatus === 'checking'">
+      </span>
 
       <div>
         <strong>ASTRA ENGINE</strong>
-        <small>Ready</small>
+        <small>{{ backendStatusLabel }}</small>
       </div>
 
     </div>
@@ -66,117 +70,157 @@
           <h2>Ask ASTRA</h2>
         </div>
 
-        <button
-          type="button"
-          class="icon-button"
-          aria-label="New conversation">
+        <div class="header-actions">
 
-          <span class="material-symbols-rounded">
-            add
-          </span>
+          <!-- Stop Speaking -->
+          <button
+            *ngIf="speaking"
+            type="button"
+            class="icon-button icon-button--active"
+            aria-label="Stop speaking"
+            id="stop-speaking-btn"
+            (click)="stopSpeaking()">
+            <span class="material-symbols-rounded">volume_off</span>
+          </button>
 
-        </button>
+          <!-- New conversation -->
+          <button
+            type="button"
+            class="icon-button"
+            aria-label="New conversation"
+            id="new-conversation-btn"
+            (click)="startNewConversation()">
+            <span class="material-symbols-rounded">add</span>
+          </button>
+
+        </div>
 
       </div>
 
 
-      <!-- Empty / Welcome State -->
+      <!-- Conversation body -->
 
-      <div class="conversation-body">
+      <div class="conversation-body" #chatBody>
 
-        <div class="welcome-state">
+        <!-- Empty / Welcome State -->
+        <div *ngIf="messages.length === 0 && !loading" class="welcome-state">
 
           <div class="welcome-orb">
-
             <div class="orb-core"></div>
-
-            <span class="material-symbols-rounded">
-              psychology
-            </span>
-
+            <span class="material-symbols-rounded">psychology</span>
           </div>
 
-          <h2>
-            How can ASTRA help?
-          </h2>
+          <h2>How can ASTRA help?</h2>
 
           <p>
             Ask about markets, research, portfolio context,
             derivatives or any intelligence available to ASTRA.
           </p>
 
-
           <!-- Suggested prompts -->
-
           <div class="suggestion-grid">
 
-            <button type="button" class="suggestion-card">
-
-              <span class="material-symbols-rounded">
-                monitoring
-              </span>
-
+            <button type="button" class="suggestion-card"
+                    id="suggestion-market"
+                    (click)="useSuggestion('Analyse the current market structure for NIFTY 50')">
+              <span class="material-symbols-rounded">monitoring</span>
               <div>
                 <strong>Analyse the market</strong>
-                <small>
-                  Understand current market structure
-                </small>
+                <small>Understand current market structure</small>
               </div>
-
             </button>
 
-
-            <button type="button" class="suggestion-card">
-
-              <span class="material-symbols-rounded">
-                travel_explore
-              </span>
-
+            <button type="button" class="suggestion-card"
+                    id="suggestion-research"
+                    (click)="useSuggestion('Research NIFTY and explain the key levels to watch')">
+              <span class="material-symbols-rounded">travel_explore</span>
               <div>
                 <strong>Research an instrument</strong>
-                <small>
-                  Explore available market intelligence
-                </small>
+                <small>Explore available market intelligence</small>
               </div>
-
             </button>
 
-
-            <button type="button" class="suggestion-card">
-
-              <span class="material-symbols-rounded">
-                query_stats
-              </span>
-
+            <button type="button" class="suggestion-card"
+                    id="suggestion-setup"
+                    (click)="useSuggestion('Explain a bullish engulfing candle setup and when it is reliable')">
+              <span class="material-symbols-rounded">query_stats</span>
               <div>
                 <strong>Explain a setup</strong>
-                <small>
-                  Understand patterns and signals
-                </small>
+                <small>Understand patterns and signals</small>
               </div>
-
             </button>
 
-
-            <button type="button" class="suggestion-card">
-
-              <span class="material-symbols-rounded">
-                account_balance_wallet
-              </span>
-
+            <button type="button" class="suggestion-card"
+                    id="suggestion-portfolio"
+                    (click)="useSuggestion('What should I consider when reviewing a portfolio for risk?')">
+              <span class="material-symbols-rounded">account_balance_wallet</span>
               <div>
                 <strong>Review portfolio context</strong>
-                <small>
-                  Analyse portfolio-related intelligence
-                </small>
+                <small>Analyse portfolio-related intelligence</small>
               </div>
-
             </button>
 
           </div>
 
         </div>
 
+        <!-- Message list -->
+        <div *ngIf="messages.length > 0 || loading" class="messages-list">
+
+          <div *ngFor="let msg of messages; let i = index"
+               class="message-row"
+               [class.message-row--user]="msg.role === 'user'"
+               [class.message-row--assistant]="msg.role === 'assistant'"
+               [class.message-row--error]="msg.role === 'error'"
+               [attr.id]="'message-' + i">
+
+            <div class="message-avatar">
+              <span class="material-symbols-rounded">
+                {{ msg.role === 'user' ? 'person' : msg.role === 'error' ? 'error_outline' : 'auto_awesome' }}
+              </span>
+            </div>
+
+            <div class="message-content">
+              <div class="message-bubble">{{ msg.content }}</div>
+              <div *ngIf="msg.limitations && msg.limitations.length > 1" class="message-limitations">
+                <small *ngFor="let l of msg.limitations">{{ l }}</small>
+              </div>
+              <time class="message-time">
+                {{ msg.timestamp | date:'HH:mm' }}
+              </time>
+            </div>
+
+          </div>
+
+          <!-- Loading indicator -->
+          <div *ngIf="loading" class="message-row message-row--assistant" id="loading-indicator">
+            <div class="message-avatar">
+              <span class="material-symbols-rounded">auto_awesome</span>
+            </div>
+            <div class="message-content">
+              <div class="message-bubble message-bubble--loading">
+                <span class="dot-pulse"></span>
+                <span class="dot-pulse dot-pulse--2"></span>
+                <span class="dot-pulse dot-pulse--3"></span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- Live transcript display -->
+      <div *ngIf="isListening && activeTranscript" class="transcript-bar">
+        <span class="material-symbols-rounded">mic</span>
+        <span class="transcript-text">{{ activeTranscript }}</span>
+      </div>
+
+      <!-- Voice unavailable notice -->
+      <div *ngIf="voiceState === 'unavailable'" class="voice-unavailable-notice">
+        <span class="material-symbols-rounded">mic_off</span>
+        <span>Microphone not available. Use text input or allow microphone access.</span>
       </div>
 
 
@@ -186,24 +230,41 @@
 
         <div class="composer-input">
 
-          <span class="material-symbols-rounded">
-            auto_awesome
-          </span>
+          <span class="material-symbols-rounded">auto_awesome</span>
 
           <input
+            #messageInput
             type="text"
             placeholder="Ask ASTRA anything..."
-            aria-label="Ask ASTRA">
+            aria-label="Ask ASTRA"
+            id="astra-message-input"
+            [(ngModel)]="inputText"
+            (keydown)="onKeydown($event)"
+            [disabled]="loading">
 
+          <!-- Voice button -->
+          <button
+            *ngIf="voiceAvailable"
+            type="button"
+            class="voice-button"
+            [class.voice-button--active]="isListening"
+            [attr.aria-label]="isListening ? 'Stop listening' : 'Start voice input'"
+            id="voice-btn"
+            (click)="toggleVoice()">
+            <span class="material-symbols-rounded">
+              {{ isListening ? 'mic' : 'mic_none' }}
+            </span>
+          </button>
+
+          <!-- Send button -->
           <button
             type="button"
             class="send-button"
-            aria-label="Send message">
-
-            <span class="material-symbols-rounded">
-              arrow_upward
-            </span>
-
+            aria-label="Send message"
+            id="send-message-btn"
+            [disabled]="!inputText.trim() || loading"
+            (click)="sendMessage()">
+            <span class="material-symbols-rounded">arrow_upward</span>
           </button>
 
         </div>
@@ -215,7 +276,7 @@
           </span>
 
           <span>
-            ENTER TO SEND
+            {{ isListening ? 'LISTENING…' : 'ENTER TO SEND' }}
           </span>
 
         </div>
@@ -237,74 +298,51 @@
       <div class="context-header">
 
         <div>
-
-          <span class="eyebrow">
-            INTELLIGENCE CONTEXT
-          </span>
-
+          <span class="eyebrow">INTELLIGENCE CONTEXT</span>
           <h2>ASTRA Context</h2>
-
         </div>
 
-        <span class="context-status">
-          STANDBY
+        <span class="context-status"
+              [class.context-status--ready]="backendStatus === 'ready'">
+          {{ backendStatus === 'ready' ? 'ACTIVE' : 'STANDBY' }}
         </span>
 
       </div>
 
 
-      <!-- =====================================================
-           MARKET CONTEXT
-           ===================================================== -->
+      <!-- MARKET CONTEXT -->
 
       <section class="context-section">
 
         <div class="context-section-header">
-
           <span>MARKET CONTEXT</span>
-
-          <span class="material-symbols-rounded">
-            monitoring
-          </span>
-
+          <span class="material-symbols-rounded">monitoring</span>
         </div>
-
 
         <div class="context-list">
 
           <div class="context-row">
-
             <div>
               <strong>NIFTY 50</strong>
               <small>Index</small>
             </div>
-
             <span>—</span>
-
           </div>
 
-
           <div class="context-row">
-
             <div>
               <strong>BANK NIFTY</strong>
               <small>Index</small>
             </div>
-
             <span>—</span>
-
           </div>
 
-
           <div class="context-row">
-
             <div>
-              <strong>F&O Intelligence</strong>
+              <strong>F&amp;O Intelligence</strong>
               <small>Derivatives</small>
             </div>
-
             <span>—</span>
-
           </div>
 
         </div>
@@ -312,129 +350,80 @@
       </section>
 
 
-      <!-- =====================================================
-           ACTIVE SIGNALS
-           ===================================================== -->
+      <!-- ACTIVE SIGNALS -->
 
       <section class="context-section">
 
         <div class="context-section-header">
-
           <span>ACTIVE SIGNALS</span>
-
-          <span class="material-symbols-rounded">
-            insights
-          </span>
-
+          <span class="material-symbols-rounded">insights</span>
         </div>
 
-
         <div class="empty-context">
-
           <div class="empty-icon">
-
-            <span class="material-symbols-rounded">
-              radar
-            </span>
-
+            <span class="material-symbols-rounded">radar</span>
           </div>
-
-          <strong>
-            No validated signals
-          </strong>
-
+          <strong>No validated signals</strong>
           <p>
             Signals will appear when ASTRA receives
             validated market intelligence.
           </p>
-
         </div>
 
       </section>
 
 
-      <!-- =====================================================
-           KNOWLEDGE SYSTEM
-           ===================================================== -->
+      <!-- KNOWLEDGE SYSTEM -->
 
       <section class="context-section">
 
         <div class="context-section-header">
-
           <span>KNOWLEDGE SYSTEM</span>
-
-          <span class="material-symbols-rounded">
-            hub
-          </span>
-
+          <span class="material-symbols-rounded">hub</span>
         </div>
-
 
         <div class="system-list">
 
           <div class="system-row">
-
             <div class="system-icon">
-              <span class="material-symbols-rounded">
-                account_tree
-              </span>
+              <span class="material-symbols-rounded">account_tree</span>
             </div>
-
             <div>
               <strong>KCE</strong>
-              <small>
-                Knowledge Correlation Engine
-              </small>
+              <small>Knowledge Correlation Engine</small>
             </div>
-
-            <span class="system-state">
-              READY
+            <span class="system-state"
+                  [class.system-state--ready]="backendStatus === 'ready'">
+              {{ backendStatus === 'ready' ? 'READY' : 'STANDBY' }}
             </span>
-
           </div>
 
-
           <div class="system-row">
-
             <div class="system-icon">
-              <span class="material-symbols-rounded">
-                database
-              </span>
+              <span class="material-symbols-rounded">database</span>
             </div>
-
             <div>
               <strong>RAG</strong>
-              <small>
-                Retrieval intelligence
-              </small>
+              <small>Retrieval intelligence</small>
             </div>
-
-            <span class="system-state">
-              READY
+            <span class="system-state"
+                  [class.system-state--ready]="backendStatus === 'ready'">
+              {{ backendStatus === 'ready' ? 'READY' : 'STANDBY' }}
             </span>
-
           </div>
 
-
           <div class="system-row">
-
             <div class="system-icon">
-              <span class="material-symbols-rounded">
-                memory
-              </span>
+              <span class="material-symbols-rounded">memory</span>
             </div>
-
             <div>
               <strong>MEMORY</strong>
-              <small>
-                Context and preferences
-              </small>
+              <small>Context and preferences</small>
             </div>
-
-            <span class="system-state">
-              READY
+            <span class="system-state"
+                  [class.system-state--ready]="backendStatus === 'ready'">
+              {{ backendStatus === 'ready' ? 'READY' : 'STANDBY' }}
             </span>
-
           </div>
 
         </div>
@@ -442,27 +431,18 @@
       </section>
 
 
-      <!-- =====================================================
-           INTELLIGENCE NOTICE
-           ===================================================== -->
+      <!-- INTELLIGENCE NOTICE -->
 
       <div class="context-notice">
 
-        <span class="material-symbols-rounded">
-          verified
-        </span>
+        <span class="material-symbols-rounded">verified</span>
 
         <div>
-
-          <strong>
-            Intelligence-first responses
-          </strong>
-
+          <strong>Intelligence-first responses</strong>
           <p>
             ASTRA will distinguish validated information
             from unavailable or unverified data.
           </p>
-
         </div>
 
       </div>

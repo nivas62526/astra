@@ -1,6 +1,6 @@
  export const JARVIS_TURN_CONTRACT_VERSION = 'JARVIS-TURN-1.0' as const;
 
-export const JARVIS_CLIENTS = ['ANDROID', 'WINDOWS'] as const;
+export const JARVIS_CLIENTS = ['ANDROID', 'WINDOWS', 'WEB'] as const;
 export type JarvisClient = (typeof JARVIS_CLIENTS)[number];
 
 export type JarvisProviderResult =

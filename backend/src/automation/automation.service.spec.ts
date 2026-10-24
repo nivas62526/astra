@@ -254,6 +254,41 @@ describe('AutomationTaskService', () => {
       expect(mockAudit.record).toHaveBeenCalledWith(expect.objectContaining({ action: 'AUTOMATION_TASK_FAILED' }));
       expect(mockEventBus.publish).toHaveBeenCalledWith('automation.task.failed', expect.any(Object));
     });
+
+    it('keeps a desktop dispatch EXECUTING until its external report arrives', async () => {
+      mockExecutor.execute.mockResolvedValue({
+        success: true,
+        awaitingExternalReport: true,
+        output: { dispatched: true },
+      });
+
+      const status = await service.executeTask({
+        ueid: 'ATASK-001',
+        actionType: 'OPEN_APPLICATION',
+        parameters: {},
+        targetDeviceUeid: null,
+      });
+
+      expect(status).toBe('EXECUTING');
+      expect(mockPrisma.automationTask.update).toHaveBeenCalledWith(
+        expect.objectContaining({ data: expect.objectContaining({ status: 'EXECUTING' }) }),
+      );
+      expect(mockPrisma.automationTaskExecution.update).not.toHaveBeenCalled();
+      expect(mockAudit.record).not.toHaveBeenCalledWith(
+        expect.objectContaining({ action: 'AUTOMATION_TASK_COMPLETED' }),
+      );
+      expect(mockAudit.record).not.toHaveBeenCalledWith(
+        expect.objectContaining({ action: 'AUTOMATION_TASK_FAILED' }),
+      );
+      expect(mockEventBus.publish).not.toHaveBeenCalledWith(
+        'automation.task.completed',
+        expect.any(Object),
+      );
+      expect(mockEventBus.publish).not.toHaveBeenCalledWith(
+        'automation.task.failed',
+        expect.any(Object),
+      );
+    });
   });
 
   // A10/A11 — Cancellation lifecycle

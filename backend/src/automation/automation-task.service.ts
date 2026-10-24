@@ -232,6 +232,13 @@ export class AutomationTaskService {
       targetDeviceUeid: task.targetDeviceUeid ?? undefined,
     });
 
+    // Desktop dispatch only acknowledges transport acceptance. Its terminal
+    // result is persisted by DesktopChannelService when the desktop reports,
+    // disconnects, or times out. Do not mistake dispatch for execution.
+    if (result.awaitingExternalReport) {
+      return 'EXECUTING';
+    }
+
     const finalStatus: AutomationTaskStatus = result.success ? 'COMPLETED' : 'FAILED';
     const now = new Date();
 

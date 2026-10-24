@@ -1,40 +1,54 @@
-﻿import 'dart:async';
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:web_socket_channel/web_socket_channel.dart';
 
-/// ASTRA Automation WebSocket client for the desktop agent.
-///
-/// Protocol (matches backend desktop-channel.types.ts):
-///  Inbound  (from backend): DISPATCH, ERROR, DISPATCH_ACK
-///  Outbound (to backend):   REGISTER, EXECUTION_REPORT
-///
-/// Safety boundary: only permitted [allowedActions] can execute.
-/// All other action types are rejected and reported as failed without execution.
+enum AutomationConnectionStatus {
+  disconnected,
+  connecting,
+  registering,
+  registered,
+  reconnecting,
+  error,
+  disposed,
+}
+
+typedef AutomationConnectionStatusListener = void Function(
+  AutomationConnectionStatus status,
+  String? detail,
+);
+
+/// ASTRA's guarded desktop automation WebSocket client.
 class AutomationDispatchClient {
   AutomationDispatchClient({
     required this.actorUeid,
     required this.deviceUeid,
     String? wsBaseUrl,
-  }) : _wsBaseUrl = (wsBaseUrl ??
-                const String.fromEnvironment(
-                  'ASTRA_WS_BASE_URL',
-                  defaultValue: 'ws://localhost:3000',
-                ))
-            .replaceFirst(RegExp(r'/+$'), '');
+    this.onStatusChanged,
+  }) : _wsBaseUrl =
+           (wsBaseUrl ??
+                   const String.fromEnvironment(
+                     'ASTRA_WS_BASE_URL',
+                     defaultValue: 'ws://localhost:3000',
+                   ))
+               .replaceFirst(RegExp(r'/+$'), '');
 
   final String actorUeid;
   final String deviceUeid;
   final String _wsBaseUrl;
+  final AutomationConnectionStatusListener? onStatusChanged;
 
   WebSocketChannel? _channel;
-  StreamSubscription<dynamic>? _sub;
+  StreamSubscription<dynamic>? _subscription;
+  Timer? _reconnectTimer;
   bool _registered = false;
+  bool _connecting = false;
   bool _disposed = false;
-  int _reconnectDelaySec = 2;
+  int _reconnectDelaySeconds = 2;
+  int _connectionGeneration = 0;
+  AutomationConnectionStatus _status = AutomationConnectionStatus.disconnected;
 
-  /// Actions this agent is permitted to execute locally.
   static const List<String> allowedActions = [
     'LOCK_SCREEN',
     'TAKE_SCREENSHOT',
@@ -42,94 +56,198 @@ class AutomationDispatchClient {
     'OPEN_APPLICATION',
   ];
 
-  // Public API ------------------------------------------------------------------
+  AutomationConnectionStatus get status => _status;
+  bool get isRegistered => _registered;
 
   Future<void> connect() async {
-    if (_disposed) return;
+    if (_disposed || _connecting || _registered) return;
+
+    _reconnectTimer?.cancel();
+    _reconnectTimer = null;
+    final generation = ++_connectionGeneration;
+    _clearConnection();
+    _connecting = true;
+    _setStatus(AutomationConnectionStatus.connecting);
+
     try {
-      final uri = Uri.parse('$_wsBaseUrl/ws/automation');
-      _channel = WebSocketChannel.connect(uri);
-      _sub = _channel!.stream.listen(
-        _onMessage,
-        onDone: _onDisconnect,
-        onError: _onError,
+      final channel = WebSocketChannel.connect(
+        Uri.parse('$_wsBaseUrl/ws/automation'),
+      );
+      _channel = channel;
+      _subscription = channel.stream.listen(
+        (raw) => _onMessage(raw, generation),
+        onDone: () => _onDisconnect(generation),
+        onError: (Object error) => _onError(generation, error),
         cancelOnError: false,
       );
-      _sendRegister();
-    } catch (e) {
-      _log('connect() error: $e');
+
+      // A channel is not writable until the WebSocket handshake completes.
+      await channel.ready.timeout(const Duration(seconds: 15));
+      if (_disposed ||
+          generation != _connectionGeneration ||
+          !identical(channel, _channel)) {
+        return;
+      }
+
+      _connecting = false;
+      _setStatus(AutomationConnectionStatus.registering);
+      if (!_sendRegister()) _scheduleReconnect();
+    } catch (error) {
+      if (_disposed || generation != _connectionGeneration) return;
+      _registered = false;
+      _connecting = false;
+      _clearConnection();
+      _setStatus(AutomationConnectionStatus.error, 'Connection failed: $error');
       _scheduleReconnect();
     }
   }
 
   void dispose() {
+    if (_disposed) return;
     _disposed = true;
-    _sub?.cancel();
-    _channel?.sink.close();
+    _registered = false;
+    _connecting = false;
+    _connectionGeneration++;
+    _reconnectTimer?.cancel();
+    _reconnectTimer = null;
+    _clearConnection();
+    _setStatus(AutomationConnectionStatus.disposed);
   }
 
-  // Message router --------------------------------------------------------------
-
-  void _onMessage(dynamic raw) {
-    late Map<String, dynamic> envelope;
+  void _onMessage(dynamic raw, int generation) {
+    if (_disposed || generation != _connectionGeneration) return;
     try {
-      envelope = jsonDecode(raw as String) as Map<String, dynamic>;
-    } catch (_) {
-      _log('Received non-JSON message — ignoring');
+      if (raw is! String) {
+        return _protocolError('Received a non-text WebSocket message.');
+      }
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map) {
+        return _protocolError('Received a JSON value that is not an envelope.');
+      }
+      final envelope = Map<String, dynamic>.from(decoded);
+      final type = envelope['type'];
+      if (type is! String) {
+        return _protocolError('Received an envelope without a string type.');
+      }
+      final rawPayload = envelope['payload'];
+      final payload = rawPayload is Map
+          ? Map<String, dynamic>.from(rawPayload)
+          : null;
+      final rawCorrelationId = envelope['correlationId'];
+      final correlationId = rawCorrelationId is String
+          ? rawCorrelationId
+          : null;
+
+      switch (type) {
+        case 'DISPATCH_ACK':
+          _handleAck(payload);
+          break;
+        case 'DISPATCH':
+          _handleDispatch(payload, correlationId);
+          break;
+        case 'ERROR':
+          final code = (payload?['code'] ?? 'UNKNOWN').toString();
+          final message = (payload?['message'] ?? '').toString();
+          _setStatus(AutomationConnectionStatus.error, '$code: $message');
+          if (!_registered) {
+            _clearConnection();
+            _scheduleReconnect(delaySeconds: 30);
+          }
+          break;
+        default:
+          _protocolError('Received unknown message type "$type".');
+      }
+    } catch (error) {
+      _protocolError('Could not parse WebSocket message: $error');
+    }
+  }
+
+  void _handleAck(Map<String, dynamic>? payload) {
+    final acknowledgement = payload?['status'];
+    if (acknowledgement == 'REGISTERED' &&
+        payload?['deviceUeid'] == deviceUeid) {
+      _registered = true;
+      _reconnectDelaySeconds = 2;
+      _setStatus(AutomationConnectionStatus.registered);
       return;
     }
-
-    final type = envelope['type'] as String?;
-    final correlationId = envelope['correlationId'] as String?;
-    final payload = envelope['payload'] as Map<String, dynamic>?;
-
-    switch (type) {
-      case 'DISPATCH_ACK':
-        _registered = true;
-        _reconnectDelaySec = 2;
-        _log('Registered successfully as device=$deviceUeid');
-        break;
-      case 'DISPATCH':
-        _handleDispatch(payload ?? {}, correlationId);
-        break;
-      case 'ERROR':
-        final code = (payload?['code'] ?? 'UNKNOWN').toString();
-        final msg = (payload?['message'] ?? '').toString();
-        _log('Server error — code=$code msg=$msg');
-        if (!_registered) _scheduleReconnect(delaySeconds: 30);
-        break;
-      default:
-        _log('Unknown message type: $type');
+    if (acknowledgement == 'REPORT_ACCEPTED' ||
+        acknowledgement == 'DISPATCHED') {
+      return;
     }
+    _protocolError('Received an invalid acknowledgement envelope.');
   }
 
-  void _onDisconnect() {
+  void _onDisconnect(int generation) {
+    if (_disposed || generation != _connectionGeneration) return;
     _registered = false;
-    _log('WebSocket disconnected — scheduling reconnect');
+    _connecting = false;
+    _clearConnection();
+    _setStatus(
+      AutomationConnectionStatus.disconnected,
+      'WebSocket disconnected.',
+    );
     _scheduleReconnect();
   }
 
-  void _onError(dynamic error) {
+  void _onError(int generation, Object error) {
+    if (_disposed || generation != _connectionGeneration) return;
     _registered = false;
-    _log('WebSocket error: $error');
+    _connecting = false;
+    _clearConnection();
+    _setStatus(AutomationConnectionStatus.error, 'WebSocket error: $error');
     _scheduleReconnect();
   }
 
-  // DISPATCH handler ------------------------------------------------------------
+  void _handleDispatch(Map<String, dynamic>? payload, String? correlationId) {
+    final taskUeid = _nonEmptyString(payload?['taskUeid']);
+    final executionUeid = _nonEmptyString(payload?['executionUeid']);
+    if (!_registered) {
+      return _rejectDispatchIfPossible(
+        taskUeid: taskUeid,
+        executionUeid: executionUeid,
+        correlationId: correlationId,
+        reason: 'Desktop registration is not complete.',
+        errorCode: 'NOT_REGISTERED',
+      );
+    }
 
-  void _handleDispatch(Map<String, dynamic> payload, String? correlationId) {
-    final taskUeid = payload['taskUeid'] as String?;
-    final executionUeid = payload['executionUeid'] as String?;
-    final actionType = payload['actionType'] as String?;
-    final parameters = (payload['parameters'] as Map<String, dynamic>?) ?? {};
-
+    final actionType = _nonEmptyString(payload?['actionType']);
     if (taskUeid == null || executionUeid == null || actionType == null) {
-      _log('DISPATCH missing required fields — dropping');
-      return;
+      return _rejectDispatchIfPossible(
+        taskUeid: taskUeid,
+        executionUeid: executionUeid,
+        correlationId: correlationId,
+        reason: 'DISPATCH is missing required fields.',
+        errorCode: 'INVALID_DISPATCH',
+      );
     }
-
+    final rawParameters = payload?['parameters'];
+    if (rawParameters != null && rawParameters is! Map) {
+      return _rejectDispatchIfPossible(
+        taskUeid: taskUeid,
+        executionUeid: executionUeid,
+        correlationId: correlationId,
+        reason: 'DISPATCH parameters must be an object.',
+        errorCode: 'INVALID_DISPATCH',
+      );
+    }
+    final deadline = payload?['deadline'] is String
+        ? DateTime.tryParse(payload!['deadline'] as String)
+        : null;
+    if (deadline == null ||
+        !DateTime.now().toUtc().isBefore(deadline.toUtc())) {
+      return _rejectDispatchIfPossible(
+        taskUeid: taskUeid,
+        executionUeid: executionUeid,
+        correlationId: correlationId,
+        reason: deadline == null
+            ? 'DISPATCH contains an invalid deadline.'
+            : 'DISPATCH deadline has already elapsed.',
+        errorCode: deadline == null ? 'INVALID_DISPATCH' : 'DISPATCH_EXPIRED',
+      );
+    }
     if (!allowedActions.contains(actionType)) {
-      _log('Action $actionType not permitted on this device');
       _sendReport(
         taskUeid: taskUeid,
         executionUeid: executionUeid,
@@ -141,31 +259,51 @@ class AutomationDispatchClient {
       return;
     }
 
-    _log('DISPATCH $actionType  task=$taskUeid  exec=$executionUeid');
-
-    _executeAction(actionType, parameters).then((result) {
-      _sendReport(
-        taskUeid: taskUeid,
-        executionUeid: executionUeid,
-        success: result.success,
-        output: result.output,
-        failureReason: result.failureReason,
-        errorCode: result.errorCode,
-        correlationId: correlationId,
-      );
-    }).catchError((Object e) {
-      _sendReport(
-        taskUeid: taskUeid,
-        executionUeid: executionUeid,
-        success: false,
-        failureReason: 'Unexpected error: $e',
-        errorCode: 'EXECUTION_EXCEPTION',
-        correlationId: correlationId,
-      );
-    });
+    final parameters = rawParameters == null
+        ? <String, dynamic>{}
+        : Map<String, dynamic>.from(rawParameters as Map);
+    _executeAction(actionType, parameters)
+        .then((result) {
+          _sendReport(
+            taskUeid: taskUeid,
+            executionUeid: executionUeid,
+            success: result.success,
+            output: result.output,
+            failureReason: result.failureReason,
+            errorCode: result.errorCode,
+            correlationId: correlationId,
+          );
+        })
+        .catchError((Object error) {
+          _sendReport(
+            taskUeid: taskUeid,
+            executionUeid: executionUeid,
+            success: false,
+            failureReason: 'Unexpected error: $error',
+            errorCode: 'EXECUTION_EXCEPTION',
+            correlationId: correlationId,
+          );
+        });
   }
 
-  // Action executor -------------------------------------------------------------
+  void _rejectDispatchIfPossible({
+    required String? taskUeid,
+    required String? executionUeid,
+    required String? correlationId,
+    required String reason,
+    required String errorCode,
+  }) {
+    _protocolError(reason);
+    if (taskUeid == null || executionUeid == null) return;
+    _sendReport(
+      taskUeid: taskUeid,
+      executionUeid: executionUeid,
+      success: false,
+      failureReason: reason,
+      errorCode: errorCode,
+      correlationId: correlationId,
+    );
+  }
 
   Future<_ActionResult> _executeAction(
     String actionType,
@@ -175,96 +313,183 @@ class AutomationDispatchClient {
       case 'LOCK_SCREEN':
         return _lockScreen();
       case 'TAKE_SCREENSHOT':
-        return _takeScreenshot(parameters);
+        return _takeScreenshot();
       case 'CREATE_REMINDER':
         return _createReminder(parameters);
       case 'OPEN_APPLICATION':
         return _openApplication(parameters);
       default:
-        return _ActionResult.failure('No handler for action $actionType', 'NO_HANDLER');
+        return _ActionResult.failure(
+          'No handler for action $actionType',
+          'NO_HANDLER',
+        );
     }
   }
 
   Future<_ActionResult> _lockScreen() async {
     if (!Platform.isWindows) {
-      return _ActionResult.failure('LOCK_SCREEN only supported on Windows.', 'PLATFORM_NOT_SUPPORTED');
+      return _ActionResult.failure(
+        'LOCK_SCREEN only supported on Windows.',
+        'PLATFORM_NOT_SUPPORTED',
+      );
     }
     try {
-      await Process.run('rundll32.exe', ['user32.dll,LockWorkStation']);
-      return _ActionResult.success({'action': 'LOCK_SCREEN', 'timestamp': DateTime.now().toIso8601String()});
-    } catch (e) {
-      return _ActionResult.failure('Lock failed: $e', 'LOCK_FAILED');
+      final result = await Process.run('rundll32.exe', [
+        'user32.dll,LockWorkStation',
+      ]);
+      if (result.exitCode != 0) {
+        return _ActionResult.failure(
+          'Lock command exited with code ${result.exitCode}.',
+          'LOCK_FAILED',
+        );
+      }
+      return _ActionResult.success({
+        'action': 'LOCK_SCREEN',
+        'timestamp': DateTime.now().toIso8601String(),
+      });
+    } catch (error) {
+      return _ActionResult.failure('Lock failed: $error', 'LOCK_FAILED');
     }
   }
 
-  Future<_ActionResult> _takeScreenshot(Map<String, dynamic> parameters) async {
+  Future<_ActionResult> _takeScreenshot() async {
     if (!Platform.isWindows) {
-      return _ActionResult.failure('TAKE_SCREENSHOT only supported on Windows.', 'PLATFORM_NOT_SUPPORTED');
+      return _ActionResult.failure(
+        'TAKE_SCREENSHOT only supported on Windows.',
+        'PLATFORM_NOT_SUPPORTED',
+      );
     }
-    final dir = Directory.systemTemp.path;
-    final ts = DateTime.now().millisecondsSinceEpoch;
-    final outputPath = '$dir${Platform.pathSeparator}astra_screenshot_$ts.png';
+    final directory = Directory.systemTemp.path;
+    final timestamp = DateTime.now().millisecondsSinceEpoch;
+    final outputPath =
+        '$directory${Platform.pathSeparator}astra_screenshot_$timestamp.png';
     try {
-      await Process.run('powershell', [
-        '-NonInteractive', '-Command',
-        'Add-Type -AssemblyName System.Windows.Forms; '
-        r'$s=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; '
-        r'$bmp=New-Object System.Drawing.Bitmap($s.Width,$s.Height); '
-        r'$g=[System.Drawing.Graphics]::FromImage($bmp); '
-        r'$g.CopyFromScreen(0,0,0,0,$bmp.Size); '
-        '\$bmp.Save("$outputPath"); '
-        r'$g.Dispose(); $bmp.Dispose()',
+      final result = await Process.run('powershell', [
+        '-NoProfile',
+        '-NonInteractive',
+        '-Command',
+        r'$ErrorActionPreference = "Stop"; '
+            'Add-Type -AssemblyName System.Windows.Forms; '
+            r'$s=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; '
+            r'$bmp=New-Object System.Drawing.Bitmap($s.Width,$s.Height); '
+            r'$g=[System.Drawing.Graphics]::FromImage($bmp); '
+            r'$g.CopyFromScreen(0,0,0,0,$bmp.Size); '
+            '\$bmp.Save("$outputPath"); '
+            r'$g.Dispose(); $bmp.Dispose()',
       ]);
-      return _ActionResult.success({'savedTo': outputPath, 'timestamp': DateTime.now().toIso8601String()});
-    } catch (e) {
-      return _ActionResult.failure('Screenshot failed: $e', 'SCREENSHOT_FAILED');
+      if (result.exitCode != 0) {
+        return _ActionResult.failure(
+          'Screenshot command exited with code ${result.exitCode}.',
+          'SCREENSHOT_FAILED',
+        );
+      }
+      final file = File(outputPath);
+      if (!await file.exists()) {
+        return _ActionResult.failure(
+          'Screenshot command did not create its output file.',
+          'SCREENSHOT_OUTPUT_MISSING',
+        );
+      }
+      if (await file.length() <= 0) {
+        return _ActionResult.failure(
+          'Screenshot output file is empty.',
+          'SCREENSHOT_OUTPUT_EMPTY',
+        );
+      }
+      await file.openRead(0, 1).first;
+      return _ActionResult.success({
+        'savedTo': outputPath,
+        'timestamp': DateTime.now().toIso8601String(),
+      });
+    } catch (error) {
+      return _ActionResult.failure(
+        'Screenshot failed: $error',
+        'SCREENSHOT_FAILED',
+      );
     }
   }
 
   Future<_ActionResult> _createReminder(Map<String, dynamic> parameters) async {
-    final message = (parameters['message'] as String?) ?? 'ASTRA reminder';
-    final dueAt = (parameters['dueAt'] as String?) ??
-        DateTime.now().add(const Duration(minutes: 5)).toIso8601String();
-    final dir = Directory.systemTemp.path;
-    final ts = DateTime.now().millisecondsSinceEpoch;
-    final file = File('$dir${Platform.pathSeparator}astra_reminder_$ts.txt');
-    await file.writeAsString('[$dueAt] $message\n');
-    return _ActionResult.success({'reminderFile': file.path, 'message': message, 'dueAt': dueAt});
+    final message = parameters['message'] is String
+        ? parameters['message'] as String
+        : 'ASTRA reminder';
+    final dueAt = parameters['dueAt'] is String
+        ? parameters['dueAt'] as String
+        : DateTime.now().add(const Duration(minutes: 5)).toIso8601String();
+    final file = File(
+      '${Directory.systemTemp.path}${Platform.pathSeparator}astra_reminder_${DateTime.now().millisecondsSinceEpoch}.txt',
+    );
+    final content = '[$dueAt] $message\n';
+    try {
+      await file.writeAsString(content);
+      if (!await file.exists() || await file.readAsString() != content) {
+        return _ActionResult.failure(
+          'Reminder output could not be verified.',
+          'REMINDER_WRITE_FAILED',
+        );
+      }
+      return _ActionResult.success({
+        'reminderFile': file.path,
+        'message': message,
+        'dueAt': dueAt,
+      });
+    } catch (error) {
+      return _ActionResult.failure(
+        'Reminder failed: $error',
+        'REMINDER_WRITE_FAILED',
+      );
+    }
   }
 
-  Future<_ActionResult> _openApplication(Map<String, dynamic> parameters) async {
-    final app = (parameters['app'] as String?) ?? '';
-    if (app.isEmpty) {
-      return _ActionResult.failure('app parameter is required.', 'MISSING_PARAMETER');
-    }
-    const allowedApps = {'notepad', 'calculator', 'mspaint', 'wordpad'};
-    if (!allowedApps.contains(app.toLowerCase())) {
-      return _ActionResult.failure('"$app" is not in the allowed application list.', 'APP_NOT_ALLOWED');
+  Future<_ActionResult> _openApplication(
+    Map<String, dynamic> parameters,
+  ) async {
+    final requestedApp = parameters['app'] is String
+        ? (parameters['app'] as String).trim().toLowerCase()
+        : '';
+    const executables = <String, String>{
+      'notepad': 'notepad.exe',
+      'calculator': 'calc.exe',
+      'mspaint': 'mspaint.exe',
+      'wordpad': 'write.exe',
+    };
+    final executable = executables[requestedApp];
+    if (executable == null) {
+      return _ActionResult.failure(
+        '"$requestedApp" is not in the allowed application list.',
+        'APP_NOT_ALLOWED',
+      );
     }
     if (!Platform.isWindows) {
-      return _ActionResult.failure('OPEN_APPLICATION only supported on Windows.', 'PLATFORM_NOT_SUPPORTED');
+      return _ActionResult.failure(
+        'OPEN_APPLICATION only supported on Windows.',
+        'PLATFORM_NOT_SUPPORTED',
+      );
     }
     try {
-      await Process.run('cmd', ['/c', 'start', '', app]);
-      return _ActionResult.success({'launched': app, 'timestamp': DateTime.now().toIso8601String()});
-    } catch (e) {
-      return _ActionResult.failure('Failed to launch app: $e', 'LAUNCH_FAILED');
+      final process = await Process.start(executable, const []);
+      return _ActionResult.success({
+        'launched': requestedApp,
+        'processId': process.pid,
+        'timestamp': DateTime.now().toIso8601String(),
+      });
+    } catch (error) {
+      return _ActionResult.failure(
+        'Failed to launch application: $error',
+        'LAUNCH_FAILED',
+      );
     }
   }
 
-  // Wire helpers ----------------------------------------------------------------
-
-  void _sendRegister() {
-    _send({
-      'type': 'REGISTER',
-      'correlationId': 'reg-${DateTime.now().millisecondsSinceEpoch}',
-      'payload': {
-        'actorUeid': actorUeid,
-        'deviceUeid': deviceUeid,
-        'supportedActions': allowedActions,
-      },
-    });
-  }
+  bool _sendRegister() => _send({
+    'type': 'REGISTER',
+    'correlationId': 'reg-${DateTime.now().millisecondsSinceEpoch}',
+    'payload': {
+      'actorUeid': actorUeid,
+      'deviceUeid': deviceUeid,
+      'supportedActions': allowedActions,
+    },
+  });
 
   void _sendReport({
     required String taskUeid,
@@ -283,7 +508,6 @@ class AutomationDispatchClient {
     if (output != null) payload['output'] = output;
     if (failureReason != null) payload['failureReason'] = failureReason;
     if (errorCode != null) payload['errorCode'] = errorCode;
-
     final envelope = <String, dynamic>{
       'type': 'EXECUTION_REPORT',
       'payload': payload,
@@ -292,33 +516,70 @@ class AutomationDispatchClient {
     _send(envelope);
   }
 
-  void _send(Map<String, dynamic> envelope) {
+  bool _send(Map<String, dynamic> envelope) {
+    final channel = _channel;
+    if (_disposed || channel == null) {
+      _setStatus(
+        AutomationConnectionStatus.error,
+        'Cannot send because the WebSocket is not connected.',
+      );
+      return false;
+    }
     try {
-      _channel?.sink.add(jsonEncode(envelope));
-    } catch (_) {
-      // Socket may be closed; reconnect triggered by onDone/onError
+      channel.sink.add(jsonEncode(envelope));
+      return true;
+    } catch (error) {
+      _setStatus(
+        AutomationConnectionStatus.error,
+        'WebSocket send failed: $error',
+      );
+      _scheduleReconnect();
+      return false;
     }
   }
 
-  void _scheduleReconnect({int delaySeconds = 0}) {
-    if (_disposed) return;
-    final delay = delaySeconds > 0 ? delaySeconds : _reconnectDelaySec;
-    _reconnectDelaySec = (_reconnectDelaySec * 2).clamp(2, 60);
-    Future.delayed(Duration(seconds: delay), () {
-      if (!_disposed) {
-        _reconnectDelaySec = 2;
-        connect();
-      }
+  void _scheduleReconnect({int? delaySeconds}) {
+    if (_disposed ||
+        _registered ||
+        _connecting ||
+        _reconnectTimer?.isActive == true) {
+      return;
+    }
+    final delay = delaySeconds ?? _reconnectDelaySeconds;
+    _reconnectDelaySeconds = (_reconnectDelaySeconds * 2).clamp(2, 60).toInt();
+    _setStatus(
+      AutomationConnectionStatus.reconnecting,
+      'Retrying in $delay seconds.',
+    );
+    _reconnectTimer = Timer(Duration(seconds: delay), () {
+      _reconnectTimer = null;
+      if (!_disposed) unawaited(connect());
     });
   }
 
-  void _log(String msg) {
-    // ignore: avoid_print
-    print('[AutomationDispatchClient] $msg');
+  void _clearConnection() {
+    final subscription = _subscription;
+    final channel = _channel;
+    _subscription = null;
+    _channel = null;
+    if (subscription != null) unawaited(subscription.cancel());
+    if (channel != null) unawaited(channel.sink.close());
+  }
+
+  void _protocolError(String message) =>
+      _setStatus(AutomationConnectionStatus.error, message);
+
+  String? _nonEmptyString(Object? value) {
+    if (value is! String) return null;
+    final trimmed = value.trim();
+    return trimmed.isEmpty ? null : trimmed;
+  }
+
+  void _setStatus(AutomationConnectionStatus status, [String? detail]) {
+    _status = status;
+    onStatusChanged?.call(status, detail);
   }
 }
-
-// Internal result type ---------------------------------------------------------
 
 class _ActionResult {
   const _ActionResult._({
@@ -327,13 +588,10 @@ class _ActionResult {
     this.failureReason,
     this.errorCode,
   });
-
   factory _ActionResult.success(Map<String, dynamic> output) =>
       _ActionResult._(success: true, output: output);
-
   factory _ActionResult.failure(String reason, String code) =>
       _ActionResult._(success: false, failureReason: reason, errorCode: code);
-
   final bool success;
   final Map<String, dynamic>? output;
   final String? failureReason;

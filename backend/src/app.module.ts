@@ -38,6 +38,7 @@ import { OrchestrationModule } from './market-intelligence/pattern-intelligence/
 import { MarketIntelligenceModule } from './market-intelligence/market-intelligence.module';
 import { JarvisModule } from './jarvis/jarvis.module';
 import { AutomationModule } from './automation/automation.module';
+import { DevelopmentProvisioningModule } from './development/development-provisioning.module';
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -89,6 +90,7 @@ import { AutomationModule } from './automation/automation.module';
     MarketIntelligenceModule,
     JarvisModule,
     AutomationModule,
+    DevelopmentProvisioningModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: IdentityGuard },

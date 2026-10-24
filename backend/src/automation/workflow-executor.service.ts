@@ -10,6 +10,12 @@ export interface DispatchContext {
 }
 
 export interface DispatchResult {
+  /**
+   * True when the action was accepted by an external executor and its final
+   * outcome will arrive in a later report. A transport acknowledgement is not
+   * an execution success.
+   */
+  awaitingExternalReport?: boolean;
   success: boolean;
   output?: Record<string, unknown>;
   failureReason?: string;

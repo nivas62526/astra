@@ -1,36 +1,36 @@
-﻿-- CreateEnum
+-- CreateEnum
 CREATE TYPE "AutomationTaskStatus" AS ENUM (
-  ''PENDING_APPROVAL'',
-  ''APPROVED'',
-  ''REJECTED'',
-  ''EXECUTING'',
-  ''COMPLETED'',
-  ''FAILED'',
-  ''CANCELLATION_REQUESTED'',
-  ''CANCELLED''
+  'PENDING_APPROVAL',
+  'APPROVED',
+  'REJECTED',
+  'EXECUTING',
+  'COMPLETED',
+  'FAILED',
+  'CANCELLATION_REQUESTED',
+  'CANCELLED'
 );
 
 -- CreateEnum
 CREATE TYPE "AutomationTaskExecutionStatus" AS ENUM (
-  ''STARTED'',
-  ''DISPATCHED'',
-  ''RUNNING'',
-  ''COMPLETED'',
-  ''FAILED'',
-  ''TIMED_OUT''
+  'STARTED',
+  'DISPATCHED',
+  'RUNNING',
+  'COMPLETED',
+  'FAILED',
+  'TIMED_OUT'
 );
 
 -- CreateTable
 CREATE TABLE "automation_task" (
   "id"               UUID         NOT NULL DEFAULT gen_random_uuid(),
   "ueid"             VARCHAR(100) NOT NULL,
-  "entityType"       VARCHAR(50)  NOT NULL DEFAULT ''AUTOMATION_TASK'',
+  "entityType"       VARCHAR(50)  NOT NULL DEFAULT 'AUTOMATION_TASK',
   "userId"           UUID         NOT NULL,
   "actorUeid"        VARCHAR(100) NOT NULL,
   "actionType"       VARCHAR(100) NOT NULL,
   "summary"          VARCHAR(500) NOT NULL,
   "parameters"       JSONB,
-  "status"           "AutomationTaskStatus" NOT NULL DEFAULT ''PENDING_APPROVAL'',
+  "status"           "AutomationTaskStatus" NOT NULL DEFAULT 'PENDING_APPROVAL',
   "approvedBy"       VARCHAR(100),
   "approvedAt"       TIMESTAMPTZ(6),
   "rejectedBy"       VARCHAR(100),
@@ -53,10 +53,10 @@ CREATE TABLE "automation_task" (
 CREATE TABLE "automation_task_execution" (
   "id"            UUID         NOT NULL DEFAULT gen_random_uuid(),
   "ueid"          VARCHAR(100) NOT NULL,
-  "entityType"    VARCHAR(50)  NOT NULL DEFAULT ''AUTOMATION_TASK_EXECUTION'',
+  "entityType"    VARCHAR(50)  NOT NULL DEFAULT 'AUTOMATION_TASK_EXECUTION',
   "taskId"        UUID         NOT NULL,
   "attempt"       INTEGER      NOT NULL DEFAULT 1,
-  "status"        "AutomationTaskExecutionStatus" NOT NULL DEFAULT ''STARTED'',
+  "status"        "AutomationTaskExecutionStatus" NOT NULL DEFAULT 'STARTED',
   "deviceUeid"    VARCHAR(100),
   "progressNote"  VARCHAR(500),
   "result"        JSONB,

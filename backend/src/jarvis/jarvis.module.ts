@@ -41,6 +41,6 @@ import { JarvisService } from './jarvis.service';
       useExisting: OpenAiJarvisResponseProvider,
     },
   ],
-  exports: [JarvisService, JARVIS_RESPONSE_PROVIDER],
+  exports: [JarvisService, JarvisDeviceService, JARVIS_RESPONSE_PROVIDER],
 })
 export class JarvisModule {}

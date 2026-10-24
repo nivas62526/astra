@@ -99,10 +99,13 @@ export interface DispatchPayload {
 // ─── Outbound: DISPATCH_ACK ─────────────────────────────────────────────────
 
 export interface DispatchAckPayload {
-  taskUeid: string;
-  executionUeid: string;
-  /** Confirms the backend has accepted and dispatched the task. */
-  status: 'DISPATCHED';
+  /** Identifies which protocol operation the backend acknowledged. */
+  status: 'REGISTERED' | 'DISPATCHED' | 'REPORT_ACCEPTED';
+  /** Present for a successful desktop registration. */
+  deviceUeid?: string;
+  /** Present for task-dispatch and report acknowledgements where applicable. */
+  taskUeid?: string;
+  executionUeid?: string;
 }
 
 // ─── Outbound: ERROR ────────────────────────────────────────────────────────

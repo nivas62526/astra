@@ -174,6 +174,7 @@ describe('DesktopChannelService', () => {
     it('returns success:true when a capable device is connected', async () => {
       const result = await service.dispatchFromExecutor(ctx);
       expect(result.success).toBe(true);
+      expect(result.awaitingExternalReport).toBe(true);
     });
 
     it('returns DESKTOP_NOT_AVAILABLE when no device supports the action', async () => {
@@ -275,6 +276,28 @@ describe('DesktopChannelService', () => {
       expect(mockPrisma.automationTaskExecution.update).toHaveBeenCalledWith(
         expect.objectContaining({ data: expect.objectContaining({ status: 'FAILED', errorCode: 'POLICY_BLOCKED' }) }),
       );
+    });
+
+    it('rejects a report whose taskUeid does not match the pending execution', async () => {
+      await service.dispatchFromExecutor(ctx);
+
+      const rejected = await service.handleReport('socket-1', {
+        taskUeid: 'ATASK-OTHER',
+        executionUeid: ctx.executionUeid,
+        success: true,
+      });
+
+      expect(rejected.accepted).toBe(false);
+      expect(mockPrisma.automationTaskExecution.update).not.toHaveBeenCalled();
+      expect(mockPrisma.automationTask.update).not.toHaveBeenCalled();
+
+      const accepted = await service.handleReport('socket-1', {
+        taskUeid: ctx.taskUeid,
+        executionUeid: ctx.executionUeid,
+        success: true,
+      });
+
+      expect(accepted.accepted).toBe(true);
     });
 
     it('A16 — duplicate report for same execution is rejected (second report returns accepted:false)', async () => {

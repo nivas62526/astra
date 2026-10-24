@@ -300,6 +300,17 @@ export class DesktopChannelService {
       };
     }
 
+    // Bind the client report to the task selected by the server at dispatch
+    // time. A connected device must not be able to apply a valid execution ID
+    // to another task by substituting taskUeid in its report.
+    const expectedTaskUeid = session.executionTaskMap.get(executionUeid);
+    if (expectedTaskUeid !== taskUeid) {
+      return {
+        accepted: false,
+        reason: `Execution '${executionUeid}' belongs to task '${expectedTaskUeid ?? 'unknown'}', not '${taskUeid}'.`,
+      };
+    }
+
     // Cancel timeout and clean up tracking
     this.clearExecutionTimeout(executionUeid);
     this.executionSockets.delete(executionUeid);
@@ -308,11 +319,18 @@ export class DesktopChannelService {
     session.lastSeenAt = new Date();
 
     // Persist result
-    await this.persistExecutionResult({ executionUeid, taskUeid, success, output, failureReason, errorCode });
+    await this.persistExecutionResult({
+      executionUeid,
+      taskUeid: expectedTaskUeid,
+      success,
+      output,
+      failureReason,
+      errorCode,
+    });
 
     await this.auditService.record({
       action: success ? 'DESKTOP_TASK_COMPLETED' : 'DESKTOP_TASK_FAILED',
-      entityUeid: taskUeid,
+      entityUeid: expectedTaskUeid,
       description: success
         ? `Desktop execution '${executionUeid}' completed successfully.`
         : `Desktop execution '${executionUeid}' failed: ${failureReason ?? 'unknown'} (${errorCode ?? 'none'}).`,
@@ -320,7 +338,7 @@ export class DesktopChannelService {
     });
 
     this.logger.log(
-      `[${taskUeid}] Report accepted: exec=${executionUeid} success=${success}${success ? '' : ` reason=${failureReason}`}`,
+      `[${expectedTaskUeid}] Report accepted: exec=${executionUeid} success=${success}${success ? '' : ` reason=${failureReason}`}`,
     );
 
     return { accepted: true };
@@ -335,8 +353,8 @@ export class DesktopChannelService {
    *
    * Actual success/failure comes LATER via the desktop's EXECUTION_REPORT —
    * at that point handleReport() updates the DB directly.
-   * This method returns success:true as soon as the task is dispatched to a
-   * live socket; the execution record tracks the real outcome.
+   * This method returns an external-report pending result once the task is
+   * dispatched to a live socket. The execution record tracks the real outcome.
    */
   async dispatchFromExecutor(ctx: DispatchContext): Promise<DispatchResult> {
     // Resolve actorUeid from the task record (not in DispatchContext)
@@ -373,6 +391,7 @@ export class DesktopChannelService {
 
     return {
       success: true,
+      awaitingExternalReport: true,
       output: { dispatched: true, socketId: result.socketId },
     };
   }
