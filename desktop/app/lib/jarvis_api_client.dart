@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
@@ -47,6 +48,33 @@ class JarvisDesktopClient {
           (assistant['message'] as Map<String, dynamic>?)?['content'] as String?,
     );
   }
+
+  /// Fetch Fish Audio TTS speech from the backend.
+  /// Returns the raw MP3 bytes or null if TTS is unavailable.
+  Future<Uint8List?> fetchSpeechAudio(String text) async {
+    try {
+      final response = await _client
+          .post(
+            Uri.parse(
+                '${_baseUrl.replaceFirst(RegExp(r'/+$'), '')}/jarvis/tts'),
+            headers: {
+              'content-type': 'application/json',
+              if (userUeid.isNotEmpty) 'x-astra-user-ueid': userUeid,
+            },
+            body: jsonEncode({'text': text}),
+          )
+          .timeout(const Duration(seconds: 30));
+
+      if (response.statusCode == 200 &&
+          response.headers['content-type']?.contains('audio') == true) {
+        return response.bodyBytes;
+      }
+      // TTS unavailable — caller should fall back to platform TTS.
+      return null;
+    } catch (_) {
+      return null;
+    }
+  }
 }
 
 class JarvisDesktopTurn {
@@ -58,3 +86,4 @@ class JarvisDesktopTurn {
   final String conversationUeid;
   final String? assistantReply;
 }
+

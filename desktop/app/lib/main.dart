@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:speech_to_text/speech_recognition_result.dart';
@@ -203,10 +205,8 @@ class _JarvisDesktopHomeState extends State<JarvisDesktopHome> {
           _statusMessage = reply;
         });
         _addMessage(_ChatMessage(role: 'assistant', content: reply));
-        await _tts.setLanguage('en-IN');
-        await _tts.setSpeechRate(0.46);
-        await _tts.awaitSpeakCompletion(true);
-        await _tts.speak(reply);
+        // Try Fish Audio TTS from backend, fall back to platform TTS.
+        await _speakWithFallback(reply);
         setState(() {
           _voiceState    = DesktopVoiceState.idle;
           _statusMessage = 'Ready for your next command.';
@@ -238,6 +238,46 @@ class _JarvisDesktopHomeState extends State<JarvisDesktopHome> {
         );
       }
     });
+  }
+
+  // ─── Fish Audio TTS with platform fallback ──────────────────────────────
+  Future<void> _speakWithFallback(String text) async {
+    // Try Fish Audio TTS from backend first.
+    final audioBytes = await _jarvisClient.fetchSpeechAudio(text);
+    if (audioBytes != null && audioBytes.isNotEmpty) {
+      try {
+        final tempDir = Directory.systemTemp;
+        final tempFile = File(
+          '${tempDir.path}${Platform.pathSeparator}astra_tts_${DateTime.now().millisecondsSinceEpoch}.mp3',
+        );
+        await tempFile.writeAsBytes(audioBytes);
+        // Use Windows media player command to play MP3.
+        if (Platform.isWindows) {
+          final result = await Process.run('powershell', [
+            '-NoProfile',
+            '-NonInteractive',
+            '-Command',
+            'Add-Type -AssemblyName presentationCore; '
+                r'$p = New-Object System.Windows.Media.MediaPlayer; '
+                '\$p.Open([Uri]::new("${tempFile.path.replaceAll('\\', '/')}"));'
+                r' $p.Play(); Start-Sleep -Milliseconds ([int]($p.NaturalDuration.TimeSpan.TotalMilliseconds + 500)); '
+                r'$p.Close()',
+          ]);
+          // Clean up temp file.
+          if (await tempFile.exists()) await tempFile.delete();
+          if (result.exitCode == 0) return; // Fish Audio playback succeeded.
+        }
+        // Non-Windows or playback failed — clean up and fall through.
+        if (await tempFile.exists()) await tempFile.delete();
+      } catch (_) {
+        // Fish Audio playback error — fall through to platform TTS.
+      }
+    }
+    // Fallback: use platform FlutterTts.
+    await _tts.setLanguage('en-IN');
+    await _tts.setSpeechRate(0.46);
+    await _tts.awaitSpeakCompletion(true);
+    await _tts.speak(text);
   }
 
   void _stopSpeaking() {

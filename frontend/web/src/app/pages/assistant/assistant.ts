@@ -1,4 +1,4 @@
-﻿import {
+import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
@@ -194,9 +194,67 @@ export class Assistant implements OnInit, OnDestroy {
   }
 
   // ─── Speech synthesis ───────────────────────────────────────────────────────
+  private currentAudio: HTMLAudioElement | null = null;
+
   private speak(text: string): void {
-    if (!this.synth) return;
     this.stopSpeaking();
+    // Try Fish Audio TTS from backend first.
+    this.fetchFishAudioTts(text).then((audioUrl) => {
+      if (audioUrl) {
+        this.playAudioUrl(audioUrl, text);
+      } else {
+        // Fallback: browser SpeechSynthesis.
+        this.speakWithBrowser(text);
+      }
+    });
+  }
+
+  private async fetchFishAudioTts(text: string): Promise<string | null> {
+    try {
+      const response = await fetch("/api/v1/jarvis/tts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text }),
+      });
+      if (!response.ok) return null;
+      const contentType = response.headers.get("content-type");
+      if (!contentType?.includes("audio")) return null;
+      const blob = await response.blob();
+      if (blob.size === 0) return null;
+      return URL.createObjectURL(blob);
+    } catch {
+      return null;
+    }
+  }
+
+  private playAudioUrl(url: string, fallbackText: string): void {
+    const audio = new Audio(url);
+    this.currentAudio = audio;
+    audio.onplay = () => {
+      this.speaking = true;
+      this.cdr.markForCheck();
+    };
+    audio.onended = () => {
+      this.speaking = false;
+      this.currentAudio = null;
+      URL.revokeObjectURL(url);
+      this.cdr.markForCheck();
+    };
+    audio.onerror = () => {
+      this.currentAudio = null;
+      URL.revokeObjectURL(url);
+      // Fallback to browser TTS on audio playback error.
+      this.speakWithBrowser(fallbackText);
+    };
+    audio.play().catch(() => {
+      this.currentAudio = null;
+      URL.revokeObjectURL(url);
+      this.speakWithBrowser(fallbackText);
+    });
+  }
+
+  private speakWithBrowser(text: string): void {
+    if (!this.synth) return;
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = "en-IN";
     utterance.rate = 0.9;
@@ -216,6 +274,11 @@ export class Assistant implements OnInit, OnDestroy {
   }
 
   stopSpeaking(): void {
+    if (this.currentAudio) {
+      this.currentAudio.pause();
+      this.currentAudio.currentTime = 0;
+      this.currentAudio = null;
+    }
     if (this.synth?.speaking) {
       this.synth.cancel();
     }

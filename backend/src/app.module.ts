@@ -7,6 +7,7 @@ import redisConfig from './config/redis.config';
 import mongoDbConfig from './config/mongodb.config';
 import qdrantConfig from './config/qdrant.config';
 import aiConfig from './config/ai.config';
+import ttsConfig from './config/tts.config';
 import securityConfig from './config/security.config';
 import storageConfig from './config/storage.config';
 import { validateEnvironment } from './config/env.validation';
@@ -50,6 +51,7 @@ import { DevelopmentProvisioningModule } from './development/development-provisi
         mongoDbConfig,
         qdrantConfig,
         aiConfig,
+        ttsConfig,
         securityConfig,
         storageConfig,
       ],
