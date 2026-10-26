@@ -7,7 +7,7 @@ import {
   Res,
   Version,
 } from '@nestjs/common';
-import { Response } from 'express';
+import type { Response } from 'express';
 import { IsString, MaxLength, MinLength } from 'class-validator';
 import { FishAudioTtsService } from './fish-audio-tts.service';
 

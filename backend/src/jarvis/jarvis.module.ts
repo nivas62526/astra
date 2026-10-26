@@ -17,7 +17,6 @@ import { JarvisPersonaService } from './jarvis-persona.service';
 import { JarvisService } from './jarvis.service';
 import { JarvisTtsController } from './jarvis-tts.controller';
 import { FishAudioTtsService } from './fish-audio-tts.service';
-import { OpenAiJarvisResponseProvider } from './openai-jarvis-response.provider';
 import { GroqJarvisResponseProvider } from './groq-jarvis-response.provider';
 import { OllamaJarvisResponseProvider } from './ollama-jarvis-response.provider';
 
@@ -42,35 +41,30 @@ import { OllamaJarvisResponseProvider } from './ollama-jarvis-response.provider'
     JarvisActionService,
     JarvisDeviceService,
     FishAudioTtsService,
-    // Register all providers so DI can instantiate them.
-    OpenAiJarvisResponseProvider,
+    // Register supported providers (Groq cloud, Ollama local)
     GroqJarvisResponseProvider,
     OllamaJarvisResponseProvider,
-    // Dynamic provider selection based on AI_PROVIDER env config.
+    // Dynamic provider selection based on AI_PROVIDER env config (defaults to Groq).
     {
       provide: JARVIS_RESPONSE_PROVIDER,
       useFactory: (
         configService: ConfigService,
         groq: GroqJarvisResponseProvider,
         ollama: OllamaJarvisResponseProvider,
-        openai: OpenAiJarvisResponseProvider,
       ) => {
         const provider = configService.get<string>('ai.provider')?.toLowerCase();
         switch (provider) {
-          case 'groq':
-            return groq;
           case 'ollama':
             return ollama;
-          case 'openai':
+          case 'groq':
           default:
-            return openai;
+            return groq;
         }
       },
       inject: [
         ConfigService,
         GroqJarvisResponseProvider,
         OllamaJarvisResponseProvider,
-        OpenAiJarvisResponseProvider,
       ],
     },
   ],

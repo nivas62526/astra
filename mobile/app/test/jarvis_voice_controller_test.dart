@@ -1,4 +1,4 @@
-﻿// Voice controller unit tests.
+// Voice controller unit tests.
 //
 // Platform-dependent features (SpeechToText, FlutterTts) require real device
 // testing and are documented as BLOCKED_BY_EXTERNAL_DEPENDENCY in the test matrix.
@@ -35,7 +35,7 @@ void main() {
               'userMessage': {'ueid': 'MSG-001', 'role': 'user', 'content': 'Open VS Code'},
               'assistant': {
                 'status': 'COMPLETED',
-                'provider': 'openai:gpt-4o',
+                'provider': 'groq:llama-3.3-70b-versatile',
                 'message': {'ueid': 'MSG-002', 'role': 'assistant', 'content': 'Opening VS Code now.'},
               },
               'limitations': [],
@@ -71,7 +71,7 @@ void main() {
               'userMessage': {'ueid': 'MSG-003', 'role': 'user', 'content': 'What else can you do?'},
               'assistant': {
                 'status': 'COMPLETED',
-                'provider': 'openai:gpt-4o',
+                'provider': 'groq:llama-3.3-70b-versatile',
                 'message': {'ueid': 'MSG-004', 'role': 'assistant', 'content': 'I can open apps, search files, and answer questions.'},
               },
               'limitations': [],

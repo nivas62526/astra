@@ -77,6 +77,8 @@ class _JarvisDesktopHomeState extends State<JarvisDesktopHome> {
   late final AutomationDispatchClient _automationClient;
   AutomationConnectionStatus _wsStatus = AutomationConnectionStatus.disconnected;
 
+  bool _disposed = false;
+
   // ─── Lifecycle ────────────────────────────────────────────────────────────
   @override
   void initState() {
@@ -87,7 +89,7 @@ class _JarvisDesktopHomeState extends State<JarvisDesktopHome> {
       actorUeid:  actorUeid,
       deviceUeid: deviceUeid,
       onStatusChanged: (status, detail) {
-        if (mounted) setState(() => _wsStatus = status);
+        if (!_disposed && mounted) setState(() => _wsStatus = status);
       },
     );
     if (widget.autoConnect) _automationClient.connect();
@@ -96,6 +98,7 @@ class _JarvisDesktopHomeState extends State<JarvisDesktopHome> {
 
   @override
   void dispose() {
+    _disposed = true;
     _automationClient.dispose();
     _input.dispose();
     _scrollCtrl.dispose();

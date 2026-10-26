@@ -35,7 +35,7 @@ describe('GroqJarvisResponseProvider', () => {
 
   it('returns NOT_CONFIGURED when provider is not groq', async () => {
     (configService.get as jest.Mock).mockImplementation((key: string) => {
-      if (key === 'ai.provider') return 'openai';
+      if (key === 'ai.provider') return 'disabled';
       return null;
     });
 
