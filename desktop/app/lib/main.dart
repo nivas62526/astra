@@ -6,6 +6,7 @@ import 'package:speech_to_text/speech_recognition_result.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
 import 'automation_dispatch_client.dart';
+import 'astra_runtime_config.dart';
 import 'jarvis_api_client.dart';
 
 void main() => runApp(const AstraDesktopApp());
@@ -16,16 +17,16 @@ class AstraDesktopApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: ThemeData.dark(useMaterial3: true).copyWith(
-          colorScheme: const ColorScheme.dark(
-            primary: Color(0xFF54C8FF),
-            surface: Color(0xFF101722),
-          ),
-          scaffoldBackgroundColor: const Color(0xFF070B12),
-        ),
-        home: JarvisDesktopHome(autoConnect: autoConnect),
-      );
+    debugShowCheckedModeBanner: false,
+    theme: ThemeData.dark(useMaterial3: true).copyWith(
+      colorScheme: const ColorScheme.dark(
+        primary: Color(0xFF54C8FF),
+        surface: Color(0xFF101722),
+      ),
+      scaffoldBackgroundColor: const Color(0xFF070B12),
+    ),
+    home: JarvisDesktopHome(autoConnect: autoConnect),
+  );
 }
 
 // ─── Voice states ─────────────────────────────────────────────────────────────
@@ -48,23 +49,23 @@ class JarvisDesktopHome extends StatefulWidget {
 
 class _JarvisDesktopHomeState extends State<JarvisDesktopHome> {
   // ─── Colours ────────────────────────────────────────────────────────────
-  static const _bg    = Color(0xFF070B12);
+  static const _bg = Color(0xFF070B12);
   static const _panel = Color(0xFF101722);
-  static const _cyan  = Color(0xFF54C8FF);
+  static const _cyan = Color(0xFF54C8FF);
   static const _muted = Color(0xFF8C9BAD);
-  static const _line  = Color(0xFF202D3D);
+  static const _line = Color(0xFF202D3D);
 
   // ─── Controllers / clients ───────────────────────────────────────────────
-  final _input        = TextEditingController();
-  final _scrollCtrl   = ScrollController();
+  final _input = TextEditingController();
+  final _scrollCtrl = ScrollController();
   final _jarvisClient = JarvisDesktopClient();
-  final _tts          = FlutterTts();
-  final _stt          = SpeechToText();
+  final _tts = FlutterTts();
+  final _stt = SpeechToText();
 
   String? _conversationUeid;
-  bool    _sending  = false;
-  bool    _sttReady = false;
-  bool    _turnInFlight = false;
+  bool _sending = false;
+  bool _sttReady = false;
+  bool _turnInFlight = false;
 
   DesktopVoiceState _voiceState = DesktopVoiceState.idle;
   String _transcript = '';
@@ -75,7 +76,8 @@ class _JarvisDesktopHomeState extends State<JarvisDesktopHome> {
 
   // ─── Automation dispatch client ──────────────────────────────────────────
   late final AutomationDispatchClient _automationClient;
-  AutomationConnectionStatus _wsStatus = AutomationConnectionStatus.disconnected;
+  AutomationConnectionStatus _wsStatus =
+      AutomationConnectionStatus.disconnected;
 
   bool _disposed = false;
 
@@ -83,11 +85,9 @@ class _JarvisDesktopHomeState extends State<JarvisDesktopHome> {
   @override
   void initState() {
     super.initState();
-    const actorUeid  = String.fromEnvironment('ASTRA_ACTOR_UEID',  defaultValue: 'USR-local');
-    const deviceUeid = String.fromEnvironment('ASTRA_DEVICE_UEID', defaultValue: 'DEV-local');
     _automationClient = AutomationDispatchClient(
-      actorUeid:  actorUeid,
-      deviceUeid: deviceUeid,
+      actorUeid: AstraRuntimeConfig.identityUeid,
+      deviceUeid: AstraRuntimeConfig.deviceUeid,
       onStatusChanged: (status, detail) {
         if (!_disposed && mounted) setState(() => _wsStatus = status);
       },
@@ -137,15 +137,15 @@ class _JarvisDesktopHomeState extends State<JarvisDesktopHome> {
     if (_turnInFlight) return;
     if (!_sttReady) {
       setState(() {
-        _voiceState   = DesktopVoiceState.unavailable;
+        _voiceState = DesktopVoiceState.unavailable;
         _statusMessage = 'Speech recognition is not available on this device.';
       });
       return;
     }
     await _tts.stop();
     setState(() {
-      _transcript    = '';
-      _voiceState    = DesktopVoiceState.listening;
+      _transcript = '';
+      _voiceState = DesktopVoiceState.listening;
       _statusMessage = 'Listening… press the mic again when done.';
     });
     await _stt.listen(onResult: _handleSpeechResult);
@@ -160,14 +160,14 @@ class _JarvisDesktopHomeState extends State<JarvisDesktopHome> {
     final text = _transcript.trim();
     if (text.isEmpty) {
       setState(() {
-        _voiceState    = DesktopVoiceState.idle;
+        _voiceState = DesktopVoiceState.idle;
         _statusMessage = 'No speech was recognised. Please try again.';
-        _transcript    = '';
+        _transcript = '';
       });
       return;
     }
     _input.text = text;
-    _transcript  = '';
+    _transcript = '';
     await _send();
   }
 
@@ -178,8 +178,8 @@ class _JarvisDesktopHomeState extends State<JarvisDesktopHome> {
 
     _turnInFlight = true;
     setState(() {
-      _sending       = true;
-      _voiceState    = DesktopVoiceState.sending;
+      _sending = true;
+      _voiceState = DesktopVoiceState.sending;
       _statusMessage = 'Sending to ASTRA…';
     });
 
@@ -195,35 +195,41 @@ class _JarvisDesktopHomeState extends State<JarvisDesktopHome> {
       final reply = turn.assistantReply;
       if (reply == null || reply.isEmpty) {
         setState(() {
-          _voiceState    = DesktopVoiceState.idle;
-          _statusMessage = 'The turn was saved, but no response provider is configured.';
+          _voiceState = DesktopVoiceState.idle;
+          _statusMessage =
+              'The turn was saved, but no response provider is configured.';
         });
-        _addMessage(_ChatMessage(
-          role: 'error',
-          content: 'No response provider is configured. Configure AI_PROVIDER in the backend.',
-        ));
+        _addMessage(
+          _ChatMessage(
+            role: 'error',
+            content: 'No response provider is configured. Configure AI_PROVIDER in the backend.',
+          ),
+        );
       } else {
         setState(() {
-          _voiceState    = DesktopVoiceState.speaking;
+          _voiceState = DesktopVoiceState.speaking;
           _statusMessage = reply;
         });
         _addMessage(_ChatMessage(role: 'assistant', content: reply));
         // Try Fish Audio TTS from backend, fall back to platform TTS.
         await _speakWithFallback(reply);
         setState(() {
-          _voiceState    = DesktopVoiceState.idle;
+          _voiceState = DesktopVoiceState.idle;
           _statusMessage = 'Ready for your next command.';
         });
       }
     } catch (e) {
       setState(() {
-        _voiceState    = DesktopVoiceState.error;
-        _statusMessage = 'Could not reach ASTRA. Verify the backend address and status.';
+        _voiceState = DesktopVoiceState.error;
+        _statusMessage =
+            'Could not reach ASTRA. Verify the backend address and status.';
       });
-      _addMessage(_ChatMessage(
-        role: 'error',
-        content: 'Could not reach the ASTRA backend. Check your connection and try again.',
-      ));
+      _addMessage(
+        _ChatMessage(
+          role: 'error',
+          content: 'Could not reach the ASTRA backend. Check your connection and try again.',
+        ),
+      );
     } finally {
       _turnInFlight = false;
       if (mounted) setState(() => _sending = false);
@@ -286,7 +292,7 @@ class _JarvisDesktopHomeState extends State<JarvisDesktopHome> {
   void _stopSpeaking() {
     _tts.stop();
     setState(() {
-      _voiceState    = DesktopVoiceState.idle;
+      _voiceState = DesktopVoiceState.idle;
       _statusMessage = 'Speech stopped.';
     });
   }
@@ -328,8 +334,22 @@ class _JarvisDesktopHomeState extends State<JarvisDesktopHome> {
           const Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('ASTRA', style: TextStyle(fontSize: 16, letterSpacing: 3, fontWeight: FontWeight.w800)),
-              Text('WINDOWS ASSISTANT', style: TextStyle(fontSize: 8, letterSpacing: 1.5, color: _muted)),
+              Text(
+                'ASTRA',
+                style: TextStyle(
+                  fontSize: 16,
+                  letterSpacing: 3,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              Text(
+                'WINDOWS ASSISTANT',
+                style: TextStyle(
+                  fontSize: 8,
+                  letterSpacing: 1.5,
+                  color: _muted,
+                ),
+              ),
             ],
           ),
         ],
@@ -362,7 +382,9 @@ class _JarvisDesktopHomeState extends State<JarvisDesktopHome> {
           Text(label, style: const TextStyle(fontSize: 10, color: _muted)),
           const Spacer(),
           Icon(
-            _voiceState == DesktopVoiceState.listening ? Icons.graphic_eq : Icons.mic_none,
+            _voiceState == DesktopVoiceState.listening
+                ? Icons.graphic_eq
+                : Icons.mic_none,
             size: 14,
             color: _voiceState == DesktopVoiceState.listening ? _cyan : _muted,
           ),
@@ -375,24 +397,27 @@ class _JarvisDesktopHomeState extends State<JarvisDesktopHome> {
 
   (String, Color) _wsStatusLabel() {
     return switch (_wsStatus) {
-      AutomationConnectionStatus.registered    => ('AGENT CONNECTED', _cyan),
-      AutomationConnectionStatus.registering   => ('REGISTERING…', Colors.amber),
-      AutomationConnectionStatus.connecting    => ('CONNECTING…', Colors.amber),
-      AutomationConnectionStatus.reconnecting  => ('RECONNECTING…', Colors.amber),
-      AutomationConnectionStatus.error         => ('AGENT ERROR', Colors.redAccent),
-      AutomationConnectionStatus.disposed      => ('DISPOSED', _muted),
-      AutomationConnectionStatus.disconnected  => ('AGENT DISCONNECTED', _muted),
+      AutomationConnectionStatus.registered => ('AGENT CONNECTED', _cyan),
+      AutomationConnectionStatus.registering => ('REGISTERING…', Colors.amber),
+      AutomationConnectionStatus.connecting => ('CONNECTING…', Colors.amber),
+      AutomationConnectionStatus.reconnecting => (
+        'RECONNECTING…',
+        Colors.amber,
+      ),
+      AutomationConnectionStatus.error => ('AGENT ERROR', Colors.redAccent),
+      AutomationConnectionStatus.disposed => ('DISPOSED', _muted),
+      AutomationConnectionStatus.disconnected => ('AGENT DISCONNECTED', _muted),
     };
   }
 
   String _voiceMicLabel() {
     return switch (_voiceState) {
-      DesktopVoiceState.listening  => 'LISTENING',
-      DesktopVoiceState.sending    => 'SENDING',
-      DesktopVoiceState.speaking   => 'SPEAKING',
+      DesktopVoiceState.listening => 'LISTENING',
+      DesktopVoiceState.sending => 'SENDING',
+      DesktopVoiceState.speaking => 'SPEAKING',
       DesktopVoiceState.unavailable => 'UNAVAILABLE',
-      DesktopVoiceState.error      => 'ERROR',
-      DesktopVoiceState.idle       => _sttReady ? 'READY' : 'VOICE OFF',
+      DesktopVoiceState.error => 'ERROR',
+      DesktopVoiceState.idle => _sttReady ? 'READY' : 'VOICE OFF',
     };
   }
 
@@ -413,11 +438,18 @@ class _JarvisDesktopHomeState extends State<JarvisDesktopHome> {
               child: const Icon(Icons.blur_on_rounded, color: _cyan, size: 38),
             ),
             const SizedBox(height: 16),
-            const Text('ASTRA CORE', style: TextStyle(letterSpacing: 3, fontWeight: FontWeight.w700)),
+            const Text(
+              'ASTRA CORE',
+              style: TextStyle(letterSpacing: 3, fontWeight: FontWeight.w700),
+            ),
             const SizedBox(height: 6),
             Text(
               _statusMessage.toUpperCase(),
-              style: const TextStyle(color: _cyan, fontSize: 9, letterSpacing: 1.5),
+              style: const TextStyle(
+                color: _cyan,
+                fontSize: 9,
+                letterSpacing: 1.5,
+              ),
               textAlign: TextAlign.center,
             ),
           ],
@@ -452,7 +484,11 @@ class _JarvisDesktopHomeState extends State<JarvisDesktopHome> {
           Expanded(
             child: Text(
               _transcript,
-              style: const TextStyle(color: _cyan, fontSize: 12, fontStyle: FontStyle.italic),
+              style: const TextStyle(
+                color: _cyan,
+                fontSize: 12,
+                fontStyle: FontStyle.italic,
+              ),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
@@ -487,7 +523,9 @@ class _JarvisDesktopHomeState extends State<JarvisDesktopHome> {
               enabled: !_sending,
               style: const TextStyle(fontSize: 13),
               decoration: InputDecoration(
-                hintText: listening ? 'Listening… or type a command' : 'Talk to ASTRA',
+                hintText: listening
+                    ? 'Listening… or type a command'
+                    : 'Talk to ASTRA',
                 hintStyle: const TextStyle(color: _muted, fontSize: 13),
                 filled: true,
                 fillColor: _bg,
@@ -505,7 +543,10 @@ class _JarvisDesktopHomeState extends State<JarvisDesktopHome> {
                   borderRadius: BorderRadius.circular(12),
                   borderSide: const BorderSide(color: _cyan),
                 ),
-                contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
+                ),
               ),
             ),
           ),
@@ -517,12 +558,18 @@ class _JarvisDesktopHomeState extends State<JarvisDesktopHome> {
               backgroundColor: _cyan,
               foregroundColor: Colors.black,
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
             ),
             icon: _sending
                 ? const SizedBox(
-                    width: 14, height: 14,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black),
+                    width: 14,
+                    height: 14,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.black,
+                    ),
                   )
                 : const Icon(Icons.send, size: 16),
             label: Text(_sending ? 'Sending…' : 'Send'),
@@ -556,8 +603,8 @@ class _MicButton extends StatelessWidget {
       message: unavailable
           ? 'Voice recognition not available'
           : listening
-              ? 'Stop listening and send'
-              : 'Start voice input',
+          ? 'Stop listening and send'
+          : 'Start voice input',
       child: InkWell(
         onTap: unavailable ? null : onTap,
         borderRadius: BorderRadius.circular(12),
@@ -569,15 +616,15 @@ class _MicButton extends StatelessWidget {
             color: listening
                 ? _cyan.withValues(alpha: .18)
                 : unavailable
-                    ? Colors.white.withValues(alpha: .04)
-                    : _cyan.withValues(alpha: .08),
+                ? Colors.white.withValues(alpha: .04)
+                : _cyan.withValues(alpha: .08),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: listening
                   ? _cyan.withValues(alpha: .6)
                   : unavailable
-                      ? Colors.white.withValues(alpha: .08)
-                      : _cyan.withValues(alpha: .25),
+                  ? Colors.white.withValues(alpha: .08)
+                  : _cyan.withValues(alpha: .25),
             ),
           ),
           child: Icon(
@@ -598,8 +645,8 @@ class _ChatBubble extends StatelessWidget {
   final _ChatMessage message;
 
   static const _panel = Color(0xFF101722);
-  static const _cyan  = Color(0xFF54C8FF);
-  static const _line  = Color(0xFF202D3D);
+  static const _cyan = Color(0xFF54C8FF);
+  static const _line = Color(0xFF202D3D);
 
   @override
   Widget build(BuildContext context) {
@@ -609,7 +656,9 @@ class _ChatBubble extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: Row(
-        mainAxisAlignment: isUser ? MainAxisAlignment.end : MainAxisAlignment.start,
+        mainAxisAlignment: isUser
+            ? MainAxisAlignment.end
+            : MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (!isUser) ...[
@@ -633,8 +682,8 @@ class _ChatBubble extends StatelessWidget {
                 color: isUser
                     ? _cyan.withValues(alpha: .14)
                     : isError
-                        ? Colors.redAccent.withValues(alpha: .08)
-                        : _panel,
+                    ? Colors.redAccent.withValues(alpha: .08)
+                    : _panel,
                 borderRadius: BorderRadius.only(
                   topLeft: const Radius.circular(14),
                   topRight: const Radius.circular(14),
@@ -645,8 +694,8 @@ class _ChatBubble extends StatelessWidget {
                   color: isUser
                       ? _cyan.withValues(alpha: .3)
                       : isError
-                          ? Colors.redAccent.withValues(alpha: .2)
-                          : _line,
+                      ? Colors.redAccent.withValues(alpha: .2)
+                      : _line,
                 ),
               ),
               child: Text(
@@ -686,7 +735,11 @@ class _TypingIndicator extends StatelessWidget {
           CircleAvatar(
             radius: 14,
             backgroundColor: const Color(0xFF54C8FF).withValues(alpha: .12),
-            child: const Icon(Icons.blur_on_rounded, size: 16, color: Color(0xFF54C8FF)),
+            child: const Icon(
+              Icons.blur_on_rounded,
+              size: 16,
+              color: Color(0xFF54C8FF),
+            ),
           ),
           const SizedBox(width: 10),
           Container(
@@ -732,9 +785,10 @@ class _DotState extends State<_Dot> with SingleTickerProviderStateMixin {
       vsync: this,
       duration: const Duration(milliseconds: 600),
     );
-    _anim = Tween<double>(begin: 0, end: 1).animate(
-      CurvedAnimation(parent: _ctrl, curve: Curves.easeInOut),
-    );
+    _anim = Tween<double>(
+      begin: 0,
+      end: 1,
+    ).animate(CurvedAnimation(parent: _ctrl, curve: Curves.easeInOut));
     Future.delayed(Duration(milliseconds: widget.delay), () {
       if (mounted) _ctrl.repeat(reverse: true);
     });

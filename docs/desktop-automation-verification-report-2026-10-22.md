@@ -1,7 +1,93 @@
 # ASTRA Desktop Automation Verification Report
 
-**Date:** 22 October 2026
-**Milestone status:** PARTIALLY COMPLETE
+**Date:** 22–27 October 2026
+**Milestone status:** AUTOMATION VERIFICATION COMPLETE — full microphone-to-speaker confirmation still requires an audible human check.
+
+## Superseding continuation — 27 October 2026
+
+This section supersedes earlier statements in this report that the local
+database had no authorized actor or that all live desktop actions were
+blocked. It records only evidence obtained from the live local environment;
+secrets and credential values were not printed or stored here.
+
+### Completed live evidence
+
+- An existing active development user and active Windows device, with the
+  required `jarvis:WRITE` and `automation:AUTOMATE` permissions and matching
+  device ownership, were selected through the project's existing identity and
+  device model. No identity, password, API key, or arbitrary database record
+  was fabricated.
+- The desktop was launched with that user and device UEID. Its WebSocket
+  registration was accepted after the connection became ready. The gateway
+  recorded `DESKTOP_AGENT_REGISTERED` for the owned device.
+- An authenticated `POST /api/v1/jarvis/turns` reached the configured Groq
+  provider (`openai/gpt-oss-120b`) and returned the requested verification
+  reply.
+- Windows SAPI produced a real recognition event for the spoken text
+  `The yield`; the desktop showed the transcript and a JARVIS response. This
+  verifies microphone recognition and the request/response UI path.
+- The Fish Audio endpoint returned a non-empty, readable MP3 from
+  `POST /api/v1/jarvis/tts` (30,092 bytes; MP3 frame signature `FF FB 90`).
+  This verifies backend synthesis output, but a human-audible speaker check is
+  still required before claiming full microphone-to-speaker completion.
+- An authenticated allowlisted `OPEN_APPLICATION` task was created for the
+  registered desktop, approved by the same authorized actor, dispatched, and
+  completed only after the desktop's execution report. Task
+  `ATASK-97162b9f-407b-4611-a483-89d2933dddda` and execution
+  `AEXEC-b30127d3-3812-4478-a22c-7755bee66a53` both persisted as
+  `COMPLETED`; the report records `notepad` and desktop-created process ID
+  `7024`.
+- An authenticated `CREATE_REMINDER` task completed with task
+  `ATASK-26df68af-8759-41b5-ad51-430ffcfccd1c` and execution
+  `AEXEC-2fa18891-0db1-4b54-841a-d9d80c869d4d`. Its generated file existed
+  and contained exactly
+  `[2026-10-27T00:03:03.5052485Z] ASTRA desktop reminder verification`.
+- An authenticated `TAKE_SCREENSHOT` task completed with task
+  `ATASK-31081eae-8e66-4738-b442-d13f914dd620` and execution
+  `AEXEC-a583b83e-efe6-4b96-8f03-1bef558f6edc`. Its output existed, was
+  157,596 bytes, and decoded as a 1536 × 960 PNG.
+
+### Source corrections made in this continuation
+
+- `desktop/app/lib/astra_runtime_config.dart` centralizes desktop runtime
+  configuration. `ASTRA_USER_UEID` is now the canonical identity used by both
+  JARVIS and automation registration; `ASTRA_ACTOR_UEID` is a compatibility
+  fallback only.
+- `desktop/app/lib/main.dart` and
+  `desktop/app/lib/jarvis_api_client.dart` now use that shared configuration,
+  eliminating the prior launch-time identity mismatch.
+- `backend/src/jarvis/fish-audio-tts.service.ts` retries once without a saved
+  reference voice only after an upstream 5xx response. This addresses the
+  observed transient reference-voice HTTP 503 without weakening handling for
+  authentication or other client errors.
+- `backend/src/jarvis/fish-audio-tts.service.spec.ts` covers the one-retry
+  fallback; `desktop/app/README.md` documents the canonical launch variables.
+
+### Still pending, not claimed as passed
+
+- The desktop window became minimized after microphone verification, so
+  audible playback cannot be asserted programmatically. A user must bring the
+  app forward, make one harmless voice request, and confirm that the spoken
+  reply was heard.
+- `LOCK_SCREEN` was not tested and remains subject to separate manual
+  approval.
+
+### Regression results from this continuation
+
+```text
+node_modules\\.bin\\jest.cmd \
+  src/automation/automation.service.spec.ts \
+  src/automation/desktop/desktop-channel.service.spec.ts \
+  src/automation/desktop/desktop-channel.gateway.spec.ts \
+  src/jarvis/fish-audio-tts.service.spec.ts \
+  src/jarvis/groq-jarvis-response.provider.spec.ts \
+  --runInBand --no-cache --detectOpenHandles
+
+5 suites passed; 85 tests passed; no open-handle report.
+```
+
+The expected test logs include a simulated `SEND_MESSAGE` network exception
+and simulated Fish 5xx failures. No forced exit was used.
 
 ## Phase 1 — Current checkpoint
 

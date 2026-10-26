@@ -79,26 +79,31 @@ export class FishAudioTtsService {
     const voiceId = this.configService.get<string>('tts.fishAudioVoiceId');
     const format = FishAudioTtsService.DEFAULT_FORMAT;
 
-    const body: Record<string, unknown> = {
-      text: text.trim(),
-      format,
-    };
-
-    if (voiceId) {
-      body.reference_id = voiceId;
-    }
-
     try {
-      const response = await fetch(`${baseUrl}/v1/tts`, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${apiKey}`,
-          'Content-Type': 'application/json',
-          model,
-        },
-        body: JSON.stringify(body),
-        signal: AbortSignal.timeout(30_000),
+      let response = await this.requestSpeech({
+        apiKey,
+        baseUrl,
+        model,
+        format,
+        text: text.trim(),
+        voiceId,
       });
+
+      // A saved reference voice can be temporarily unavailable at the
+      // provider. Preserve conversational audio by retrying once with the
+      // provider default voice, but never mask client or authentication errors.
+      if (!response.ok && voiceId && response.status >= 500) {
+        this.logger.warn(
+          `Fish Audio reference voice returned HTTP ${response.status}; retrying once with the default voice.`,
+        );
+        response = await this.requestSpeech({
+          apiKey,
+          baseUrl,
+          model,
+          format,
+          text: text.trim(),
+        });
+      }
 
       if (!response.ok) {
         const errorText = await response.text().catch(() => '');
@@ -142,5 +147,31 @@ export class FishAudioTtsService {
         error: `Fish Audio TTS failed: ${message}`,
       };
     }
+  }
+
+  private requestSpeech(input: {
+    apiKey: string;
+    baseUrl: string;
+    model: string;
+    format: string;
+    text: string;
+    voiceId?: string | null;
+  }): Promise<Response> {
+    const body: Record<string, unknown> = {
+      text: input.text,
+      format: input.format,
+    };
+    if (input.voiceId) body.reference_id = input.voiceId;
+
+    return fetch(`${input.baseUrl}/v1/tts`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${input.apiKey}`,
+        'Content-Type': 'application/json',
+        model: input.model,
+      },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(30_000),
+    });
   }
 }
