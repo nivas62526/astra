@@ -39,18 +39,22 @@ const mockUeidService = {
 };
 
 function makeSocket(open = true): WebSocket {
-  return { readyState: open ? WebSocket.OPEN : WebSocket.CLOSED, send: jest.fn() } as unknown as WebSocket;
+  return {
+    readyState: open ? WebSocket.OPEN : WebSocket.CLOSED,
+    send: jest.fn(),
+  } as unknown as WebSocket;
 }
 
 // ─── Tests ───────────────────────────────────────────────────────────────────
 
 describe('DesktopChannelService', () => {
   let service: DesktopChannelService;
+  let testingModule: TestingModule;
 
   beforeEach(async () => {
     jest.clearAllMocks();
 
-    const module: TestingModule = await Test.createTestingModule({
+    testingModule = await Test.createTestingModule({
       providers: [
         DesktopChannelService,
         { provide: PrismaService, useValue: mockPrisma },
@@ -60,7 +64,12 @@ describe('DesktopChannelService', () => {
       ],
     }).compile();
 
-    service = module.get<DesktopChannelService>(DesktopChannelService);
+    service = testingModule.get<DesktopChannelService>(DesktopChannelService);
+  });
+
+  afterEach(async () => {
+    jest.useRealTimers();
+    await testingModule.close();
   });
 
   // ─── onConnect / onDisconnect ──────────────────────────────────────────────
@@ -83,10 +92,20 @@ describe('DesktopChannelService', () => {
     };
 
     beforeEach(() => {
-      mockIdentityService.resolveActiveIdentity.mockResolvedValue({ ueid: 'USR-abc', permissions: [] });
+      mockIdentityService.resolveActiveIdentity.mockResolvedValue({
+        ueid: 'USR-abc',
+        permissions: [],
+      });
       mockIdentityService.hasPermissions.mockReturnValue(true);
-      mockPrisma.jarvisDevice.findUnique.mockResolvedValue({ ueid: 'DEV-xyz', userId: 'USER-ID-1', status: 'ACTIVE' });
-      mockPrisma.user.findUnique.mockResolvedValue({ ueid: 'USR-abc', id: 'USER-ID-1' });
+      mockPrisma.jarvisDevice.findUnique.mockResolvedValue({
+        ueid: 'DEV-xyz',
+        userId: 'USER-ID-1',
+        status: 'ACTIVE',
+      });
+      mockPrisma.user.findUnique.mockResolvedValue({
+        ueid: 'USR-abc',
+        id: 'USER-ID-1',
+      });
       mockPrisma.jarvisDevice.update.mockResolvedValue({});
       mockAuditService.record.mockResolvedValue({});
     });
@@ -105,7 +124,9 @@ describe('DesktopChannelService', () => {
     });
 
     it('returns UNAUTHORIZED when identity cannot be resolved', async () => {
-      mockIdentityService.resolveActiveIdentity.mockRejectedValue(new Error('not found'));
+      mockIdentityService.resolveActiveIdentity.mockRejectedValue(
+        new Error('not found'),
+      );
       const result = await service.register('socket-1', validPayload);
       expect(result.ok).toBe(false);
       if (!result.ok) expect(result.code).toBe('UNAUTHORIZED');
@@ -126,7 +147,10 @@ describe('DesktopChannelService', () => {
     });
 
     it('returns DEVICE_NOT_OWNED when device belongs to a different user', async () => {
-      mockPrisma.user.findUnique.mockResolvedValue({ ueid: 'USR-abc', id: 'DIFFERENT-USER-ID' });
+      mockPrisma.user.findUnique.mockResolvedValue({
+        ueid: 'USR-abc',
+        id: 'DIFFERENT-USER-ID',
+      });
       const result = await service.register('socket-1', validPayload);
       expect(result.ok).toBe(false);
       if (!result.ok) expect(result.code).toBe('DEVICE_NOT_OWNED');
@@ -158,17 +182,32 @@ describe('DesktopChannelService', () => {
 
     beforeEach(async () => {
       // Set up a registered session first
-      mockIdentityService.resolveActiveIdentity.mockResolvedValue({ ueid: 'USR-abc' });
+      mockIdentityService.resolveActiveIdentity.mockResolvedValue({
+        ueid: 'USR-abc',
+      });
       mockIdentityService.hasPermissions.mockReturnValue(true);
-      mockPrisma.jarvisDevice.findUnique.mockResolvedValue({ ueid: 'DEV-xyz', userId: 'UID', status: 'ACTIVE' });
-      mockPrisma.user.findUnique.mockResolvedValue({ id: 'UID', ueid: 'USR-abc' });
+      mockPrisma.jarvisDevice.findUnique.mockResolvedValue({
+        ueid: 'DEV-xyz',
+        userId: 'UID',
+        status: 'ACTIVE',
+      });
+      mockPrisma.user.findUnique.mockResolvedValue({
+        id: 'UID',
+        ueid: 'USR-abc',
+      });
       mockPrisma.jarvisDevice.update.mockResolvedValue({});
       mockAuditService.record.mockResolvedValue({});
 
-      await service.register('socket-1', { actorUeid: 'USR-abc', deviceUeid: 'DEV-xyz', supportedActions: ['OPEN_APPLICATION'] });
+      await service.register('socket-1', {
+        actorUeid: 'USR-abc',
+        deviceUeid: 'DEV-xyz',
+        supportedActions: ['OPEN_APPLICATION'],
+      });
       service.registerSocket('socket-1', makeSocket());
 
-      mockPrisma.automationTask.findUnique.mockResolvedValue({ actorUeid: 'USR-abc' });
+      mockPrisma.automationTask.findUnique.mockResolvedValue({
+        actorUeid: 'USR-abc',
+      });
     });
 
     it('returns success:true when a capable device is connected', async () => {
@@ -214,17 +253,32 @@ describe('DesktopChannelService', () => {
     };
 
     beforeEach(async () => {
-      mockIdentityService.resolveActiveIdentity.mockResolvedValue({ ueid: 'USR-abc' });
+      mockIdentityService.resolveActiveIdentity.mockResolvedValue({
+        ueid: 'USR-abc',
+      });
       mockIdentityService.hasPermissions.mockReturnValue(true);
-      mockPrisma.jarvisDevice.findUnique.mockResolvedValue({ ueid: 'DEV-xyz', userId: 'UID', status: 'ACTIVE' });
-      mockPrisma.user.findUnique.mockResolvedValue({ id: 'UID', ueid: 'USR-abc' });
+      mockPrisma.jarvisDevice.findUnique.mockResolvedValue({
+        ueid: 'DEV-xyz',
+        userId: 'UID',
+        status: 'ACTIVE',
+      });
+      mockPrisma.user.findUnique.mockResolvedValue({
+        id: 'UID',
+        ueid: 'USR-abc',
+      });
       mockPrisma.jarvisDevice.update.mockResolvedValue({});
       mockAuditService.record.mockResolvedValue({});
-      mockPrisma.automationTask.findUnique.mockResolvedValue({ actorUeid: 'USR-abc' });
+      mockPrisma.automationTask.findUnique.mockResolvedValue({
+        actorUeid: 'USR-abc',
+      });
       mockPrisma.automationTaskExecution.update.mockResolvedValue({});
       mockPrisma.automationTask.update.mockResolvedValue({});
 
-      await service.register('socket-1', { actorUeid: 'USR-abc', deviceUeid: 'DEV-xyz', supportedActions: ['LOCK_SCREEN'] });
+      await service.register('socket-1', {
+        actorUeid: 'USR-abc',
+        deviceUeid: 'DEV-xyz',
+        supportedActions: ['LOCK_SCREEN'],
+      });
       service.registerSocket('socket-1', makeSocket());
     });
 
@@ -258,7 +312,10 @@ describe('DesktopChannelService', () => {
       });
       expect(result.accepted).toBe(true);
       expect(mockPrisma.automationTaskExecution.update).toHaveBeenCalledWith(
-        expect.objectContaining({ where: { ueid: ctx.executionUeid }, data: expect.objectContaining({ status: 'COMPLETED' }) }),
+        expect.objectContaining({
+          where: { ueid: ctx.executionUeid },
+          data: expect.objectContaining({ status: 'COMPLETED' }),
+        }),
       );
     });
 
@@ -274,7 +331,12 @@ describe('DesktopChannelService', () => {
       });
       expect(result.accepted).toBe(true);
       expect(mockPrisma.automationTaskExecution.update).toHaveBeenCalledWith(
-        expect.objectContaining({ data: expect.objectContaining({ status: 'FAILED', errorCode: 'POLICY_BLOCKED' }) }),
+        expect.objectContaining({
+          data: expect.objectContaining({
+            status: 'FAILED',
+            errorCode: 'POLICY_BLOCKED',
+          }),
+        }),
       );
     });
 
@@ -323,15 +385,28 @@ describe('DesktopChannelService', () => {
   // ─── isDeviceConnected() — A13 ───────────────────────────────────────────
 
   it('A13/isDeviceConnected() — reflects session registry state and cleans up on disconnect', async () => {
-    mockIdentityService.resolveActiveIdentity.mockResolvedValue({ ueid: 'USR-abc' });
+    mockIdentityService.resolveActiveIdentity.mockResolvedValue({
+      ueid: 'USR-abc',
+    });
     mockIdentityService.hasPermissions.mockReturnValue(true);
-    mockPrisma.jarvisDevice.findUnique.mockResolvedValue({ ueid: 'DEV-xyz', userId: 'UID', status: 'ACTIVE' });
-    mockPrisma.user.findUnique.mockResolvedValue({ id: 'UID', ueid: 'USR-abc' });
+    mockPrisma.jarvisDevice.findUnique.mockResolvedValue({
+      ueid: 'DEV-xyz',
+      userId: 'UID',
+      status: 'ACTIVE',
+    });
+    mockPrisma.user.findUnique.mockResolvedValue({
+      id: 'UID',
+      ueid: 'USR-abc',
+    });
     mockPrisma.jarvisDevice.update.mockResolvedValue({});
     mockAuditService.record.mockResolvedValue({});
 
     expect(service.isDeviceConnected('DEV-xyz')).toBe(false);
-    await service.register('socket-1', { actorUeid: 'USR-abc', deviceUeid: 'DEV-xyz', supportedActions: [] });
+    await service.register('socket-1', {
+      actorUeid: 'USR-abc',
+      deviceUeid: 'DEV-xyz',
+      supportedActions: [],
+    });
     expect(service.isDeviceConnected('DEV-xyz')).toBe(true);
 
     service.onDisconnect('socket-1');
@@ -341,18 +416,33 @@ describe('DesktopChannelService', () => {
   // ─── A14 — disconnect during execution ───────────────────────────────────
 
   it('A14 — disconnect during execution marks pending executions as FAILED', async () => {
-    mockIdentityService.resolveActiveIdentity.mockResolvedValue({ ueid: 'USR-abc' });
+    mockIdentityService.resolveActiveIdentity.mockResolvedValue({
+      ueid: 'USR-abc',
+    });
     mockIdentityService.hasPermissions.mockReturnValue(true);
-    mockPrisma.jarvisDevice.findUnique.mockResolvedValue({ ueid: 'DEV-xyz', userId: 'UID', status: 'ACTIVE' });
-    mockPrisma.user.findUnique.mockResolvedValue({ id: 'UID', ueid: 'USR-abc' });
+    mockPrisma.jarvisDevice.findUnique.mockResolvedValue({
+      ueid: 'DEV-xyz',
+      userId: 'UID',
+      status: 'ACTIVE',
+    });
+    mockPrisma.user.findUnique.mockResolvedValue({
+      id: 'UID',
+      ueid: 'USR-abc',
+    });
     mockPrisma.jarvisDevice.update.mockResolvedValue({});
     mockAuditService.record.mockResolvedValue({});
-    mockPrisma.automationTask.findUnique.mockResolvedValue({ actorUeid: 'USR-abc' });
+    mockPrisma.automationTask.findUnique.mockResolvedValue({
+      actorUeid: 'USR-abc',
+    });
     mockPrisma.automationTaskExecution.update.mockResolvedValue({});
     mockPrisma.automationTask.update.mockResolvedValue({});
 
     // Register and dispatch
-    await service.register('socket-1', { actorUeid: 'USR-abc', deviceUeid: 'DEV-xyz', supportedActions: ['LOCK_SCREEN'] });
+    await service.register('socket-1', {
+      actorUeid: 'USR-abc',
+      deviceUeid: 'DEV-xyz',
+      supportedActions: ['LOCK_SCREEN'],
+    });
     service.registerSocket('socket-1', makeSocket());
     await service.dispatchFromExecutor({
       taskUeid: 'ATASK-DISC',
@@ -373,7 +463,10 @@ describe('DesktopChannelService', () => {
     await new Promise((r) => setTimeout(r, 10));
     expect(mockPrisma.automationTaskExecution.update).toHaveBeenCalledWith(
       expect.objectContaining({
-        data: expect.objectContaining({ status: 'FAILED', errorCode: 'DEVICE_DISCONNECTED' }),
+        data: expect.objectContaining({
+          status: 'FAILED',
+          errorCode: 'DEVICE_DISCONNECTED',
+        }),
       }),
     );
   });
@@ -382,17 +475,32 @@ describe('DesktopChannelService', () => {
 
   it('A17 — timedOutAt is written when errorCode is EXECUTION_TIMEOUT', async () => {
     jest.useFakeTimers();
-    mockIdentityService.resolveActiveIdentity.mockResolvedValue({ ueid: 'USR-abc' });
+    mockIdentityService.resolveActiveIdentity.mockResolvedValue({
+      ueid: 'USR-abc',
+    });
     mockIdentityService.hasPermissions.mockReturnValue(true);
-    mockPrisma.jarvisDevice.findUnique.mockResolvedValue({ ueid: 'DEV-xyz', userId: 'UID', status: 'ACTIVE' });
-    mockPrisma.user.findUnique.mockResolvedValue({ id: 'UID', ueid: 'USR-abc' });
+    mockPrisma.jarvisDevice.findUnique.mockResolvedValue({
+      ueid: 'DEV-xyz',
+      userId: 'UID',
+      status: 'ACTIVE',
+    });
+    mockPrisma.user.findUnique.mockResolvedValue({
+      id: 'UID',
+      ueid: 'USR-abc',
+    });
     mockPrisma.jarvisDevice.update.mockResolvedValue({});
     mockAuditService.record.mockResolvedValue({});
-    mockPrisma.automationTask.findUnique.mockResolvedValue({ actorUeid: 'USR-abc' });
+    mockPrisma.automationTask.findUnique.mockResolvedValue({
+      actorUeid: 'USR-abc',
+    });
     mockPrisma.automationTaskExecution.update.mockResolvedValue({});
     mockPrisma.automationTask.update.mockResolvedValue({});
 
-    await service.register('socket-1', { actorUeid: 'USR-abc', deviceUeid: 'DEV-xyz', supportedActions: ['OPEN_APPLICATION'] });
+    await service.register('socket-1', {
+      actorUeid: 'USR-abc',
+      deviceUeid: 'DEV-xyz',
+      supportedActions: ['OPEN_APPLICATION'],
+    });
     service.registerSocket('socket-1', makeSocket());
     await service.dispatchFromExecutor({
       taskUeid: 'ATASK-TO',

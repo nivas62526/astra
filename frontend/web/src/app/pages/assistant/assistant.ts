@@ -1,4 +1,4 @@
-import {
+﻿import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
@@ -22,8 +22,7 @@ export interface ConversationMessage {
   timestamp: Date;
   limitations?: string[];
 }
-
-// ─── Browser Speech Recognition types ────────────────────────────────────────
+// â”€â”€â”€ Browser Speech Recognition types â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 interface SpeechRecognitionEvent extends Event {
   results: SpeechRecognitionResultList;
 }
@@ -59,7 +58,7 @@ export class Assistant implements OnInit, OnDestroy {
   private readonly jarvisService = inject(JarvisService);
   private readonly cdr = inject(ChangeDetectorRef);
 
-  // ─── State ─────────────────────────────────────────────────────────────────
+  // â”€â”€â”€ State â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   messages: ConversationMessage[] = [];
   inputText = "";
   conversationUeid: string | undefined = undefined;
@@ -70,12 +69,13 @@ export class Assistant implements OnInit, OnDestroy {
   speaking = false;
   transcript = "";
 
-  // ─── Internals ─────────────────────────────────────────────────────────────
+  // â”€â”€â”€ Internals â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   private subscription?: Subscription;
   private recognition: SpeechRecognition | null = null;
+  private voiceFinalTranscript = "";
   private synth = typeof window !== "undefined" ? window.speechSynthesis : null;
 
-  // ─── Lifecycle ─────────────────────────────────────────────────────────────
+  // â”€â”€â”€ Lifecycle â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   ngOnInit(): void {
     this.detectVoiceCapabilities();
     this.checkBackendHealth();
@@ -87,7 +87,7 @@ export class Assistant implements OnInit, OnDestroy {
     this.stopSpeaking();
   }
 
-  // ─── Backend health ─────────────────────────────────────────────────────────
+  // â”€â”€â”€ Backend health â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   checkBackendHealth(): void {
     this.backendStatus = "checking";
     this.cdr.markForCheck();
@@ -103,7 +103,7 @@ export class Assistant implements OnInit, OnDestroy {
     });
   }
 
-  // ─── Voice capability detection ────────────────────────────────────────────
+  // â”€â”€â”€ Voice capability detection â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   private detectVoiceCapabilities(): void {
     const SpeechRecognitionClass =
       typeof SpeechRecognition !== "undefined"
@@ -114,7 +114,7 @@ export class Assistant implements OnInit, OnDestroy {
     this.voiceAvailable = !!SpeechRecognitionClass;
   }
 
-  // ─── Voice input ────────────────────────────────────────────────────────────
+  // â”€â”€â”€ Voice input â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   toggleVoice(): void {
     if (!this.voiceAvailable) {
       this.voiceState = "unavailable";
@@ -130,70 +130,133 @@ export class Assistant implements OnInit, OnDestroy {
 
   private startListening(): void {
     this.stopSpeaking();
+
     const SpeechRecognitionClass =
       typeof SpeechRecognition !== "undefined"
         ? SpeechRecognition
-        : webkitSpeechRecognition;
-    this.recognition = new SpeechRecognitionClass();
-    this.recognition.continuous = false;
-    this.recognition.interimResults = true;
-    this.recognition.lang = "en-IN";
+        : typeof webkitSpeechRecognition !== "undefined"
+        ? webkitSpeechRecognition
+        : null;
 
-    this.recognition.onresult = (event: SpeechRecognitionEvent) => {
-      const result = event.results[event.results.length - 1];
-      this.transcript = result[0].transcript;
-      if (result.isFinal) {
-        this.inputText = this.transcript;
-        this.transcript = "";
+    if (!SpeechRecognitionClass) {
+      this.voiceState = "unavailable";
+      this.cdr.markForCheck();
+      return;
+    }
+
+    this.voiceFinalTranscript = "";
+    this.transcript = "";
+    this.inputText = "";
+
+    const recognition = new SpeechRecognitionClass();
+    this.recognition = recognition;
+
+    recognition.continuous = false;
+    recognition.interimResults = true;
+    recognition.lang = "en-IN";
+
+    recognition.onresult = (event: SpeechRecognitionEvent) => {
+      let interimTranscript = "";
+
+      for (let i = 0; i < event.results.length; i++) {        const result = event.results[i];
+        const spokenText = result[0].transcript.trim();
+
+        if (result.isFinal && spokenText) {
+          this.voiceFinalTranscript +=
+            (this.voiceFinalTranscript ? " " : "") + spokenText;
+        } else if (!result.isFinal) {
+          interimTranscript += spokenText + " ";
+        }
       }
+
+      this.transcript = [
+        this.voiceFinalTranscript,
+        interimTranscript.trim(),
+      ]
+        .filter(Boolean)
+        .join(" ");
+
       this.cdr.markForCheck();
     };
 
-    this.recognition.onerror = (event: SpeechRecognitionError) => {
-      const knownPermissionErrors = ["not-allowed", "service-not-allowed"];
-      if (knownPermissionErrors.includes(event.error)) {
+    recognition.onerror = (event: SpeechRecognitionError) => {
+      console.warn("[ASTRA Voice] Speech recognition error:", event.error);
+
+      if (
+        event.error === "not-allowed" ||
+        event.error === "service-not-allowed"
+      ) {
         this.voiceState = "unavailable";
       } else {
         this.voiceState = "idle";
       }
+
       this.transcript = "";
+      this.voiceFinalTranscript = "";
+      this.recognition = null;
       this.cdr.markForCheck();
     };
 
-    this.recognition.onend = () => {
-      if (this.voiceState === "listening") {
-        this.voiceState = "idle";
-        if (this.inputText.trim()) {
-          this.sendMessage();
-        }
-        this.cdr.markForCheck();
+    recognition.onend = () => {
+      if (this.recognition !== recognition) {
+        return;
       }
+
+      this.voiceState = "idle";
+
+      const finalText = this.voiceFinalTranscript.trim();
+      this.inputText = finalText;
+      this.transcript = "";
+      this.voiceFinalTranscript = "";
+      this.recognition = null;
+
+      // Submit only finalized speech, never an interim transcript.
+      if (finalText) {
+        this.sendMessage();
+      }
+
+      this.cdr.markForCheck();
     };
 
-    this.recognition.start();
-    this.voiceState = "listening";
-    this.transcript = "";
+    try {
+      recognition.start();
+      this.voiceState = "listening";
+    } catch (error) {
+      console.error("[ASTRA Voice] Could not start recognition:", error);
+      this.voiceState = "idle";
+      this.recognition = null;
+      this.voiceFinalTranscript = "";
+    }
+
     this.cdr.markForCheck();
   }
 
   private stopListening(): void {
-    if (this.recognition) {
+    const recognition = this.recognition;
+
+    // Invalidate the session before aborting so it cannot submit old text.
+    this.recognition = null;
+    this.voiceFinalTranscript = "";
+    this.transcript = "";
+
+    if (recognition) {
+      recognition.onresult = null;
+      recognition.onerror = null;
+      recognition.onend = null;
+
       try {
-        this.recognition.onend = null;
-        this.recognition.abort();
-      } catch (_) {
-        // ignore
+        recognition.abort();
+      } catch {
+        // The recognition session may already have ended.
       }
-      this.recognition = null;
     }
+
     if (this.voiceState === "listening") {
       this.voiceState = "idle";
     }
-    this.transcript = "";
+
     this.cdr.markForCheck();
   }
-
-  // ─── Speech synthesis ───────────────────────────────────────────────────────
   private currentAudio: HTMLAudioElement | null = null;
 
   private speak(text: string): void {
@@ -286,7 +349,7 @@ export class Assistant implements OnInit, OnDestroy {
     this.cdr.markForCheck();
   }
 
-  // ─── Message submission ─────────────────────────────────────────────────────
+  // â”€â”€â”€ Message submission â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   sendMessage(): void {
     const message = this.inputText.trim();
     if (!message || this.loading) return;
@@ -369,13 +432,13 @@ export class Assistant implements OnInit, OnDestroy {
     this.cdr.markForCheck();
   }
 
-  // ─── Template helpers ───────────────────────────────────────────────────────
+  // â”€â”€â”€ Template helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   get isListening(): boolean {
     return this.voiceState === "listening";
   }
 
   get backendStatusLabel(): string {
-    if (this.backendStatus === "checking") return "Checking…";
+    if (this.backendStatus === "checking") return "Checkingâ€¦";
     if (this.backendStatus === "ready") return "Ready";
     return "Unavailable";
   }
@@ -384,7 +447,7 @@ export class Assistant implements OnInit, OnDestroy {
     return this.transcript;
   }
 
-  // ─── Suggestion prompts ─────────────────────────────────────────────────────
+  // â”€â”€â”€ Suggestion prompts â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   useSuggestion(prompt: string): void {
     this.inputText = prompt;
     this.sendMessage();

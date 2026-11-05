@@ -1,7 +1,10 @@
 import { registerAs } from '@nestjs/config';
 
 export default registerAs('security', () => ({
-  corsOrigins: (process.env.CORS_ORIGINS ?? 'http://localhost:4200')
+  corsOrigins: (
+    process.env.CORS_ORIGINS ??
+    'http://localhost:4200,http://127.0.0.1:4200'
+  )
     .split(',')
     .map((origin) => origin.trim())
     .filter(Boolean),

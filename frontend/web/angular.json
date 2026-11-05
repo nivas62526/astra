@@ -4,7 +4,8 @@
   "version": 1,
 
   "cli": {
-    "packageManager": "npm"
+    "packageManager": "npm",
+    "analytics": "74bbb52c-78ff-4276-b9b7-1e99a1d24412"
   },
 
   "newProjectRoot": "projects",
@@ -81,6 +82,10 @@
 
         "serve": {
           "builder": "@angular/build:dev-server",
+
+          "options": {
+            "proxyConfig": "proxy.conf.json"
+          },
 
           "configurations": {
             "production": {

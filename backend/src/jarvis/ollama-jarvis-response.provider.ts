@@ -16,14 +16,25 @@ import {
  * Configuration (backend/.env):
  *   AI_PROVIDER=ollama
  *   AI_API_KEY=ollama                              (placeholder, Ollama ignores it)
- *   AI_MODEL=llama3.2
+ *   AI_MODEL=qwen3:8b                              (or llama3.2, mistral, etc.)
  *   AI_BASE_URL=http://localhost:11434/v1           (optional override)
  *   AI_REQUEST_TIMEOUT_MS=60000                     (longer for local inference)
+ *
+ * Qwen3 note: Qwen3 models run in extended-thinking mode by default.
+ * When thinking is active, Ollama puts the chain-of-thought in `reasoning`
+ * and leaves `content` empty. We disable thinking via think:false in the
+ * request body so JARVIS responses are direct and fast.
  */
 
 interface OllamaChatChoice {
   index: number;
-  message?: { role?: string; content?: string };
+  message?: {
+    role?: string;
+    /** Final reply. Empty when Qwen3 thinking mode is active (think:true). */
+    content?: string;
+    /** Qwen3 chain-of-thought — only populated when think:true. */
+    reasoning?: string;
+  };
   finish_reason?: string;
 }
 
@@ -86,6 +97,9 @@ export class OllamaJarvisResponseProvider implements JarvisResponseProvider {
           messages,
           temperature: 0.7,
           max_tokens: 1024,
+          // Disable Qwen3 extended-thinking so content field is populated.
+          // Non-Qwen3 models silently ignore this field.
+          think: false,
         }),
         signal: AbortSignal.timeout(timeoutMs),
       });
@@ -108,7 +122,8 @@ export class OllamaJarvisResponseProvider implements JarvisResponseProvider {
         };
       }
 
-      const content = payload.choices?.[0]?.message?.content?.trim();
+      const choiceMessage = payload.choices?.[0]?.message;
+      const content = (choiceMessage?.content || choiceMessage?.reasoning)?.trim();
 
       if (!content) {
         return {

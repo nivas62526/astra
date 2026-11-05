@@ -10,6 +10,8 @@
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "start": "nest start",
     "start:dev": "nest start --watch",
+    "start:foundation": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start-foundation.ps1",
+    "start:foundation:dev": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start-foundation.ps1 -Watch",
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main",
     "provision:dev-automation": "node dist/src/development/provision-development-automation.js",

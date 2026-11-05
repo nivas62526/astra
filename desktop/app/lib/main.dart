@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -61,6 +62,7 @@ class _JarvisDesktopHomeState extends State<JarvisDesktopHome> {
   final _jarvisClient = JarvisDesktopClient();
   final _tts = FlutterTts();
   final _stt = SpeechToText();
+  Process? _fishAudioPlayerProcess;
 
   String? _conversationUeid;
   bool _sending = false;
@@ -251,45 +253,110 @@ class _JarvisDesktopHomeState extends State<JarvisDesktopHome> {
 
   // ─── Fish Audio TTS with platform fallback ──────────────────────────────
   Future<void> _speakWithFallback(String text) async {
-    // Try Fish Audio TTS from backend first.
+    // Try Fish Audio TTS from the backend first.
     final audioBytes = await _jarvisClient.fetchSpeechAudio(text);
     if (audioBytes != null && audioBytes.isNotEmpty) {
+      File? tempFile;
       try {
         final tempDir = Directory.systemTemp;
-        final tempFile = File(
+        tempFile = File(
           '${tempDir.path}${Platform.pathSeparator}astra_tts_${DateTime.now().millisecondsSinceEpoch}.mp3',
         );
         await tempFile.writeAsBytes(audioBytes);
-        // Use Windows media player command to play MP3.
-        if (Platform.isWindows) {
-          final result = await Process.run('powershell', [
-            '-NoProfile',
-            '-NonInteractive',
-            '-Command',
-            'Add-Type -AssemblyName presentationCore; '
-                r'$p = New-Object System.Windows.Media.MediaPlayer; '
-                '\$p.Open([Uri]::new("${tempFile.path.replaceAll('\\', '/')}"));'
-                r' $p.Play(); Start-Sleep -Milliseconds ([int]($p.NaturalDuration.TimeSpan.TotalMilliseconds + 500)); '
-                r'$p.Close()',
-          ]);
-          // Clean up temp file.
-          if (await tempFile.exists()) await tempFile.delete();
-          if (result.exitCode == 0) return; // Fish Audio playback succeeded.
+        if (await _playFishAudio(tempFile)) {
+          return;
         }
-        // Non-Windows or playback failed — clean up and fall through.
-        if (await tempFile.exists()) await tempFile.delete();
-      } catch (_) {
-        // Fish Audio playback error — fall through to platform TTS.
+      } catch (error) {
+        debugPrint('Fish Audio playback setup failed: $error');
+      } finally {
+        if (tempFile != null && await tempFile.exists()) {
+          await tempFile.delete();
+        }
       }
     }
-    // Fallback: use platform FlutterTts.
+    // Fall back only when Fish Audio did not return or could not play audio.
     await _tts.setLanguage('en-IN');
     await _tts.setSpeechRate(0.46);
     await _tts.awaitSpeakCompletion(true);
     await _tts.speak(text);
   }
 
+  Future<bool> _playFishAudio(File audioFile) async {
+    if (!Platform.isWindows) return false;
+
+    // WPF's MediaPlayer opens media asynchronously. Reading NaturalDuration
+    // immediately (the old implementation) can be zero or unknown, which
+    // closes the player before a frame reaches the audio device. Keep a STA
+    // dispatcher running until MediaEnded, MediaFailed, or a bounded timeout.
+    final fileUri = Uri.file(audioFile.absolute.path)
+        .toString()
+        .replaceAll("'", "''");
+    final command = r'''
+$ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName PresentationCore
+$script:astraPlaybackState = 'opening'
+$script:astraPlaybackFailure = ''
+$player = [System.Windows.Media.MediaPlayer]::new()
+$watchdog = [System.Windows.Threading.DispatcherTimer]::new()
+$watchdog.Interval = [TimeSpan]::FromSeconds(120)
+$finish = {
+  param([string]$state)
+  $script:astraPlaybackState = $state
+  [System.Windows.Threading.Dispatcher]::CurrentDispatcher.BeginInvokeShutdown(
+    [System.Windows.Threading.DispatcherPriority]::Background
+  )
+}
+$player.add_MediaOpened({
+  $script:astraPlaybackState = 'playing'
+  $player.Play()
+})
+$player.add_MediaEnded({ & $finish 'ended' })
+$player.add_MediaFailed({
+  param($sender, $event)
+  $script:astraPlaybackFailure = $event.ErrorException.Message
+  & $finish 'failed'
+})
+$watchdog.add_Tick({ & $finish 'timed-out' })
+$watchdog.Start()
+$player.Open([Uri]::new('__ASTRA_FILE_URI__'))
+[System.Windows.Threading.Dispatcher]::Run()
+$watchdog.Stop()
+$player.Close()
+if ($script:astraPlaybackState -ne 'ended') {
+  Write-Error ("Fish Audio playback ended as " + $script:astraPlaybackState + ': ' + $script:astraPlaybackFailure)
+  exit 1
+}
+'''.replaceAll('__ASTRA_FILE_URI__', fileUri);
+
+    final process = await Process.start('powershell.exe', [
+      '-Sta',
+      '-NoProfile',
+      '-NonInteractive',
+      '-Command',
+      command,
+    ]);
+    _fishAudioPlayerProcess = process;
+    try {
+      final output = await Future.wait([
+        process.stdout.transform(utf8.decoder).join(),
+        process.stderr.transform(utf8.decoder).join(),
+      ]);
+      final exitCode = await process.exitCode;
+      if (exitCode == 0) return true;
+      debugPrint(
+        'Fish Audio player exited with $exitCode: '
+        '${output.where((stream) => stream.trim().isNotEmpty).join(' ')}',
+      );
+      return false;
+    } finally {
+      if (identical(_fishAudioPlayerProcess, process)) {
+        _fishAudioPlayerProcess = null;
+      }
+    }
+  }
+
   void _stopSpeaking() {
+    _fishAudioPlayerProcess?.kill();
     _tts.stop();
     setState(() {
       _voiceState = DesktopVoiceState.idle;

@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
 import { WebSocket } from 'ws';
 import { Prisma } from '../../generated/prisma/client';
 import { UeidService } from '../../common/ueid/ueid.service';
@@ -45,7 +45,7 @@ interface InternalSession extends DesktopSession {
  *  - A deviceUeid can only have one active session; a second REGISTER evicts the first.
  */
 @Injectable()
-export class DesktopChannelService {
+export class DesktopChannelService implements OnModuleDestroy {
   private readonly logger = new Logger(DesktopChannelService.name);
 
   /** socketId → InternalSession */
@@ -55,7 +55,10 @@ export class DesktopChannelService {
   private readonly deviceIndex = new Map<string, string>();
 
   /** executionUeid → timeout handle */
-  private readonly timeoutHandles = new Map<string, ReturnType<typeof setTimeout>>();
+  private readonly timeoutHandles = new Map<
+    string,
+    ReturnType<typeof setTimeout>
+  >();
 
   /** executionUeid → WebSocket — for timeout callbacks */
   private readonly executionSockets = new Map<string, WebSocket>();
@@ -67,6 +70,23 @@ export class DesktopChannelService {
     // UeidService kept for future use (e.g. generating sub-execution IDs)
     private readonly ueidService: UeidService,
   ) {}
+
+  /**
+   * Clear in-memory execution state during a graceful Nest shutdown. The
+   * database retains the authoritative task state; the process must not leave
+   * timers or socket references alive while it exits.
+   */
+  onModuleDestroy(): void {
+    for (const handle of this.timeoutHandles.values()) {
+      clearTimeout(handle);
+    }
+
+    this.timeoutHandles.clear();
+    this.executionSockets.clear();
+    this.socketMap.clear();
+    this.deviceIndex.clear();
+    this.sessions.clear();
+  }
 
   // ─── Connection lifecycle ────────────────────────────────────────────────
 
@@ -87,9 +107,13 @@ export class DesktopChannelService {
     }
 
     // Fail every execution that was still pending when the socket dropped
-    for (const [executionUeid, deadline] of session.pendingExecutions.entries()) {
+    for (const [
+      executionUeid,
+      deadline,
+    ] of session.pendingExecutions.entries()) {
       void deadline; // deadline is recorded for audit; unused in cleanup path
-      const taskUeid = session.executionTaskMap.get(executionUeid) ?? executionUeid;
+      const taskUeid =
+        session.executionTaskMap.get(executionUeid) ?? executionUeid;
 
       this.clearExecutionTimeout(executionUeid);
       this.executionSockets.delete(executionUeid);
@@ -131,31 +155,59 @@ export class DesktopChannelService {
     const { actorUeid, deviceUeid, supportedActions } = payload;
 
     // Step 1 — identity + permission check
-    let identity: Awaited<ReturnType<typeof this.identityService.resolveActiveIdentity>>;
+    let identity: Awaited<
+      ReturnType<typeof this.identityService.resolveActiveIdentity>
+    >;
     try {
       identity = await this.identityService.resolveActiveIdentity(actorUeid);
     } catch {
-      return { ok: false, code: 'UNAUTHORIZED', reason: 'Unknown or inactive ASTRA identity.' };
+      return {
+        ok: false,
+        code: 'UNAUTHORIZED',
+        reason: 'Unknown or inactive ASTRA identity.',
+      };
     }
 
-    if (!this.identityService.hasPermissions(identity, [{ resource: 'automation', action: 'AUTOMATE' }])) {
-      return { ok: false, code: 'FORBIDDEN', reason: 'Missing automation:AUTOMATE permission.' };
+    if (
+      !this.identityService.hasPermissions(identity, [
+        { resource: 'automation', action: 'AUTOMATE' },
+      ])
+    ) {
+      return {
+        ok: false,
+        code: 'FORBIDDEN',
+        reason: 'Missing automation:AUTOMATE permission.',
+      };
     }
 
     // Step 2 — device ownership check
-    const device = await this.prisma.jarvisDevice.findUnique({ where: { ueid: deviceUeid } });
+    const device = await this.prisma.jarvisDevice.findUnique({
+      where: { ueid: deviceUeid },
+    });
     if (!device || device.status !== 'ACTIVE') {
-      return { ok: false, code: 'DEVICE_NOT_FOUND', reason: `Device '${deviceUeid}' not found or inactive.` };
+      return {
+        ok: false,
+        code: 'DEVICE_NOT_FOUND',
+        reason: `Device '${deviceUeid}' not found or inactive.`,
+      };
     }
-    const user = await this.prisma.user.findUnique({ where: { ueid: actorUeid } });
+    const user = await this.prisma.user.findUnique({
+      where: { ueid: actorUeid },
+    });
     if (!user || device.userId !== user.id) {
-      return { ok: false, code: 'DEVICE_NOT_OWNED', reason: 'Device does not belong to this identity.' };
+      return {
+        ok: false,
+        code: 'DEVICE_NOT_OWNED',
+        reason: 'Device does not belong to this identity.',
+      };
     }
 
     // Step 3 — evict any prior session for this device
     const priorSocketId = this.deviceIndex.get(deviceUeid);
     if (priorSocketId && priorSocketId !== socketId) {
-      this.logger.warn(`Evicting prior session for device=${deviceUeid} socket=${priorSocketId}`);
+      this.logger.warn(
+        `Evicting prior session for device=${deviceUeid} socket=${priorSocketId}`,
+      );
       this.onDisconnect(priorSocketId);
     }
 
@@ -201,17 +253,33 @@ export class DesktopChannelService {
    * Internal dispatch: finds a connected session and sends the DISPATCH envelope.
    * Called by dispatchFromExecutor() which is the public entry point.
    */
-  private async dispatchInternal(opts: DesktopDispatchOptions): Promise<DesktopDispatchResult> {
-    const { taskUeid, executionUeid, actionType, parameters, targetDeviceUeid, actorUeid } = opts;
+  private async dispatchInternal(
+    opts: DesktopDispatchOptions,
+  ): Promise<DesktopDispatchResult> {
+    const {
+      taskUeid,
+      executionUeid,
+      actionType,
+      parameters,
+      targetDeviceUeid,
+      actorUeid,
+    } = opts;
     const timeoutMs = opts.timeoutMs ?? DEFAULT_TIMEOUT_MS;
 
     // Guard: action type must be registered
     if (!(AUTOMATION_ACTION_TYPES as readonly string[]).includes(actionType)) {
-      return { dispatched: false, failureReason: `Unknown action type: '${actionType}'.` };
+      return {
+        dispatched: false,
+        failureReason: `Unknown action type: '${actionType}'.`,
+      };
     }
 
     // Find the target session
-    const targetSession = this.resolveTargetSession(actorUeid, actionType, targetDeviceUeid);
+    const targetSession = this.resolveTargetSession(
+      actorUeid,
+      actionType,
+      targetDeviceUeid,
+    );
     if (!targetSession) {
       const reason = targetDeviceUeid
         ? `Target device '${targetDeviceUeid}' is not connected or does not support '${actionType}'.`
@@ -238,7 +306,10 @@ export class DesktopChannelService {
     if (!desktopSocket || desktopSocket.readyState !== WebSocket.OPEN) {
       targetSession.pendingExecutions.delete(executionUeid);
       targetSession.executionTaskMap.delete(executionUeid);
-      return { dispatched: false, failureReason: 'Target socket closed before dispatch could be sent.' };
+      return {
+        dispatched: false,
+        failureReason: 'Target socket closed before dispatch could be sent.',
+      };
     }
 
     this.executionSockets.set(executionUeid, desktopSocket);
@@ -258,7 +329,11 @@ export class DesktopChannelService {
 
     // Arm timeout
     const handle = setTimeout(() => {
-      this.handleExecutionTimeout(executionUeid, taskUeid, targetSession.socketId);
+      this.handleExecutionTimeout(
+        executionUeid,
+        taskUeid,
+        targetSession.socketId,
+      );
     }, timeoutMs);
     this.timeoutHandles.set(executionUeid, handle);
 
@@ -266,7 +341,12 @@ export class DesktopChannelService {
       action: 'DESKTOP_TASK_DISPATCHED',
       entityUeid: taskUeid,
       description: `Task dispatched to device=${targetSession.deviceUeid} execution=${executionUeid}.`,
-      metadata: { executionUeid, deviceUeid: targetSession.deviceUeid, actionType, deadline: deadline.toISOString() },
+      metadata: {
+        executionUeid,
+        deviceUeid: targetSession.deviceUeid,
+        actionType,
+        deadline: deadline.toISOString(),
+      },
     });
 
     this.logger.log(
@@ -286,7 +366,14 @@ export class DesktopChannelService {
     socketId: string,
     payload: ExecutionReportPayload,
   ): Promise<{ accepted: true } | { accepted: false; reason: string }> {
-    const { executionUeid, taskUeid, success, output, failureReason, errorCode } = payload;
+    const {
+      executionUeid,
+      taskUeid,
+      success,
+      output,
+      failureReason,
+      errorCode,
+    } = payload;
 
     const session = this.sessions.get(socketId);
     if (!session) {
@@ -457,14 +544,21 @@ export class DesktopChannelService {
 
     // Fallback: any capable session for this actor
     for (const session of this.sessions.values()) {
-      if (session.actorUeid === actorUeid && session.supportedActions.has(actionType)) {
+      if (
+        session.actorUeid === actorUeid &&
+        session.supportedActions.has(actionType)
+      ) {
         return session;
       }
     }
     return undefined;
   }
 
-  private handleExecutionTimeout(executionUeid: string, taskUeid: string, socketId: string): void {
+  private handleExecutionTimeout(
+    executionUeid: string,
+    taskUeid: string,
+    socketId: string,
+  ): void {
     this.logger.warn(`[${taskUeid}] Execution ${executionUeid} timed out.`);
 
     const session = this.sessions.get(socketId);
@@ -505,13 +599,13 @@ export class DesktopChannelService {
     const finalStatus = report.success ? 'COMPLETED' : 'FAILED';
 
     // Write timedOutAt when the failure is timeout/disconnect-induced
-    const timedOutAt = (!report.success && report.isTimeout) ? now : undefined;
+    const timedOutAt = !report.success && report.isTimeout ? now : undefined;
 
     await this.prisma.automationTaskExecution.update({
       where: { ueid: report.executionUeid },
       data: {
         status: finalStatus,
-        result: report.output as Prisma.InputJsonValue ?? Prisma.JsonNull,
+        result: (report.output as Prisma.InputJsonValue) ?? Prisma.JsonNull,
         failureReason: report.failureReason,
         errorCode: report.errorCode,
         completedAt: now,
@@ -523,7 +617,7 @@ export class DesktopChannelService {
       where: { ueid: report.taskUeid },
       data: {
         status: finalStatus,
-        result: report.output as Prisma.InputJsonValue ?? Prisma.JsonNull,
+        result: (report.output as Prisma.InputJsonValue) ?? Prisma.JsonNull,
         failureReason: report.failureReason,
         completedAt: now,
       },
@@ -537,9 +631,17 @@ export class DesktopChannelService {
     failureReason: string,
   ): Promise<void> {
     // Mark as timeout if the error code indicates a timeout or disconnect
-    const isTimeout = errorCode === 'EXECUTION_TIMEOUT' || errorCode === 'DEVICE_DISCONNECTED';
+    const isTimeout =
+      errorCode === 'EXECUTION_TIMEOUT' || errorCode === 'DEVICE_DISCONNECTED';
     try {
-      await this.persistExecutionResult({ executionUeid, taskUeid, success: false, failureReason, errorCode, isTimeout });
+      await this.persistExecutionResult({
+        executionUeid,
+        taskUeid,
+        success: false,
+        failureReason,
+        errorCode,
+        isTimeout,
+      });
       await this.auditService.record({
         action: 'DESKTOP_TASK_FAILED',
         entityUeid: taskUeid,

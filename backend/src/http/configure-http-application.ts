@@ -20,6 +20,8 @@ export function configureHttpApplication(app: INestApplication): void {
   app.enableCors({
     origin: configService.getOrThrow<string[]>('security.corsOrigins'),
     methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'x-astra-user-ueid', 'x-astra-device-ueid'],
+    credentials: true,
   });
   app.use(
     json({ limit: configService.getOrThrow<string>('security.bodyLimit') }),

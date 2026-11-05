@@ -39,6 +39,10 @@ testem.log
 /typings
 __screenshots__/
 
+# Local ASTRA web runtime identity and endpoint. Copy the tracked example;
+# never commit a machine-specific identity configuration.
+/public/astra-runtime-config.js
+
 # System files
 .DS_Store
 Thumbs.db

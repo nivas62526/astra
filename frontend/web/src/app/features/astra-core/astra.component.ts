@@ -6,19 +6,28 @@ import {
   OnDestroy,
   ViewChild,
   NgZone,
-  ChangeDetectorRef
+  ChangeDetectorRef,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
+import { JarvisService } from '../../core/services/jarvis.service';
 
-interface GesturePoint { x: number; y: number; area: number; bw: number; bh: number; fill: number; t: number; }
+interface GesturePoint {
+  x: number;
+  y: number;
+  area: number;
+  bw: number;
+  bh: number;
+  fill: number;
+  t: number;
+}
 
 @Component({
   selector: 'app-astra',
   standalone: true,
   imports: [CommonModule],
   templateUrl: './astra.component.html',
-  styleUrl: './astra.component.scss'
+  styleUrl: './astra.component.scss',
 })
 export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('halo', { static: true }) haloRef!: ElementRef<HTMLCanvasElement>;
@@ -55,10 +64,11 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
     targetHue: 40,
     ringSpeed: 0.15,
     pulses: [] as { born: number; color: string }[],
-    audioData: new Array(32).fill(0)
+    audioData: new Array(32).fill(0),
   };
 
-  private particles: { x: number; y: number; vx: number; vy: number; r: number; alpha: number }[] = [];
+  private particles: { x: number; y: number; vx: number; vy: number; r: number; alpha: number }[] =
+    [];
   private t0 = performance.now();
   private rafId: number | null = null;
   private transcriptTimer: any = null;
@@ -79,7 +89,7 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
     history: [] as GesturePoint[],
     lastGesture: null as string | null,
     lastGestureAt: 0,
-    present: false
+    present: false,
   };
   private lastSpokenGestureAt = 0;
 
@@ -88,19 +98,62 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
     targetY: 0,
     currentX: 0,
     currentY: 0,
-    present: false
+    present: false,
   };
 
-  private project3D(x: number, y: number, z: number, rx: number, ry: number, rz: number): { px: number; py: number; pz: number } {
-    const cX = Math.cos(rx), sX = Math.sin(rx);
+  // ---- JARVIS / TTS state ----
+  private conversationUeid: string | null = null;
+  private currentAudio: HTMLAudioElement | null = null;
+  private respondingToJarvis = false;
+  private audioCtx: AudioContext | null = null;
+  private micStream: MediaStream | null = null;
+  private micMeterRaf: number | null = null;
+
+  // ---- DEBUG state (visible on screen) ----
+  debugMic = 'NOT STARTED';
+  debugStt = 'INIT';
+  debugLastHeard = '';
+  debugJarvis = 'IDLE';
+  debugTts = 'IDLE';
+  debugLog = '';
+  debugMicLevel = '---';
+
+  private appendDebug(msg: string): void {
+    const ts = new Date().toLocaleTimeString();
+    this.debugLog = `[${ts}] ${msg}\n` + (this.debugLog || '').substring(0, 500);
+    console.log(`[ASTRA-DEBUG] ${msg}`);
+    this.cdr.detectChanges();
+  }
+
+  /** Called from the debug panel text input */
+  onDebugSend(text: string): void {
+    const msg = (text || '').trim();
+    if (!msg) return;
+    this.appendDebug(`Manual input: "${msg}"`);
+    this.showTranscriptMsg('YOU', msg);
+    this.respond(msg);
+  }
+
+  private project3D(
+    x: number,
+    y: number,
+    z: number,
+    rx: number,
+    ry: number,
+    rz: number,
+  ): { px: number; py: number; pz: number } {
+    const cX = Math.cos(rx),
+      sX = Math.sin(rx);
     const y1 = y * cX - z * sX;
     const z1 = y * sX + z * cX;
 
-    const cY = Math.cos(ry), sY = Math.sin(ry);
+    const cY = Math.cos(ry),
+      sY = Math.sin(ry);
     const x2 = x * cY + z1 * sY;
     const z2 = -x * sY + z1 * cY;
 
-    const cZ = Math.cos(rz), sZ = Math.sin(rz);
+    const cZ = Math.cos(rz),
+      sZ = Math.sin(rz);
     const x3 = x2 * cZ - y1 * sZ;
     const y3 = x2 * sZ + y1 * cZ;
 
@@ -109,25 +162,20 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
     return { px: x3 * scale, py: y3 * scale, pz: z2 };
   }
 
-  private jokes = [
-    "I tried to organize a hide and seek tournament. Good players are hard to find.",
-    "I would tell you a UDP joke, but you might not get it.",
-    "There are 10 kinds of people: those who understand binary, and those who don't."
-  ];
-  private ackPhrases = ['Noted.', 'Understood.', 'Got it — logged.', 'Processing that now.', 'Acknowledged.'];
   private gestureReplies: Record<string, string> = {
     'OPEN HAND': 'Hand recognized. Systems standing by.',
-    'WAVE': 'Greetings. ASTRA core active.',
+    WAVE: 'Greetings. ASTRA core active.',
     'SWIPE RIGHT': 'Swipe Right confirmed. Navigating to Dashboard.',
     'SWIPE LEFT': 'Swipe Left confirmed. Navigating to Markets.',
-    'RAISE': 'Hand Raised. Engaging tactical layer.',
-    'FIST': 'Fist locked. Perimeter secured.'
+    RAISE: 'Hand Raised. Engaging tactical layer.',
+    FIST: 'Fist locked. Perimeter secured.',
   };
 
   constructor(
     private zone: NgZone,
     private cdr: ChangeDetectorRef,
-    private router: Router
+    private router: Router,
+    private jarvisService: JarvisService,
   ) {}
 
   ngOnInit(): void {
@@ -144,7 +192,9 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.sampleCanvas.width = this.SAMPLE_W;
     this.sampleCanvas.height = this.SAMPLE_H;
-    this.sctx = this.sampleCanvas.getContext('2d', { willReadFrequently: true } as any) as CanvasRenderingContext2D;
+    this.sctx = this.sampleCanvas.getContext('2d', {
+      willReadFrequently: true,
+    } as any) as CanvasRenderingContext2D;
 
     this.initParticles();
 
@@ -154,7 +204,18 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.enableMic();
     this.enableCamera();
-    this.attachVolumeMeter();
+    void this.attachVolumeMeter();
+
+    // Auto-resume AudioContext on first user interaction anywhere
+    const unlockAudio = () => {
+      if (this.audioCtx && this.audioCtx.state === 'suspended') {
+        this.audioCtx.resume().then(() => {
+          this.appendDebug('AudioContext auto-unlocked by user interaction ✅');
+        });
+      }
+    };
+    window.addEventListener('click', unlockAudio, { once: false });
+    window.addEventListener('keydown', unlockAudio, { once: false });
   }
 
   ngOnDestroy(): void {
@@ -164,7 +225,9 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
     clearTimeout(this.transcriptTimer);
     clearTimeout(this.gestureTagTimer);
     this.disableMic();
+    this.stopVolumeMeter();
     this.disableCamera();
+    this.stopSpeaking();
   }
 
   toggleNavMenu(): void {
@@ -173,6 +236,12 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onUserClick(): void {
+    // Resume suspended AudioContext (Chrome requires user gesture)
+    if (this.audioCtx && this.audioCtx.state === 'suspended') {
+      this.audioCtx.resume().then(() => {
+        this.appendDebug('AudioContext resumed on click ✅');
+      });
+    }
     if (this.needClickToStart) {
       this.needClickToStart = false;
       this.cdr.detectChanges();
@@ -180,10 +249,10 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
     if (!this.recognizing) {
       this.enableMic();
     }
+    void this.attachVolumeMeter();
     if (!this.camStream) {
       this.enableCamera();
     }
-    this.speak("ASTRA initialized. Systems full ready.");
   }
 
   private onResize = () => this.resize();
@@ -209,7 +278,7 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
         vx: (Math.random() - 0.5) * 0.4,
         vy: -0.3 - Math.random() * 0.5,
         r: 1 + Math.random() * 2,
-        alpha: 0.2 + Math.random() * 0.5
+        alpha: 0.2 + Math.random() * 0.5,
       });
     }
   }
@@ -224,7 +293,8 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
     e.hue += (e.targetHue - e.hue) * Math.min(1, dt * 4);
 
     this.hctx.clearRect(0, 0, this.W, this.H);
-    const cx = this.W * 0.5, cy = this.H * 0.5;
+    const cx = this.W * 0.5,
+      cy = this.H * 0.5;
     const baseR = Math.min(this.W, this.H) * 0.17;
     const breathe = 0.5 + 0.5 * Math.sin(now / 1100);
 
@@ -263,7 +333,10 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
     for (const pt of this.particles) {
       pt.y += pt.vy;
       pt.x += pt.vx;
-      if (pt.y < 0) { pt.y = this.H; pt.x = Math.random() * this.W; }
+      if (pt.y < 0) {
+        pt.y = this.H;
+        pt.x = Math.random() * this.W;
+      }
 
       this.hctx.beginPath();
       this.hctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
@@ -281,7 +354,7 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.engine.pulses.push({
       born: performance.now(),
-      color: pulseCol
+      color: pulseCol,
     });
     if (this.engine.pulses.length > 6) this.engine.pulses.shift();
   }
@@ -294,16 +367,20 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
     this.currentModeText = mode.toUpperCase();
 
     if (mode === 'listening') {
-      this.engine.targetHue = 200; this.engine.targetEnergy = 0.45;
+      this.engine.targetHue = 200;
+      this.engine.targetEnergy = 0.45;
       this.bgFilter = 'saturate(1.2) brightness(1.02) hue-rotate(-6deg)';
     } else if (mode === 'speaking') {
-      this.engine.targetHue = 40; this.engine.targetEnergy = 0.7;
+      this.engine.targetHue = 40;
+      this.engine.targetEnergy = 0.7;
       this.bgFilter = 'saturate(1.25) brightness(1.08)';
     } else if (mode === 'gesture') {
-      this.engine.targetHue = 160; this.engine.targetEnergy = 0.65;
+      this.engine.targetHue = 160;
+      this.engine.targetEnergy = 0.65;
       this.bgFilter = 'saturate(1.3) brightness(1.05) hue-rotate(30deg)';
     } else {
-      this.engine.targetHue = 200; this.engine.targetEnergy = 0.1;
+      this.engine.targetHue = 200;
+      this.engine.targetEnergy = 0.1;
       this.bgFilter = 'saturate(1.05) brightness(0.92)';
     }
     this.cdr.detectChanges();
@@ -311,7 +388,11 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
 
   private tickClock(): void {
     const d = new Date();
-    this.clockText = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    this.clockText = d.toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    });
   }
 
   private showTranscriptMsg(who: string, text: string, hold = true): void {
@@ -343,86 +424,164 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
     }, 1800);
   }
 
-  // ===================== Brain Response Logic =====================
+  // ===================== Brain Response Logic (Qwen3 via JARVIS Backend) =====================
   private respond(userText: string): void {
     const t = userText.toLowerCase();
 
-    // Route Navigation Commands
-    if (/dashboard/.test(t)) {
-      this.speak('Opening Dashboard workspace.');
-      setTimeout(() => this.router.navigate(['/dashboard']), 800);
-      return;
+    // ── Fast-path: local navigation commands (no backend needed) ──
+    const navRoutes: [RegExp, string, string][] = [
+      [/dashboard/, '/dashboard', 'Opening Dashboard workspace.'],
+      [/market/, '/market', 'Opening Markets overview.'],
+      [/portfolio/, '/portfolio', 'Opening Portfolio tracker.'],
+      [/research/, '/research', 'Opening Research workspace.'],
+      [/assistant|copilot|ai/, '/assistant', 'Opening AI Copilot.'],
+      [/watchlist/, '/watchlist', 'Opening Watchlists.'],
+      [/news/, '/news', 'Opening News feed.'],
+      [/calendar/, '/calendar', 'Opening Financial Calendar.'],
+      [/setting/, '/settings', 'Opening Settings.'],
+    ];
+
+    for (const [pattern, route, msg] of navRoutes) {
+      if (pattern.test(t)) {
+        this.speak(msg);
+        setTimeout(() => this.router.navigate([route]), 800);
+        return;
+      }
     }
-    if (/market/.test(t)) {
-      this.speak('Opening Markets overview.');
-      setTimeout(() => this.router.navigate(['/market']), 800);
-      return;
-    }
-    if (/portfolio/.test(t)) {
-      this.speak('Opening Portfolio tracker.');
-      setTimeout(() => this.router.navigate(['/portfolio']), 800);
-      return;
-    }
-    if (/research/.test(t)) {
-      this.speak('Opening Research workspace.');
-      setTimeout(() => this.router.navigate(['/research']), 800);
-      return;
-    }
-    if (/assistant|copilot|ai/.test(t)) {
-      this.speak('Opening AI Copilot.');
-      setTimeout(() => this.router.navigate(['/assistant']), 800);
-      return;
-    }
-    if (/watchlist/.test(t)) {
-      this.speak('Opening Watchlists.');
-      setTimeout(() => this.router.navigate(['/watchlist']), 800);
-      return;
-    }
-    if (/news/.test(t)) {
-      this.speak('Opening News feed.');
-      setTimeout(() => this.router.navigate(['/news']), 800);
-      return;
-    }
-    if (/calendar/.test(t)) {
-      this.speak('Opening Financial Calendar.');
-      setTimeout(() => this.router.navigate(['/calendar']), 800);
-      return;
-    }
-    if (/setting/.test(t)) {
-      this.speak('Opening Settings.');
-      setTimeout(() => this.router.navigate(['/settings']), 800);
+
+    // ── Everything else → JARVIS / Qwen3-8B backend ──
+    if (this.respondingToJarvis) {
+      this.showTranscriptMsg('ASTRA', 'Processing previous request, please wait…');
+      this.appendDebug('BLOCKED — still responding to previous request');
       return;
     }
 
-    let reply: string;
-    if (/\b(hi|hello|hey|jarvis)\b/.test(t)) reply = 'Greetings. ASTRA systems full online and ready.';
-    else if (/time/.test(t)) reply = "Current time is " + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '.';
-    else if (/date|today/.test(t)) reply = 'Today is ' + new Date().toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' }) + '.';
-    else if (/your name|who are you/.test(t)) reply = "I am ASTRA, your adaptive neural interface. Speech and vision channels active.";
-    else if (/how are you|status/.test(t)) reply = 'All sub-systems operational. Core online, vision tracking active.';
-    else if (/joke/.test(t)) reply = this.jokes[Math.floor(Math.random() * this.jokes.length)];
-    else if (/thank/.test(t)) reply = 'Always at your service.';
-    else reply = this.ackPhrases[Math.floor(Math.random() * this.ackPhrases.length)];
-    this.speak(reply);
+    this.respondingToJarvis = true;
+    this.debugJarvis = 'CALLING BACKEND...';
+    this.showTranscriptMsg('ASTRA', 'Thinking…', false);
+    this.appendDebug(`Calling JARVIS backend with: "${userText}"`);
+
+    this.jarvisService
+      .submitTurn({
+        message: userText,
+        conversationUeid: this.conversationUeid ?? undefined,
+        client: 'WEB',
+      })
+      .subscribe({
+        next: (res) => {
+          this.respondingToJarvis = false;
+          // Keep conversation context for multi-turn
+          if (res.conversationUeid) {
+            this.conversationUeid = res.conversationUeid;
+          }
+          const reply =
+            res.assistant?.message?.content ||
+            res.limitations?.[0] ||
+            (res.assistant?.status
+              ? `Status: ${res.assistant.status}`
+              : 'Response received but empty.');
+
+          if (res.assistant?.message?.content) {
+            this.debugJarvis = 'GOT RESPONSE ✅';
+            this.appendDebug(`JARVIS replied: "${reply.substring(0, 80)}..."`);
+          } else {
+            this.debugJarvis = `WARNING ⚠️: ${reply}`;
+            this.appendDebug(`JARVIS non-complete response: ${reply}`);
+          }
+          this.speak(reply);
+        },
+        error: (err) => {
+          this.respondingToJarvis = false;
+          this.debugJarvis = 'ERROR ❌: ' + (err?.message ?? 'unknown');
+          this.appendDebug(`JARVIS ERROR: ${err?.message ?? JSON.stringify(err)}`);
+          console.error('JARVIS backend error:', err);
+          this.speak('I encountered an error reaching the ASTRA backend. ' + (err?.message ?? ''));
+        },
+      });
   }
 
+  // ===================== TTS: Fish Audio (primary) + Browser fallback =====================
   private speak(text: string): void {
+    this.stopSpeaking();
     this.showTranscriptMsg('ASTRA', text);
+    this.debugTts = 'TRYING FISH AUDIO...';
+    this.appendDebug(`speak() called: "${text.substring(0, 60)}..."`);
+
+    // Try Fish Audio TTS from the backend first, then fall back to browser.
+    this.fetchFishAudioTts(text).then((audioUrl) => {
+      if (audioUrl) {
+        this.debugTts = 'PLAYING FISH AUDIO ✅';
+        this.appendDebug('Fish Audio TTS success — playing audio');
+        this.playAudioUrl(audioUrl, text);
+      } else {
+        this.debugTts = 'FISH FAILED → BROWSER TTS';
+        this.appendDebug('Fish Audio TTS failed — falling back to browser');
+        this.speakWithBrowser(text);
+      }
+    });
+  }
+
+  private fetchFishAudioTts(text: string): Promise<string | null> {
+    return this.jarvisService.fetchSpeechAudio(text);
+  }
+
+  private playAudioUrl(url: string, fallbackText: string): void {
+    const audio = new Audio(url);
+    this.currentAudio = audio;
+    audio.onplay = () => {
+      this.setMode('speaking');
+    };
+    audio.onended = () => {
+      this.currentAudio = null;
+      URL.revokeObjectURL(url);
+      this.setMode(this.recognizing ? 'listening' : 'idle');
+    };
+    audio.onerror = () => {
+      this.currentAudio = null;
+      URL.revokeObjectURL(url);
+      this.speakWithBrowser(fallbackText);
+    };
+    audio.play().catch(() => {
+      this.currentAudio = null;
+      URL.revokeObjectURL(url);
+      this.speakWithBrowser(fallbackText);
+    });
+  }
+
+  private speakWithBrowser(text: string): void {
     if (!('speechSynthesis' in window)) return;
     try {
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
-      u.rate = 1.02; u.pitch = 0.95; u.volume = 1;
+      u.rate = 1.0;
+      u.pitch = 1.0;
+      u.volume = 1.0;
       const voices = window.speechSynthesis.getVoices();
       const preferred =
-        voices.find(v => /en/i.test(v.lang) && /male|daniel|google uk english male/i.test(v.name)) ||
-        voices.find(v => /en/i.test(v.lang));
+        voices.find((v) => /en/i.test(v.lang) && /natural|neural|online/i.test(v.name)) ||
+        voices.find((v) => /en-us/i.test(v.lang) && /google/i.test(v.name)) ||
+        voices.find((v) => /en-gb/i.test(v.lang) && /google/i.test(v.name)) ||
+        voices.find((v) => /en/i.test(v.lang) && /male|daniel/i.test(v.name)) ||
+        voices.find((v) => /en/i.test(v.lang));
       if (preferred) u.voice = preferred;
 
       u.onstart = () => this.setMode('speaking');
       u.onend = () => this.setMode(this.recognizing ? 'listening' : 'idle');
       window.speechSynthesis.speak(u);
-    } catch (e) { console.warn('Speech synthesis warning:', e); }
+    } catch (e) {
+      console.warn('Speech synthesis warning:', e);
+    }
+  }
+
+  stopSpeaking(): void {
+    if (this.currentAudio) {
+      this.currentAudio.pause();
+      this.currentAudio.currentTime = 0;
+      this.currentAudio = null;
+    }
+    if ('speechSynthesis' in window && window.speechSynthesis.speaking) {
+      window.speechSynthesis.cancel();
+    }
   }
 
   // ===================== Web Speech Recognition =====================
@@ -434,27 +593,44 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
     r.interimResults = true;
     r.lang = 'en-US';
     r.onresult = (ev: any) => {
-      let finalText = '', interim = '';
+      let finalText = '',
+        interim = '';
       for (let i = ev.resultIndex; i < ev.results.length; i++) {
         const res = ev.results[i];
         if (res.isFinal) finalText += res[0].transcript;
         else interim += res[0].transcript;
       }
-      if (interim) this.showTranscriptMsg('YOU', interim, false);
+      if (interim) {
+        this.debugStt = 'HEARING...';
+        this.debugLastHeard = interim;
+        this.showTranscriptMsg('YOU', interim, false);
+        this.cdr.detectChanges();
+      }
       if (finalText.trim()) {
+        this.debugStt = 'FINAL RESULT';
+        this.debugLastHeard = finalText.trim();
+        this.appendDebug(`STT final: "${finalText.trim()}"`);
         this.showTranscriptMsg('YOU', finalText.trim());
         this.respond(finalText.trim());
       }
     };
     r.onerror = (e: any) => {
+      this.debugStt = 'ERROR: ' + e.error;
+      this.appendDebug(`STT error: ${e.error}`);
       console.warn('Speech error:', e.error);
       if (e.error === 'not-allowed') {
+        this.debugMic = 'BLOCKED — click page';
         this.needClickToStart = true;
         this.disableMic();
       }
     };
     r.onend = () => {
-      if (this.recognizing) { try { r.start(); } catch (e) {} }
+      this.appendDebug('STT session ended — restarting...');
+      if (this.recognizing) {
+        try {
+          r.start();
+        } catch (e) {}
+      }
     };
     return r;
   }
@@ -462,61 +638,131 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
   private enableMic(): void {
     const SR: any = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SR) {
-      this.showTranscriptMsg('ASTRA', "Speech Recognition non-supported in this browser. Please use Chrome/Edge.");
+      this.debugMic = 'NOT SUPPORTED';
+      this.debugStt = 'NOT SUPPORTED';
+      this.appendDebug('SpeechRecognition API not found — use Chrome or Edge');
+      this.showTranscriptMsg(
+        'ASTRA',
+        'Speech Recognition non-supported in this browser. Please use Chrome/Edge.',
+      );
       return;
     }
+    this.appendDebug('SpeechRecognition API found ✅');
     if (!this.recognition) this.recognition = this.buildRecognition();
     try {
       this.recognition.start();
       this.recognizing = true;
+      this.debugMic = 'ACTIVE';
+      this.debugStt = 'RECOGNIZING';
+      this.appendDebug('Mic started — listening for speech');
       this.setMode('listening');
-    } catch (e) {
+    } catch (e: any) {
+      this.debugMic = 'FAILED: ' + (e?.message ?? 'unknown');
+      this.appendDebug('Mic start FAILED: ' + (e?.message ?? e));
       this.needClickToStart = true;
     }
   }
 
   private disableMic(): void {
     this.recognizing = false;
-    if (this.recognition) { try { this.recognition.stop(); } catch (e) {} }
+    if (this.recognition) {
+      try {
+        this.recognition.stop();
+      } catch (e) {}
+    }
     this.setMode('idle');
   }
 
   private async attachVolumeMeter(): Promise<void> {
+    if (this.micStream) {
+      if (this.audioCtx?.state === 'suspended') {
+        await this.audioCtx.resume().catch(() => undefined);
+      }
+      return;
+    }
+
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+        },
+      });
+      this.micStream = stream;
+      this.appendDebug('Volume meter: mic stream acquired ✅');
       const AC: any = (window as any).AudioContext || (window as any).webkitAudioContext;
+      if (!AC) throw new Error('Web Audio API is unavailable in this browser.');
       const ac = new AC();
+      this.audioCtx = ac;
+      // Try to resume immediately (may fail without user gesture)
+      if (ac.state === 'suspended') {
+        this.appendDebug('AudioContext suspended — click anywhere on page to activate mic');
+        ac.resume().catch(() => {});
+      }
       const src = ac.createMediaStreamSource(stream);
       const analyser = ac.createAnalyser();
-      analyser.fftSize = 64;
+      analyser.fftSize = 1024;
+      analyser.smoothingTimeConstant = 0.15;
       src.connect(analyser);
-      const data = new Uint8Array(analyser.frequencyBinCount);
+      const data = new Uint8Array(analyser.fftSize);
+      let frameCount = 0;
 
       const loop = () => {
-        analyser.getByteFrequencyData(data);
-        let sum = 0;
+        analyser.getByteTimeDomainData(data);
+        let sumSquares = 0;
         for (let i = 0; i < data.length; i++) {
-          sum += data[i];
-          this.engine.audioData[i] = data[i] / 255;
+          const sample = (data[i] - 128) / 128;
+          sumSquares += sample * sample;
+          if (i < this.engine.audioData.length) {
+            this.engine.audioData[i] = Math.min(1, Math.abs(sample) * 4);
+          }
         }
-        const avg = sum / data.length / 255;
+        // RMS measures actual waveform amplitude. The previous frequency-bin
+        // average commonly reported 0% for a valid voice stream.
+        const rms = Math.sqrt(sumSquares / data.length);
+        const level = Math.min(1, rms * 5);
         if (this.recognizing && this.engine.mode !== 'speaking') {
-          this.engine.targetEnergy = Math.max(0.18, Math.min(1, avg * 2.8));
+          this.engine.targetEnergy = Math.max(0.18, level);
         }
-        requestAnimationFrame(loop);
+        // Update debug mic level every 15 frames (~4x/sec)
+        frameCount++;
+        if (frameCount % 15 === 0) {
+          const pct = Math.round(level * 100);
+          const bar =
+            '█'.repeat(Math.min(20, Math.round(pct / 5))) +
+            '░'.repeat(Math.max(0, 20 - Math.round(pct / 5)));
+          this.debugMicLevel = `${pct}% [${bar}] ${ac.state}`;
+          this.cdr.detectChanges();
+        }
+        this.micMeterRaf = requestAnimationFrame(loop);
       };
       this.zone.runOutsideAngular(() => loop());
-    } catch (e) {
+    } catch (e: any) {
+      this.micStream = null;
+      this.debugMicLevel = 'FAILED';
+      this.appendDebug('Volume meter FAILED: ' + (e?.message ?? e));
       this.needClickToStart = true;
     }
+  }
+
+  private stopVolumeMeter(): void {
+    if (this.micMeterRaf !== null) cancelAnimationFrame(this.micMeterRaf);
+    this.micMeterRaf = null;
+    this.micStream?.getTracks().forEach((track) => track.stop());
+    this.micStream = null;
+    void this.audioCtx?.close();
+    this.audioCtx = null;
   }
 
   // ===================== Robust Hand Gesture Vision Engine =====================
   private isSkin(r: number, g: number, b: number): boolean {
     if (r < 40 && g < 40 && b < 40) return false;
-    const max = Math.max(r, g, b), min = Math.min(r, g, b);
+    const max = Math.max(r, g, b),
+      min = Math.min(r, g, b);
     const diff = max - min;
-    const rgbSkin = r > 50 && g > 25 && b > 15 && r > g && r > b && diff > 10 && Math.abs(r - g) > 8;
+    const rgbSkin =
+      r > 50 && g > 25 && b > 15 && r > g && r > b && diff > 10 && Math.abs(r - g) > 8;
 
     // YCbCr Color space
     const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
@@ -539,18 +785,31 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
     this.sctx.restore();
 
     let img: ImageData;
-    try { img = this.sctx.getImageData(0, 0, this.SAMPLE_W, this.SAMPLE_H); } catch (e) { return; }
+    try {
+      img = this.sctx.getImageData(0, 0, this.SAMPLE_W, this.SAMPLE_H);
+    } catch (e) {
+      return;
+    }
     const d = img.data;
-    let sumX = 0, sumY = 0, count = 0;
-    let minX = this.SAMPLE_W, maxX = 0, minY = this.SAMPLE_H, maxY = 0;
+    let sumX = 0,
+      sumY = 0,
+      count = 0;
+    let minX = this.SAMPLE_W,
+      maxX = 0,
+      minY = this.SAMPLE_H,
+      maxY = 0;
 
     for (let y = 0; y < this.SAMPLE_H; y++) {
       for (let x = 0; x < this.SAMPLE_W; x++) {
         const i = (y * this.SAMPLE_W + x) * 4;
         if (this.isSkin(d[i], d[i + 1], d[i + 2])) {
-          sumX += x; sumY += y; count++;
-          if (x < minX) minX = x; if (x > maxX) maxX = x;
-          if (y < minY) minY = y; if (y > maxY) maxY = y;
+          sumX += x;
+          sumY += y;
+          count++;
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
         }
       }
     }
@@ -561,8 +820,12 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
     octx.clearRect(0, 0, overlay.width, overlay.height);
 
     if (count > 20) {
-      const sx = overlay.width / this.SAMPLE_W, sy = overlay.height / this.SAMPLE_H;
-      const bx = minX * sx, by = minY * sy, bwPx = (maxX - minX) * sx, bhPx = (maxY - minY) * sy;
+      const sx = overlay.width / this.SAMPLE_W,
+        sy = overlay.height / this.SAMPLE_H;
+      const bx = minX * sx,
+        by = minY * sy,
+        bwPx = (maxX - minX) * sx,
+        bhPx = (maxY - minY) * sy;
 
       // Draw Vision Hand Bounding Reticle
       octx.strokeStyle = '#00ffcc';
@@ -585,8 +848,8 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
 
       const rawCx = sumX / count;
       const rawCy = sumY / count;
-      const normX = (0.5 - (rawCx / this.SAMPLE_W)) * 2;
-      const normY = ((rawCy / this.SAMPLE_H) - 0.5) * 2;
+      const normX = (0.5 - rawCx / this.SAMPLE_W) * 2;
+      const normY = (rawCy / this.SAMPLE_H - 0.5) * 2;
       this.handPos.present = true;
       this.handPos.targetX = Math.max(-1, Math.min(1, normX));
       this.handPos.targetY = Math.max(-1, Math.min(1, normY));
@@ -602,8 +865,10 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     this.gestureState.present = true;
-    const cx = sumX / count, cy = sumY / count;
-    const bw = (maxX - minX) || 1, bh = (maxY - minY) || 1;
+    const cx = sumX / count,
+      cy = sumY / count;
+    const bw = maxX - minX || 1,
+      bh = maxY - minY || 1;
     const fill = count / (bw * bh);
 
     this.gestureState.history.push({ x: cx, y: cy, area, bw, bh, fill, t: now });
@@ -615,15 +880,20 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
 
   private classifyGesture(bw: number, area: number, now: number): void {
     const hist = this.gestureState.history;
-    const first = hist[0], last = hist[hist.length - 1];
-    const dx = last.x - first.x, dy = last.y - first.y;
+    const first = hist[0],
+      last = hist[hist.length - 1];
+    const dx = last.x - first.x,
+      dy = last.y - first.y;
     const dt = (last.t - first.t) / 1000 || 0.001;
-    const speedX = dx / dt, speedY = dy / dt;
+    const speedX = dx / dt,
+      speedY = dy / dt;
 
     let signChanges = 0;
     for (let i = 2; i < hist.length; i++) {
-      const d1 = hist[i - 1].x - hist[i - 2].x, d2 = hist[i].x - hist[i - 1].x;
-      if (Math.sign(d1) !== 0 && Math.sign(d2) !== 0 && Math.sign(d1) !== Math.sign(d2)) signChanges++;
+      const d1 = hist[i - 1].x - hist[i - 2].x,
+        d2 = hist[i].x - hist[i - 1].x;
+      if (Math.sign(d1) !== 0 && Math.sign(d2) !== 0 && Math.sign(d1) !== Math.sign(d2))
+        signChanges++;
     }
 
     let gesture: string | null = null;
@@ -634,7 +904,10 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
     else if (speedY < -32) gesture = 'RAISE';
     else if (area < 0.07 && bw < 30) gesture = 'FIST';
 
-    if (gesture && (gesture !== this.gestureState.lastGesture || now - this.gestureState.lastGestureAt > 1000)) {
+    if (
+      gesture &&
+      (gesture !== this.gestureState.lastGesture || now - this.gestureState.lastGestureAt > 1000)
+    ) {
       this.gestureState.lastGesture = gesture;
       this.gestureState.lastGestureAt = now;
       this.reactToGesture(gesture);
@@ -673,7 +946,7 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
       const video = this.camVideoRef?.nativeElement;
       if (!video) return;
       this.camStream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'user', width: { ideal: 320 }, height: { ideal: 240 } }
+        video: { facingMode: 'user', width: { ideal: 320 }, height: { ideal: 240 } },
       });
       video.srcObject = this.camStream;
       await video.play();
@@ -690,7 +963,10 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
   private disableCamera(): void {
     if (this.camRAF) cancelAnimationFrame(this.camRAF);
     this.camRAF = null;
-    if (this.camStream) { this.camStream.getTracks().forEach(t => t.stop()); this.camStream = null; }
+    if (this.camStream) {
+      this.camStream.getTracks().forEach((t) => t.stop());
+      this.camStream = null;
+    }
     this.camPreviewVisible = false;
     this.gestureState.present = false;
     this.gestureState.history.length = 0;
