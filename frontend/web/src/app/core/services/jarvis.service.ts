@@ -42,7 +42,7 @@ export class JarvisService {
     return getAstraWebRuntimeConfig();
   }
 
-  private get authenticatedHeaders(): HttpHeaders {
+  private get identityHeaders(): HttpHeaders {
     const { userUeid } = this.runtimeConfig;
     if (!userUeid) {
       throw new Error(
@@ -50,9 +50,12 @@ export class JarvisService {
       );
     }
     return new HttpHeaders({
-      'Content-Type': 'application/json',
       'x-astra-user-ueid': userUeid,
     });
+  }
+
+  private get authenticatedHeaders(): HttpHeaders {
+    return this.identityHeaders.set('Content-Type', 'application/json');
   }
 
   submitTurn(req: SubmitTurnRequest): Observable<JarvisTurnResponse> {
@@ -108,6 +111,38 @@ export class JarvisService {
     } catch {
       return null;
     }
+  }
+
+  async transcribeSpeech(audio: Blob, language?: string): Promise<string> {
+    if (audio.size === 0) {
+      throw new Error('No speech was captured. Please try again.');
+    }
+
+    const { apiBaseUrl } = this.runtimeConfig;
+    const extension = audio.type.includes('ogg')
+      ? 'ogg'
+      : audio.type.includes('wav')
+        ? 'wav'
+        : audio.type.includes('mp4')
+          ? 'm4a'
+          : 'webm';
+    const body = new FormData();
+    body.append('audio', audio, `astra-voice.${extension}`);
+    if (language) body.append('language', language);
+
+    const response = await firstValueFrom(
+      this.http.post<{
+        success: boolean;
+        data?: { text?: string };
+      }>(`${apiBaseUrl}/jarvis/transcriptions`, body, {
+        headers: this.identityHeaders,
+      }),
+    );
+    const text = response.success ? response.data?.text?.trim() : '';
+    if (!text) {
+      throw new Error('ASTRA could not transcribe that recording. Please try again.');
+    }
+    return text;
   }
 
   checkHealth(): Observable<{ status: string; services: Record<string, string> }> {

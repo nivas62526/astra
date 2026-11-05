@@ -107,7 +107,13 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
   private respondingToJarvis = false;
   private audioCtx: AudioContext | null = null;
   private micStream: MediaStream | null = null;
+  private micStreamRequest: Promise<MediaStream> | null = null;
   private micMeterRaf: number | null = null;
+  private fallbackRecorder: MediaRecorder | null = null;
+  private fallbackChunks: Blob[] = [];
+  private fallbackStopTimer: number | null = null;
+  private submitFallbackRecording = false;
+  private fallbackStarting = false;
 
   // ---- DEBUG state (visible on screen) ----
   debugMic = 'NOT STARTED';
@@ -202,9 +208,14 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
       this.rafId = requestAnimationFrame(this.frame);
     });
 
-    this.enableMic();
     this.enableCamera();
-    void this.attachVolumeMeter();
+    this.debugMic = 'CLICK TO START';
+    this.debugStt = this.getSpeechRecognitionConstructor() ? 'READY' : 'RECORDING FALLBACK READY';
+    this.appendDebug(
+      this.getSpeechRecognitionConstructor()
+        ? 'Browser speech recognition is ready. Click the ASTRA surface to speak.'
+        : 'Browser speech recognition is unavailable. Click the ASTRA surface to record for secure server transcription.',
+    );
 
     // Auto-resume AudioContext on first user interaction anywhere
     const unlockAudio = () => {
@@ -245,6 +256,10 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
     if (this.needClickToStart) {
       this.needClickToStart = false;
       this.cdr.detectChanges();
+    }
+    if (this.isFallbackRecording()) {
+      this.stopFallbackRecording(true);
+      return;
     }
     if (!this.recognizing) {
       this.enableMic();
@@ -584,9 +599,13 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  // ===================== Web Speech Recognition =====================
+  // ===================== Speech recognition and recording fallback =====================
+  private getSpeechRecognitionConstructor(): any {
+    return (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+  }
+
   private buildRecognition(): any {
-    const SR: any = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    const SR = this.getSpeechRecognitionConstructor();
     if (!SR) return null;
     const r = new SR();
     r.continuous = true;
@@ -618,13 +637,19 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
       this.debugStt = 'ERROR: ' + e.error;
       this.appendDebug(`STT error: ${e.error}`);
       console.warn('Speech error:', e.error);
-      if (e.error === 'not-allowed') {
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
         this.debugMic = 'BLOCKED — click page';
         this.needClickToStart = true;
         this.disableMic();
+      } else if (!this.isFallbackRecording()) {
+        this.appendDebug('Browser speech recognition failed; switching to recording fallback.');
+        this.recognizing = false;
+        this.recognition = null;
+        void this.startFallbackRecording();
       }
     };
     r.onend = () => {
+      if (this.recognition !== r) return;
       this.appendDebug('STT session ended — restarting...');
       if (this.recognizing) {
         try {
@@ -636,18 +661,13 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private enableMic(): void {
-    const SR: any = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    const SR = this.getSpeechRecognitionConstructor();
     if (!SR) {
-      this.debugMic = 'NOT SUPPORTED';
-      this.debugStt = 'NOT SUPPORTED';
-      this.appendDebug('SpeechRecognition API not found — use Chrome or Edge');
-      this.showTranscriptMsg(
-        'ASTRA',
-        'Speech Recognition non-supported in this browser. Please use Chrome/Edge.',
-      );
+      void this.startFallbackRecording();
       return;
     }
-    this.appendDebug('SpeechRecognition API found ✅');
+    if (this.recognizing) return;
+    this.appendDebug('Browser SpeechRecognition API found.');
     if (!this.recognition) this.recognition = this.buildRecognition();
     try {
       this.recognition.start();
@@ -663,7 +683,164 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
+  private isFallbackRecording(): boolean {
+    return this.fallbackRecorder?.state === 'recording';
+  }
+
+  private selectRecordingMimeType(): string | undefined {
+    if (typeof MediaRecorder === 'undefined') return undefined;
+    return ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/ogg'].find(
+      (mimeType) => MediaRecorder.isTypeSupported(mimeType),
+    );
+  }
+
+  private async getMicrophoneStream(): Promise<MediaStream> {
+    if (this.micStream) return this.micStream;
+    if (!this.micStreamRequest) {
+      this.micStreamRequest = navigator.mediaDevices
+        .getUserMedia({
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true,
+          },
+        })
+        .then((stream) => {
+          this.micStream = stream;
+          this.appendDebug('Microphone stream acquired.');
+          return stream;
+        })
+        .finally(() => {
+          this.micStreamRequest = null;
+        });
+    }
+    return this.micStreamRequest;
+  }
+
+  private async startFallbackRecording(): Promise<void> {
+    if (this.isFallbackRecording() || this.fallbackStarting) return;
+    if (typeof MediaRecorder === 'undefined') {
+      this.debugMic = 'RECORDING UNSUPPORTED';
+      this.debugStt = 'UNAVAILABLE';
+      this.showTranscriptMsg(
+        'ASTRA',
+        'This browser cannot capture audio. Please use a current Chromium, Edge, or Firefox browser.',
+      );
+      this.appendDebug('MediaRecorder API is unavailable.');
+      return;
+    }
+
+    this.fallbackStarting = true;
+    try {
+      const stream = await this.getMicrophoneStream();
+      const mimeType = this.selectRecordingMimeType();
+      const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+      this.fallbackRecorder = recorder;
+      this.fallbackChunks = [];
+      this.submitFallbackRecording = false;
+
+      recorder.ondataavailable = (event) => {
+        if (event.data.size > 0) this.fallbackChunks.push(event.data);
+      };
+      recorder.onstop = () => {
+        const shouldSubmit = this.submitFallbackRecording;
+        const audio = new Blob(this.fallbackChunks, {
+          type: recorder.mimeType || mimeType || 'audio/webm',
+        });
+        this.fallbackRecorder = null;
+        this.fallbackChunks = [];
+        this.submitFallbackRecording = false;
+        if (this.fallbackStopTimer !== null) clearTimeout(this.fallbackStopTimer);
+        this.fallbackStopTimer = null;
+        if (shouldSubmit) void this.transcribeFallbackRecording(audio);
+      };
+      recorder.start(250);
+      this.recognizing = true;
+      this.debugMic = 'RECORDING';
+      this.debugStt = 'RECORDING — CLICK TO SEND';
+      this.appendDebug(
+        'Recording voice clip. Click the ASTRA surface again to send it for transcription.',
+      );
+      this.showTranscriptMsg('ASTRA', 'Listening. Click again when you finish speaking.', false);
+      this.setMode('listening');
+      void this.attachVolumeMeter();
+      this.fallbackStopTimer = window.setTimeout(() => this.stopFallbackRecording(true), 15_000);
+    } catch (e: any) {
+      this.recognizing = false;
+      this.debugMic = 'MICROPHONE BLOCKED';
+      this.debugStt = 'UNAVAILABLE';
+      this.needClickToStart = true;
+      this.appendDebug('Recording fallback failed: ' + (e?.message ?? e));
+      this.showTranscriptMsg(
+        'ASTRA',
+        'Microphone access was blocked. Allow it in your browser and try again.',
+      );
+    } finally {
+      this.fallbackStarting = false;
+    }
+  }
+
+  private stopFallbackRecording(submit: boolean): void {
+    const recorder = this.fallbackRecorder;
+    if (!recorder || recorder.state === 'inactive') return;
+    this.submitFallbackRecording = submit;
+    this.recognizing = false;
+    this.debugMic = submit ? 'TRANSCRIBING' : 'READY — CLICK TO SPEAK';
+    this.debugStt = submit ? 'SENDING AUDIO' : 'IDLE';
+    this.setMode('idle');
+    try {
+      recorder.stop();
+    } catch {
+      this.fallbackRecorder = null;
+    }
+  }
+
+  private async transcribeFallbackRecording(audio: Blob): Promise<void> {
+    if (audio.size === 0) {
+      this.debugMic = 'READY — CLICK TO SPEAK';
+      this.debugStt = 'NO AUDIO';
+      this.showTranscriptMsg('ASTRA', 'No audio was captured. Please try again.');
+      return;
+    }
+
+    try {
+      this.debugStt = 'TRANSCRIBING';
+      this.appendDebug(`Sending ${audio.size} byte recording for transcription.`);
+      const text = await this.jarvisService.transcribeSpeech(audio);
+      this.debugMic = 'READY — CLICK TO SPEAK';
+      this.debugStt = 'FINAL RESULT';
+      this.debugLastHeard = text;
+      this.appendDebug(`Transcription final: "${text}"`);
+      this.showTranscriptMsg('YOU', text);
+      this.respond(text);
+    } catch (e: any) {
+      this.debugMic = 'READY — CLICK TO SPEAK';
+      this.debugStt = 'TRANSCRIPTION FAILED';
+      this.appendDebug('Transcription failed: ' + (e?.message ?? e));
+      this.showTranscriptMsg('ASTRA', 'I could not transcribe that recording. Please try again.');
+    } finally {
+      this.cdr.detectChanges();
+    }
+  }
+
+  private cancelFallbackRecording(): void {
+    if (this.fallbackStopTimer !== null) clearTimeout(this.fallbackStopTimer);
+    this.fallbackStopTimer = null;
+    this.submitFallbackRecording = false;
+    this.fallbackStarting = false;
+    if (this.fallbackRecorder?.state === 'recording') {
+      try {
+        this.fallbackRecorder.stop();
+      } catch {
+        // The recorder may have already stopped.
+      }
+    }
+    this.fallbackRecorder = null;
+    this.fallbackChunks = [];
+  }
+
   private disableMic(): void {
+    this.cancelFallbackRecording();
     this.recognizing = false;
     if (this.recognition) {
       try {
@@ -674,23 +851,15 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private async attachVolumeMeter(): Promise<void> {
-    if (this.micStream) {
-      if (this.audioCtx?.state === 'suspended') {
+    if (this.micStream && this.audioCtx) {
+      if (this.audioCtx.state === 'suspended') {
         await this.audioCtx.resume().catch(() => undefined);
       }
       return;
     }
 
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: {
-          echoCancellation: true,
-          noiseSuppression: true,
-          autoGainControl: true,
-        },
-      });
-      this.micStream = stream;
-      this.appendDebug('Volume meter: mic stream acquired ✅');
+      const stream = await this.getMicrophoneStream();
       const AC: any = (window as any).AudioContext || (window as any).webkitAudioContext;
       if (!AC) throw new Error('Web Audio API is unavailable in this browser.');
       const ac = new AC();

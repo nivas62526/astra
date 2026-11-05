@@ -18,7 +18,9 @@ import { JarvisService } from './jarvis.service';
 import { JarvisTtsController } from './jarvis-tts.controller';
 import { FishAudioTtsService } from './fish-audio-tts.service';
 import { GroqJarvisResponseProvider } from './groq-jarvis-response.provider';
+import { GroqSpeechTranscriptionService } from './groq-speech-transcription.service';
 import { OllamaJarvisResponseProvider } from './ollama-jarvis-response.provider';
+import { JarvisTranscriptionController } from './jarvis-transcription.controller';
 
 @Module({
   imports: [
@@ -33,6 +35,7 @@ import { OllamaJarvisResponseProvider } from './ollama-jarvis-response.provider'
     JarvisActionController,
     JarvisDeviceController,
     JarvisTtsController,
+    JarvisTranscriptionController,
   ],
   providers: [
     JarvisService,
@@ -43,6 +46,7 @@ import { OllamaJarvisResponseProvider } from './ollama-jarvis-response.provider'
     FishAudioTtsService,
     // Register supported providers (Groq cloud, Ollama local)
     GroqJarvisResponseProvider,
+    GroqSpeechTranscriptionService,
     OllamaJarvisResponseProvider,
     // Dynamic provider selection based on AI_PROVIDER env config (defaults to Groq).
     {
@@ -52,7 +56,9 @@ import { OllamaJarvisResponseProvider } from './ollama-jarvis-response.provider'
         groq: GroqJarvisResponseProvider,
         ollama: OllamaJarvisResponseProvider,
       ) => {
-        const provider = configService.get<string>('ai.provider')?.toLowerCase();
+        const provider = configService
+          .get<string>('ai.provider')
+          ?.toLowerCase();
         switch (provider) {
           case 'ollama':
             return ollama;
@@ -68,7 +74,11 @@ import { OllamaJarvisResponseProvider } from './ollama-jarvis-response.provider'
       ],
     },
   ],
-  exports: [JarvisService, JarvisDeviceService, FishAudioTtsService, JARVIS_RESPONSE_PROVIDER],
+  exports: [
+    JarvisService,
+    JarvisDeviceService,
+    FishAudioTtsService,
+    JARVIS_RESPONSE_PROVIDER,
+  ],
 })
 export class JarvisModule {}
-

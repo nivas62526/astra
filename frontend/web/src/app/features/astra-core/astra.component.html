@@ -45,7 +45,7 @@
         (click)="onDebugSend(debugInput.value); debugInput.value = ''">SEND</button>
     </div>
 
-    <div>MIC: <span [style.color]="debugMic === 'ACTIVE' ? '#0f0' : '#f00'">{{ debugMic }}</span> | MIC LEVEL: <span style="color:#0ff;">{{ debugMicLevel }}</span> | STT: <span [style.color]="debugStt === 'RECOGNIZING' ? '#0f0' : '#f00'">{{ debugStt }}</span></div>
+    <div>MIC: <span [style.color]="debugMic.includes('ACTIVE') || debugMic.includes('RECORDING') ? '#0f0' : '#f00'">{{ debugMic }}</span> | MIC LEVEL: <span style="color:#0ff;">{{ debugMicLevel }}</span> | STT: <span [style.color]="debugStt.includes('RECOGNIZING') || debugStt.includes('RECORDING') ? '#0f0' : '#f00'">{{ debugStt }}</span></div>
     <div>LAST HEARD: "<span style="color:#0ff;">{{ debugLastHeard }}</span>"</div>
     <div>JARVIS: <span style="color:#ff0;">{{ debugJarvis }}</span></div>
     <div>TTS: <span style="color:#f0f;">{{ debugTts }}</span></div>

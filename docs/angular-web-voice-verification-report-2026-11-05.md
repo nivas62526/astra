@@ -49,3 +49,24 @@ claiming an end-to-end microphone-to-speaker pass. If the level stays at zero
 after permission is granted, select the intended microphone in the browser or
 Windows **Sound > Input** settings; that is a device-routing issue rather than
 an application authentication failure.
+
+## Browser speech-recognition correction
+
+The original `/astra` and `/assistant` screens had no transcription fallback:
+they depended only on the browser-specific `SpeechRecognition` /
+`webkitSpeechRecognition` API. Browsers that do not expose that API therefore
+left ASTRA text-only even when microphone access itself was available.
+
+Both screens now preserve that browser API as a fast path and fall back to an
+explicit short `MediaRecorder` recording when it is absent or fails. On the
+second click (or after 15 seconds), the client sends the recording to the
+permission-protected `POST /api/v1/jarvis/transcriptions` endpoint. The
+backend accepts only bounded, supported audio uploads in memory, forwards the
+recording to the already configured Groq speech-to-text service, and does not
+persist the recording. The endpoint requires `jarvis:WRITE`; an
+unauthenticated request was verified to return HTTP 401.
+
+To use the fallback, refresh `/astra`, click the ASTRA surface once, speak,
+then click the surface again to submit the recording. The debug panel changes
+from `RECORDING` to `TRANSCRIBING`, then shows the final transcript before the
+normal JARVIS response and Fish Audio reply.
