@@ -22,6 +22,8 @@ interface GesturePoint {
   t: number;
 }
 
+type VisionVoiceAction = 'camera-on' | 'camera-off' | 'gestures-on' | 'gestures-off';
+
 @Component({
   selector: 'app-astra',
   standalone: true,
@@ -45,7 +47,7 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
   showTranscript = false;
   gestureTagText = '';
   showGestureTagFlag = false;
-  camPreviewVisible = false;
+  gestureScanEnabled = false;
   needClickToStart = false;
   showNavMenu = false;
   bgFilter = 'saturate(1.05) brightness(0.92)';
@@ -91,8 +93,6 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
     lastGestureAt: 0,
     present: false,
   };
-  private lastSpokenGestureAt = 0;
-
   public handPos = {
     targetX: 0,
     targetY: 0,
@@ -105,6 +105,7 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
   private conversationUeid: string | null = null;
   private currentAudio: HTMLAudioElement | null = null;
   private respondingToJarvis = false;
+  private processingVisionCommand = false;
   private audioCtx: AudioContext | null = null;
   private micStream: MediaStream | null = null;
   private micStreamRequest: Promise<MediaStream> | null = null;
@@ -168,15 +169,6 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
     return { px: x3 * scale, py: y3 * scale, pz: z2 };
   }
 
-  private gestureReplies: Record<string, string> = {
-    'OPEN HAND': 'Hand recognized. Systems standing by.',
-    WAVE: 'Greetings. ASTRA core active.',
-    'SWIPE RIGHT': 'Swipe Right confirmed. Navigating to Dashboard.',
-    'SWIPE LEFT': 'Swipe Left confirmed. Navigating to Markets.',
-    RAISE: 'Hand Raised. Engaging tactical layer.',
-    FIST: 'Fist locked. Perimeter secured.',
-  };
-
   constructor(
     private zone: NgZone,
     private cdr: ChangeDetectorRef,
@@ -208,7 +200,6 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
       this.rafId = requestAnimationFrame(this.frame);
     });
 
-    this.enableCamera();
     this.debugMic = 'CLICK TO START';
     this.debugStt = this.getSpeechRecognitionConstructor() ? 'READY' : 'RECORDING FALLBACK READY';
     this.appendDebug(
@@ -257,6 +248,10 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
       this.needClickToStart = false;
       this.cdr.detectChanges();
     }
+    if (this.respondingToJarvis || this.engine.mode === 'speaking') {
+      this.appendDebug('Voice turn is still active. Wait for ASTRA to finish before starting the next one.');
+      return;
+    }
     if (this.isFallbackRecording()) {
       this.stopFallbackRecording(true);
       return;
@@ -265,9 +260,34 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
       this.enableMic();
     }
     void this.attachVolumeMeter();
-    if (!this.camStream) {
-      this.enableCamera();
+  }
+
+  get cameraActive(): boolean {
+    return this.camStream !== null;
+  }
+
+  async toggleCamera(): Promise<void> {
+    if (this.camStream) {
+      this.disableCamera();
+      this.appendDebug('Camera stopped.');
+    } else if (await this.enableCamera()) {
+      this.appendDebug('Camera started. Gesture scanning remains off until explicitly enabled.');
     }
+    this.cdr.detectChanges();
+  }
+
+  async toggleGestureScan(): Promise<void> {
+    if (this.gestureScanEnabled) {
+      this.gestureScanEnabled = false;
+      this.resetGestureTracking();
+      this.appendDebug('Gesture scanning paused.');
+    } else if (!this.camStream) {
+      this.appendDebug('Start the camera preview before enabling gesture scanning.');
+    } else {
+      this.gestureScanEnabled = true;
+      this.appendDebug('Gesture scanning enabled in visual-only mode. Voice always takes priority.');
+    }
+    this.cdr.detectChanges();
   }
 
   private onResize = () => this.resize();
@@ -428,20 +448,39 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
   private showGestureTag(text: string): void {
     this.gestureTagText = text;
     this.showGestureTagFlag = true;
-    this.setMode('gesture');
+    if (!this.isVoicePriorityActive()) {
+      this.setMode('gesture');
+    }
     this.cdr.detectChanges();
 
     clearTimeout(this.gestureTagTimer);
     this.gestureTagTimer = setTimeout(() => {
       this.showGestureTagFlag = false;
-      this.setMode(this.recognizing ? 'listening' : 'idle');
+      if (this.engine.mode === 'gesture') {
+        this.setMode(this.recognizing ? 'listening' : 'idle');
+      }
       this.cdr.detectChanges();
     }, 1800);
+  }
+
+  private isVoicePriorityActive(): boolean {
+    return (
+      this.recognizing ||
+      this.respondingToJarvis ||
+      this.processingVisionCommand ||
+      this.engine.mode === 'speaking'
+    );
   }
 
   // ===================== Brain Response Logic (Qwen3 via JARVIS Backend) =====================
   private respond(userText: string): void {
     const t = userText.toLowerCase();
+
+    const visionAction = this.parseVisionVoiceAction(t);
+    if (visionAction) {
+      void this.runVisionVoiceAction(visionAction);
+      return;
+    }
 
     // ── Fast-path: local navigation commands (no backend needed) ──
     const navRoutes: [RegExp, string, string][] = [
@@ -515,9 +554,80 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
       });
   }
 
+  private parseVisionVoiceAction(text: string): VisionVoiceAction | null {
+    const mentionsCamera = /\b(camera|vision)\b/.test(text);
+    const mentionsGestures = /\bgestures?\b/.test(text);
+    const turnsOff =
+      /\b(turn off|switch off|stop|disable|close)\b/.test(text) ||
+      /\b(?:camera|vision|gestures?)\s+off\b/.test(text) ||
+      /\b(?:turn|switch)\s+(?:the\s+)?(?:camera|vision|gestures?)\s+off\b/.test(text);
+    const turnsOn =
+      /\b(turn on|switch on|start|enable|open)\b/.test(text) ||
+      /\b(?:camera|vision|gestures?)\s+on\b/.test(text) ||
+      /\b(?:turn|switch)\s+(?:the\s+)?(?:camera|vision|gestures?)\s+on\b/.test(text);
+
+    if (mentionsGestures) {
+      if (turnsOff) return 'gestures-off';
+      if (turnsOn) return 'gestures-on';
+    }
+    if (mentionsCamera) {
+      if (turnsOff) return 'camera-off';
+      if (turnsOn) return 'camera-on';
+    }
+    return null;
+  }
+
+  private async runVisionVoiceAction(action: VisionVoiceAction): Promise<void> {
+    if (this.processingVisionCommand) return;
+    this.processingVisionCommand = true;
+    try {
+      switch (action) {
+        case 'camera-on': {
+          const started = await this.enableCamera();
+          this.speak(
+            started
+              ? 'Camera preview is on. Gesture scanning remains off until you ask me to enable gestures.'
+              : 'I need one-time camera permission. Use the Camera button once to approve it, then voice commands can control the camera.',
+          );
+          break;
+        }
+        case 'camera-off':
+          this.disableCamera();
+          this.speak('Camera is off.');
+          break;
+        case 'gestures-on': {
+          const started = await this.enableCamera();
+          if (started) {
+            this.gestureScanEnabled = true;
+            this.cdr.detectChanges();
+            this.speak(
+              'Camera and gesture scanning are on. Gesture feedback is visual only, and your voice always takes priority.',
+            );
+          } else {
+            this.speak(
+              'I need one-time camera permission. Use the Camera button once to approve it, then ask me to enable gestures.',
+            );
+          }
+          break;
+        }
+        case 'gestures-off':
+          this.gestureScanEnabled = false;
+          this.resetGestureTracking();
+          this.cdr.detectChanges();
+          this.speak('Gesture scanning is off. The camera preview remains on.');
+          break;
+      }
+    } finally {
+      this.processingVisionCommand = false;
+    }
+  }
+
   // ===================== TTS: Fish Audio (primary) + Browser fallback =====================
   private speak(text: string): void {
     this.stopSpeaking();
+    // Mark the entire TTS lifecycle as voice-priority, including the short
+    // interval while the server is preparing Fish Audio bytes.
+    this.setMode('speaking');
     this.showTranscriptMsg('ASTRA', text);
     this.debugTts = 'TRYING FISH AUDIO...';
     this.appendDebug(`speak() called: "${text.substring(0, 60)}..."`);
@@ -564,7 +674,11 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private speakWithBrowser(text: string): void {
-    if (!('speechSynthesis' in window)) return;
+    if (!('speechSynthesis' in window)) {
+      this.debugTts = 'BROWSER TTS UNAVAILABLE';
+      this.setMode('idle');
+      return;
+    }
     try {
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
@@ -582,6 +696,7 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
 
       u.onstart = () => this.setMode('speaking');
       u.onend = () => this.setMode(this.recognizing ? 'listening' : 'idle');
+      u.onerror = () => this.setMode(this.recognizing ? 'listening' : 'idle');
       window.speechSynthesis.speak(u);
     } catch (e) {
       console.warn('Speech synthesis warning:', e);
@@ -626,14 +741,27 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
         this.cdr.detectChanges();
       }
       if (finalText.trim()) {
+        const spokenText = finalText.trim();
         this.debugStt = 'FINAL RESULT';
-        this.debugLastHeard = finalText.trim();
-        this.appendDebug(`STT final: "${finalText.trim()}"`);
-        this.showTranscriptMsg('YOU', finalText.trim());
-        this.respond(finalText.trim());
+        this.debugMic = 'PROCESSING';
+        this.debugLastHeard = spokenText;
+        this.appendDebug(`STT final: "${spokenText}"`);
+        // A recognition session must not stay open while ASTRA is responding:
+        // otherwise its speaker output may be interpreted as the next command.
+        // Clearing the reference first also makes late stop/error events no-ops.
+        this.recognizing = false;
+        this.recognition = null;
+        try {
+          r.stop();
+        } catch {
+          // Recognition may already have ended after producing the final result.
+        }
+        this.showTranscriptMsg('YOU', spokenText);
+        this.respond(spokenText);
       }
     };
     r.onerror = (e: any) => {
+      if (this.recognition !== r) return;
       this.debugStt = 'ERROR: ' + e.error;
       this.appendDebug(`STT error: ${e.error}`);
       console.warn('Speech error:', e.error);
@@ -945,8 +1073,17 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
     const video = this.camVideoRef?.nativeElement;
     const overlay = this.camOverlayRef?.nativeElement;
     if (!video || !overlay || video.readyState < 2) return;
+    const octx = overlay.getContext('2d');
+    if (!octx) return;
 
-    const octx = overlay.getContext('2d') as CanvasRenderingContext2D;
+    // Camera may be active for preview, but vision work is strictly opt-in and
+    // pauses while a voice turn or reply is active. This keeps camera frames
+    // from competing with speech recognition or replacing its transcript.
+    if (!this.gestureScanEnabled || this.isVoicePriorityActive()) {
+      octx.clearRect(0, 0, overlay.width, overlay.height);
+      this.resetGestureTracking();
+      return;
+    }
 
     this.sctx.save();
     this.sctx.scale(-1, 1);
@@ -1065,17 +1202,21 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
         signChanges++;
     }
 
+    // This is intentionally only an experimental motion heuristic, not a
+    // trained gesture recognizer. Static silhouettes ("open hand", "fist")
+    // are deliberately excluded: colour segmentation cannot identify them
+    // reliably and used to repeatedly announce a hand from ordinary frames.
+    const absDx = Math.abs(dx);
+    const absDy = Math.abs(dy);
     let gesture: string | null = null;
-    if (area > 0.15 && Math.abs(speedX) < 22 && Math.abs(speedY) < 22) gesture = 'OPEN HAND';
-    else if (signChanges >= 2 && Math.abs(speedX) > 8) gesture = 'WAVE';
-    else if (speedX > 32) gesture = 'SWIPE RIGHT';
-    else if (speedX < -32) gesture = 'SWIPE LEFT';
-    else if (speedY < -32) gesture = 'RAISE';
-    else if (area < 0.07 && bw < 30) gesture = 'FIST';
+    if (signChanges >= 2 && absDx > 18 && Math.abs(speedX) > 18) gesture = 'WAVE';
+    else if (speedX > 45 && absDx > 22) gesture = 'SWIPE RIGHT';
+    else if (speedX < -45 && absDx > 22) gesture = 'SWIPE LEFT';
+    else if (speedY < -45 && absDy > 18) gesture = 'RAISE';
 
     if (
       gesture &&
-      (gesture !== this.gestureState.lastGesture || now - this.gestureState.lastGestureAt > 1000)
+      (gesture !== this.gestureState.lastGesture || now - this.gestureState.lastGestureAt > 1500)
     ) {
       this.gestureState.lastGesture = gesture;
       this.gestureState.lastGestureAt = now;
@@ -1084,24 +1225,11 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private reactToGesture(g: string): void {
+    if (!this.gestureScanEnabled || this.isVoicePriorityActive()) return;
+
     this.showGestureTag(g);
     this.addPulse();
-
-    const now = performance.now();
-    const reply = this.gestureReplies[g];
-
-    if (!this.recognizing && now - this.lastSpokenGestureAt > 2400 && reply) {
-      this.lastSpokenGestureAt = now;
-      this.speak(reply);
-    } else if (reply) {
-      this.showTranscriptMsg('ASTRA', reply);
-    }
-
-    if (g === 'SWIPE RIGHT') {
-      setTimeout(() => this.router.navigate(['/dashboard']), 1200);
-    } else if (g === 'SWIPE LEFT') {
-      setTimeout(() => this.router.navigate(['/market']), 1200);
-    }
+    this.appendDebug(`Gesture candidate: ${g}. No command is executed automatically.`);
   }
 
   private camLoop = () => {
@@ -1109,23 +1237,29 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
     this.camRAF = requestAnimationFrame(this.camLoop);
   };
 
-  private async enableCamera(): Promise<void> {
-    if (this.camStream) return;
+  private async enableCamera(): Promise<boolean> {
+    if (this.camStream) return true;
     try {
       const video = this.camVideoRef?.nativeElement;
-      if (!video) return;
+      if (!video) return false;
       this.camStream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: 'user', width: { ideal: 320 }, height: { ideal: 240 } },
       });
       video.srcObject = this.camStream;
       await video.play();
-      this.camPreviewVisible = true;
       this.cdr.detectChanges();
       this.syncOverlaySize();
       this.zone.runOutsideAngular(() => this.camLoop());
+      return true;
     } catch (e) {
       console.warn('Camera stream warning:', e);
+      this.camStream?.getTracks().forEach((track) => track.stop());
+      this.camStream = null;
+      const video = this.camVideoRef?.nativeElement;
+      if (video) video.srcObject = null;
       this.needClickToStart = true;
+      this.appendDebug('Camera could not start. Allow camera access and try again.');
+      return false;
     }
   }
 
@@ -1136,9 +1270,22 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
       this.camStream.getTracks().forEach((t) => t.stop());
       this.camStream = null;
     }
-    this.camPreviewVisible = false;
+    const video = this.camVideoRef?.nativeElement;
+    if (video) video.srcObject = null;
+    this.gestureScanEnabled = false;
+    this.resetGestureTracking();
+    const overlay = this.camOverlayRef?.nativeElement;
+    overlay?.getContext('2d')?.clearRect(0, 0, overlay.width, overlay.height);
+  }
+
+  private resetGestureTracking(): void {
     this.gestureState.present = false;
     this.gestureState.history.length = 0;
+    this.gestureState.lastGesture = null;
+    this.gestureState.lastGestureAt = 0;
+    this.handPos.present = false;
+    this.handPos.targetX = 0;
+    this.handPos.targetY = 0;
   }
 
   private syncOverlaySize(): void {

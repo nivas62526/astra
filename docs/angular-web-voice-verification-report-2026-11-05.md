@@ -70,3 +70,61 @@ To use the fallback, refresh `/astra`, click the ASTRA surface once, speak,
 then click the surface again to submit the recording. The debug panel changes
 from `RECORDING` to `TRANSCRIBING`, then shows the final transcript before the
 normal JARVIS response and Fish Audio reply.
+
+## Camera and gesture isolation (8 November 2026)
+
+### Root cause
+
+The camera was started automatically when `/astra` loaded. Its so-called hand
+recognition was not a trained recognizer: it used skin-colour segmentation,
+pixel area, and simple motion thresholds. A stationary area above the
+threshold was classified as `OPEN HAND`, which repeatedly triggered a
+hard-coded spoken response (`Hand recognized. Systems standing by.`). Other
+hard-coded candidates could also initiate navigation. Those gesture actions
+could overwrite the visual voice state and compete with a live voice turn,
+which made it appear that the microphone had stopped when the camera was on.
+
+The microphone and camera use separate browser media streams; this was a
+control-flow/state collision, not a deliberate sharing of a microphone with
+the camera.
+
+### Correction
+
+- The camera is no longer started automatically. After the initial microphone
+  click, ASTRA accepts **turn on camera**, **turn off camera**, **enable
+  gestures**, and **disable gestures** as local voice commands. The visible
+  **CAMERA** and **GESTURES** controls are only a browser-permission and
+  recovery fallback.
+- **GESTURES** is separately disabled by default, requires an active preview,
+  and is explicitly labelled *visual only*.
+- No gesture can speak, invoke JARVIS, navigate, or execute a desktop action.
+  A candidate only draws visual feedback and writes a diagnostic message.
+- Static `OPEN HAND` and `FIST` rules were removed. The remaining experimental
+  colour/motion heuristic only emits stricter movement candidates; it is not
+  presented as reliable hand recognition.
+- Frame analysis pauses and clears its overlay while ASTRA is listening,
+  waiting for JARVIS, or speaking. A final browser speech-recognition result
+  closes that recognition turn before ASTRA responds, preventing its own
+  speaker output from becoming the next command.
+
+### Verification
+
+- `npm run build` in `frontend/web`: **passed**. The pre-existing initial
+  bundle-budget warning remains (551.80 kB versus a 500 kB warning budget).
+- `npm test -- --watch=false` in `frontend/web`: **28 passed, 17 files**.
+  This includes regression coverage that scanning is opt-in, gesture feedback
+  never speaks or navigates, an active voice turn suppresses gesture feedback,
+  and natural voice forms such as `camera on` and `turn the camera off` route
+  to the intended local controls.
+
+### Required device confirmation
+
+Refresh `/astra`, click the ASTRA surface, and say **turn on camera**. Leave
+gestures off and speak a normal request. The debug panel should show a changing
+`MIC LEVEL` and a final transcript exactly as it does with the camera off. Then
+optionally say **enable gestures**: a candidate may appear in the preview, but
+it must never speak or navigate, and speaking must immediately take priority.
+If the browser requires a first camera approval, use **CAMERA** once to grant
+that browser permission, then continue using voice. This final physical
+microphone-and-speaker check remains necessary before declaring the
+camera-plus-voice loop end-to-end verified.

@@ -4,9 +4,17 @@
   <div class="vignette"></div>
   <div class="scanlines"></div>
 
-  <!-- Hidden Headless Camera & Canvas for Hand Gesture Recognition -->
-  <video #camVideo style="display:none;" autoplay playsinline muted></video>
-  <canvas #camOverlay style="display:none;"></canvas>
+  <!-- Camera is explicit opt-in. Gesture recognition is visual-only and off by default. -->
+  <div
+    class="cam-preview"
+    [class.show]="cameraActive"
+    [class.active]="gestureScanEnabled"
+    [attr.aria-hidden]="!cameraActive"
+    (click)="$event.stopPropagation()">
+    <video #camVideo class="cam-video" autoplay playsinline muted></video>
+    <canvas #camOverlay class="cam-overlay" aria-hidden="true"></canvas>
+    <span class="cam-label">{{ gestureScanEnabled ? 'VISION: VISUAL ONLY' : 'CAMERA PREVIEW' }}</span>
+  </div>
 
   <div class="hud topbar">
     <div class="topbar-left">
@@ -16,6 +24,29 @@
     </div>
 
     <div class="topbar-right">
+      <div class="vision-controls" (click)="$event.stopPropagation()">
+        <button
+          type="button"
+          class="vision-control"
+          [class.active]="cameraActive"
+          [attr.aria-pressed]="cameraActive"
+          [attr.aria-label]="cameraActive ? 'Stop camera preview' : 'Start camera preview'"
+          title="Fallback control. You can also say: turn on camera."
+          (click)="toggleCamera()">
+          CAMERA {{ cameraActive ? 'ON' : 'OFF' }}
+        </button>
+        <button
+          type="button"
+          class="vision-control"
+          [class.active]="gestureScanEnabled"
+          [attr.aria-pressed]="gestureScanEnabled"
+          [disabled]="!cameraActive"
+          [attr.aria-label]="gestureScanEnabled ? 'Pause experimental gesture scanning' : 'Enable experimental visual-only gesture scanning'"
+          title="Fallback control. You can also say: enable gestures."
+          (click)="toggleGestureScan()">
+          GESTURES {{ gestureScanEnabled ? 'ON' : 'OFF' }}
+        </button>
+      </div>
       <div class="mode-badge">{{ currentModeText }}</div>
       <div class="clock">{{ clockText }}</div>
     </div>
