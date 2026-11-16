@@ -21,11 +21,11 @@ describe('GroqSpeechTranscriptionService', () => {
     configService = {
       get: jest.fn((key: string) => {
         const values: Record<string, unknown> = {
-          'ai.provider': 'groq',
-          'ai.apiKey': 'test-groq-key',
-          'ai.baseUrl': 'https://api.groq.com/openai/v1',
-          'ai.speechToTextModel': 'whisper-large-v3-turbo',
-          'ai.requestTimeoutMs': 30_000,
+          'ai.speechToText.provider': 'groq',
+          'ai.speechToText.apiKey': 'test-groq-key',
+          'ai.speechToText.baseUrl': 'https://api.groq.com/openai/v1',
+          'ai.speechToText.model': 'whisper-large-v3-turbo',
+          'ai.speechToText.requestTimeoutMs': 30_000,
         };
         return values[key];
       }),
@@ -81,7 +81,7 @@ describe('GroqSpeechTranscriptionService', () => {
 
   it('does not allow transcription without the configured Groq provider', async () => {
     (configService.get as jest.Mock).mockImplementation((key: string) =>
-      key === 'ai.provider' ? 'ollama' : null,
+      key === 'ai.speechToText.provider' ? 'ollama' : null,
     );
 
     await expect(service.transcribe(audio)).rejects.toBeInstanceOf(

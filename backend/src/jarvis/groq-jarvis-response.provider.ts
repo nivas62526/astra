@@ -14,11 +14,10 @@ import {
  * conversational responses.
  *
  * Configuration (backend/.env):
- *   AI_PROVIDER=groq
- *   AI_API_KEY=gsk_your_groq_api_key
- *   AI_MODEL=llama-3.3-70b-versatile
- *   AI_BASE_URL=https://api.groq.com/openai/v1   (optional override)
- *   AI_REQUEST_TIMEOUT_MS=30000                    (optional)
+ *   JARVIS_GROQ_API_KEY=gsk_your_groq_api_key
+ *   JARVIS_GROQ_MODEL=llama-3.3-70b-versatile
+ *   JARVIS_GROQ_BASE_URL=https://api.groq.com/openai/v1   (optional override)
+ *   JARVIS_GROQ_TIMEOUT_MS=30000                         (optional)
  */
 
 interface GroqChatChoice {
@@ -42,24 +41,24 @@ export class GroqJarvisResponseProvider implements JarvisResponseProvider {
   async respond(
     input: Parameters<JarvisResponseProvider['respond']>[0],
   ): Promise<JarvisProviderResult> {
-    const provider = this.configService.get<string>('ai.provider')?.toLowerCase();
-    const apiKey = this.configService.get<string>('ai.apiKey');
-    const model = this.configService.get<string>('ai.model');
+    const apiKey = this.configService.get<string>('ai.agents.jarvis.apiKey');
+    const model = this.configService.get<string>('ai.agents.jarvis.model');
 
-    if (provider !== 'groq' || !apiKey || !model) {
+    if (!apiKey || !model) {
       return {
         status: 'NOT_CONFIGURED',
         provider: null,
         reason:
-          'JARVIS requires AI_PROVIDER=groq, AI_API_KEY, and AI_MODEL before it can generate a reply.',
+          'JARVIS requires JARVIS_GROQ_API_KEY and JARVIS_GROQ_MODEL before it can generate a reply.',
       };
     }
 
     const baseUrl =
-      this.configService.get<string>('ai.baseUrl') ||
+      this.configService.get<string>('ai.agents.jarvis.baseUrl') ||
       GroqJarvisResponseProvider.DEFAULT_BASE_URL;
     const timeoutMs =
-      this.configService.get<number>('ai.requestTimeoutMs') ?? 30_000;
+      this.configService.get<number>('ai.agents.jarvis.requestTimeoutMs') ??
+      30_000;
 
     // Build the messages array: system instructions + conversation context + current user message.
     const messages = [

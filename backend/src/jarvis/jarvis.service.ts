@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { ConflictException, Injectable } from '@nestjs/common';
 
 import { AuditService } from '../audit/audit.service';
 import { UeidService } from '../common/ueid/ueid.service';
@@ -6,11 +6,11 @@ import { ConversationService } from '../conversation/conversation.service';
 import { EventBusService } from '../events/event-bus.service';
 import { MessageService } from '../message/message.service';
 import {
-  JARVIS_RESPONSE_PROVIDER,
+  DEFAULT_ASTRA_AGENT,
   JARVIS_TURN_CONTRACT_VERSION,
   JarvisTurnInput,
 } from './contracts/jarvis-turn.types';
-import type { JarvisResponseProvider } from './contracts/jarvis-turn.types';
+import { AssistantResponseRouter } from './assistant-response-router.service';
 import { JarvisContextService } from './jarvis-context.service';
 import { JarvisPersonaService } from './jarvis-persona.service';
 
@@ -24,19 +24,26 @@ export class JarvisService {
     private readonly ueidService: UeidService,
     private readonly auditService: AuditService,
     private readonly eventBus: EventBusService,
-    @Inject(JARVIS_RESPONSE_PROVIDER)
-    private readonly responseProvider: JarvisResponseProvider,
+    private readonly responseRouter: AssistantResponseRouter,
   ) {}
 
   async submitTurn(input: JarvisTurnInput) {
+    const agent = input.agent ?? DEFAULT_ASTRA_AGENT;
+    const conversationSource = `ASTRA_AGENT:${agent}`;
     const conversation = input.conversationUeid
       ? await this.conversationService.findByUeid(input.conversationUeid)
-      : await this.conversationService.create(input.conversationTitle);
+      : await this.conversationService.create(
+          input.conversationTitle,
+          conversationSource,
+        );
+
+    this.assertConversationAgent(conversation.source, agent);
 
     const userMessage = await this.messageService.create(
       conversation.ueid,
       'user',
       input.message,
+      conversationSource,
     );
     const turnUeid = this.ueidService.generate('JTURN');
 
@@ -46,6 +53,7 @@ export class JarvisService {
       description: 'JARVIS conversation turn accepted.',
       metadata: {
         client: input.client,
+        agent,
         conversationUeid: conversation.ueid,
         userMessageUeid: userMessage.ueid,
       },
@@ -54,16 +62,17 @@ export class JarvisService {
     await this.eventBus.publish('jarvis.turn.accepted', {
       turnUeid,
       client: input.client,
+      agent,
       conversationUeid: conversation.ueid,
       userMessageUeid: userMessage.ueid,
     });
 
-    const providerResult = await this.responseProvider.respond({
+    const providerResult = await this.responseRouter.respond(agent, {
       conversationUeid: conversation.ueid,
       client: input.client,
       message: input.message,
       context: await this.contextService.build(conversation.ueid),
-      persona: this.personaService.getPersona(),
+      persona: this.personaService.getPersona(agent),
     });
 
     if (providerResult.status === 'COMPLETED') {
@@ -71,17 +80,20 @@ export class JarvisService {
         conversation.ueid,
         'assistant',
         providerResult.content,
+        conversationSource,
       );
 
       await this.eventBus.publish('jarvis.turn.completed', {
         turnUeid,
         conversationUeid: conversation.ueid,
+        agent,
         assistantMessageUeid: assistantMessage.ueid,
         provider: providerResult.provider,
       });
 
       return {
         version: JARVIS_TURN_CONTRACT_VERSION,
+        agent,
         status: 'COMPLETED',
         turnUeid,
         conversationUeid: conversation.ueid,
@@ -97,6 +109,7 @@ export class JarvisService {
 
     return {
       version: JARVIS_TURN_CONTRACT_VERSION,
+      agent,
       status: 'ACCEPTED',
       turnUeid,
       conversationUeid: conversation.ueid,
@@ -108,5 +121,26 @@ export class JarvisService {
       },
       limitations: [providerResult.reason],
     };
+  }
+
+  private assertConversationAgent(
+    source: string | null | undefined,
+    agent: typeof DEFAULT_ASTRA_AGENT | 'FRIDAY',
+  ): void {
+    if (!source) {
+      if (agent === 'FRIDAY') {
+        throw new ConflictException(
+          'This legacy conversation belongs to JARVIS. Start a new conversation to speak with FRIDAY.',
+        );
+      }
+      return;
+    }
+
+    const expectedSource = `ASTRA_AGENT:${agent}`;
+    if (source !== expectedSource) {
+      throw new ConflictException(
+        'A conversation cannot be shared between JARVIS and FRIDAY.',
+      );
+    }
   }
 }

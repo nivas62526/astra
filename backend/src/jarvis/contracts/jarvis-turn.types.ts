@@ -3,6 +3,14 @@
 export const JARVIS_CLIENTS = ['ANDROID', 'WINDOWS', 'WEB'] as const;
 export type JarvisClient = (typeof JARVIS_CLIENTS)[number];
 
+/**
+ * ASTRA is the product and interface. These values identify the independent
+ * assistant runtimes that may be addressed by name.
+ */
+export const ASTRA_AGENTS = ['JARVIS', 'FRIDAY'] as const;
+export type AstraAgent = (typeof ASTRA_AGENTS)[number];
+export const DEFAULT_ASTRA_AGENT: AstraAgent = 'JARVIS';
+
 export type JarvisProviderResult =
   | {
       status: 'COMPLETED';
@@ -20,6 +28,7 @@ export interface JarvisTurnInput {
   conversationTitle?: string;
   message: string;
   client: JarvisClient;
+  agent?: AstraAgent;
 }
 
 export interface JarvisContextMessage {
@@ -44,5 +53,3 @@ export interface JarvisResponseProvider {
     persona: JarvisPersona;
   }): Promise<JarvisProviderResult>;
 }
-
-export const JARVIS_RESPONSE_PROVIDER = Symbol('JARVIS_RESPONSE_PROVIDER');

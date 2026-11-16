@@ -44,9 +44,9 @@ export class GroqSpeechTranscriptionService {
     language?: string,
   ): Promise<SpeechTranscription> {
     const provider = this.configService
-      .get<string>('ai.provider')
+      .get<string>('ai.speechToText.provider')
       ?.toLowerCase();
-    const apiKey = this.configService.get<string>('ai.apiKey');
+    const apiKey = this.configService.get<string>('ai.speechToText.apiKey');
 
     if (provider !== 'groq' || !apiKey) {
       throw new ServiceUnavailableException(
@@ -57,13 +57,14 @@ export class GroqSpeechTranscriptionService {
     const extension = this.validateAudio(audio);
     const normalizedLanguage = this.normalizeLanguage(language);
     const baseUrl =
-      this.configService.get<string>('ai.baseUrl') ||
+      this.configService.get<string>('ai.speechToText.baseUrl') ||
       GroqSpeechTranscriptionService.DEFAULT_BASE_URL;
     const model =
-      this.configService.get<string>('ai.speechToTextModel') ||
+      this.configService.get<string>('ai.speechToText.model') ||
       'whisper-large-v3-turbo';
     const timeoutMs =
-      this.configService.get<number>('ai.requestTimeoutMs') ?? 30_000;
+      this.configService.get<number>('ai.speechToText.requestTimeoutMs') ??
+      30_000;
 
     const form = new FormData();
     form.append(

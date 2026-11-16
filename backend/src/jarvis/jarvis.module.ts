@@ -1,12 +1,11 @@
 import { Module } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 
 import { AuditModule } from '../audit/audit.module';
 import { UeidModule } from '../common/ueid/ueid.module';
 import { ConversationModule } from '../conversation/conversation.module';
 import { EventsModule } from '../events/events.module';
 import { MessageModule } from '../message/message.module';
-import { JARVIS_RESPONSE_PROVIDER } from './contracts/jarvis-turn.types';
+import { AssistantResponseRouter } from './assistant-response-router.service';
 import { JarvisActionController } from './actions/jarvis-action.controller';
 import { JarvisActionService } from './actions/jarvis-action.service';
 import { JarvisDeviceController } from './devices/jarvis-device.controller';
@@ -48,37 +47,13 @@ import { JarvisTranscriptionController } from './jarvis-transcription.controller
     GroqJarvisResponseProvider,
     GroqSpeechTranscriptionService,
     OllamaJarvisResponseProvider,
-    // Dynamic provider selection based on AI_PROVIDER env config (defaults to Groq).
-    {
-      provide: JARVIS_RESPONSE_PROVIDER,
-      useFactory: (
-        configService: ConfigService,
-        groq: GroqJarvisResponseProvider,
-        ollama: OllamaJarvisResponseProvider,
-      ) => {
-        const provider = configService
-          .get<string>('ai.provider')
-          ?.toLowerCase();
-        switch (provider) {
-          case 'ollama':
-            return ollama;
-          case 'groq':
-          default:
-            return groq;
-        }
-      },
-      inject: [
-        ConfigService,
-        GroqJarvisResponseProvider,
-        OllamaJarvisResponseProvider,
-      ],
-    },
+    AssistantResponseRouter,
   ],
   exports: [
     JarvisService,
     JarvisDeviceService,
     FishAudioTtsService,
-    JARVIS_RESPONSE_PROVIDER,
+    AssistantResponseRouter,
   ],
 })
 export class JarvisModule {}

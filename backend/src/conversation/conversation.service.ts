@@ -14,7 +14,7 @@ export class ConversationService {
     private readonly eventBus: EventBusService,
   ) {}
 
-  async create(title?: string) {
+  async create(title?: string, source?: string) {
     const ueid = this.ueidService.generate('CON');
 
     const conversation = await this.prisma.conversation.create({
@@ -22,6 +22,7 @@ export class ConversationService {
         ueid,
         entityType: 'CONVERSATION',
         title: title ?? null,
+        ...(source ? { source } : {}),
         status: 'ACTIVE',
         version: 1,
       },
@@ -31,9 +32,11 @@ export class ConversationService {
       action: 'CONVERSATION_CREATED',
       entityUeid: conversation.ueid,
       description: 'Conversation created.',
+      ...(source ? { metadata: { source } } : {}),
     });
     await this.eventBus.publish('conversation.created', {
       conversationUeid: conversation.ueid,
+      ...(source ? { source } : {}),
     });
 
     return conversation;

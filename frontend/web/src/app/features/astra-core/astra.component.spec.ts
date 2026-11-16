@@ -79,6 +79,24 @@ describe('AstraComponent camera and gesture guardrails', () => {
     expect(component.gestureScanEnabled).toBe(false);
     expect(speak).toHaveBeenCalledWith(
       'Camera preview is on. Gesture scanning remains off until you ask me to enable gestures.',
+      'JARVIS',
     );
+  });
+
+  it('selects a named assistant only when its name is spoken', () => {
+    expect((component as any).parseAgentInvocation('JARVIS, summarize the market')).toEqual({
+      agent: 'JARVIS',
+      message: 'summarize the market',
+    });
+    expect((component as any).parseAgentInvocation('hey FRIDAY open the calendar')).toEqual({
+      agent: 'FRIDAY',
+      message: 'open the calendar',
+    });
+
+    (component as any).activeAgent = 'FRIDAY';
+    expect((component as any).parseAgentInvocation('what is next?')).toEqual({
+      agent: 'FRIDAY',
+      message: 'what is next?',
+    });
   });
 });

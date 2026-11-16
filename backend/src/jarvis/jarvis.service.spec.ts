@@ -13,7 +13,7 @@ describe('JarvisService', () => {
   let ueidService: any;
   let auditService: any;
   let eventBus: any;
-  let responseProvider: any;
+  let responseRouter: any;
 
   beforeEach(() => {
     conversationService = {
@@ -42,7 +42,7 @@ describe('JarvisService', () => {
     eventBus = {
       publish: jest.fn(),
     };
-    responseProvider = {
+    responseRouter = {
       respond: jest.fn(),
     };
 
@@ -54,7 +54,7 @@ describe('JarvisService', () => {
       ueidService,
       auditService,
       eventBus,
-      responseProvider,
+      responseRouter,
     );
   });
 
@@ -64,7 +64,7 @@ describe('JarvisService', () => {
 
     conversationService.create.mockResolvedValue(conversation);
     messageService.create.mockResolvedValue(userMessage);
-    responseProvider.respond.mockResolvedValue({
+    responseRouter.respond.mockResolvedValue({
       status: 'NOT_CONFIGURED',
       provider: null,
       reason: 'No provider configured.',
@@ -78,6 +78,7 @@ describe('JarvisService', () => {
       }),
     ).resolves.toEqual({
       version: 'JARVIS-TURN-1.0',
+      agent: 'JARVIS',
       status: 'ACCEPTED',
       turnUeid: 'JTURN-001',
       conversationUeid: 'CON-001',
@@ -90,11 +91,15 @@ describe('JarvisService', () => {
       limitations: ['No provider configured.'],
     });
 
-    expect(conversationService.create).toHaveBeenCalledWith('Morning briefing');
+    expect(conversationService.create).toHaveBeenCalledWith(
+      'Morning briefing',
+      'ASTRA_AGENT:JARVIS',
+    );
     expect(messageService.create).toHaveBeenCalledWith(
       'CON-001',
       'user',
       'What is on my agenda?',
+      'ASTRA_AGENT:JARVIS',
     );
     expect(auditService.record).toHaveBeenCalledWith({
       action: 'JARVIS_TURN_ACCEPTED',
@@ -102,6 +107,7 @@ describe('JarvisService', () => {
       description: 'JARVIS conversation turn accepted.',
       metadata: {
         client: 'ANDROID',
+        agent: 'JARVIS',
         conversationUeid: 'CON-001',
         userMessageUeid: 'MSG-001',
       },
@@ -109,10 +115,11 @@ describe('JarvisService', () => {
     expect(eventBus.publish).toHaveBeenCalledWith('jarvis.turn.accepted', {
       turnUeid: 'JTURN-001',
       client: 'ANDROID',
+      agent: 'JARVIS',
       conversationUeid: 'CON-001',
       userMessageUeid: 'MSG-001',
     });
-    expect(responseProvider.respond).toHaveBeenCalledWith({
+    expect(responseRouter.respond).toHaveBeenCalledWith('JARVIS', {
       conversationUeid: 'CON-001',
       client: 'ANDROID',
       message: 'What is on my agenda?',
@@ -126,7 +133,7 @@ describe('JarvisService', () => {
   });
 
   it('uses an existing conversation and persists a provider response when one is available', async () => {
-    const conversation = { ueid: 'CON-001' };
+    const conversation = { ueid: 'CON-001', source: 'ASTRA_AGENT:FRIDAY' };
     const userMessage = { ueid: 'MSG-001', role: 'user' };
     const assistantMessage = { ueid: 'MSG-002', role: 'assistant' };
 
@@ -134,7 +141,7 @@ describe('JarvisService', () => {
     messageService.create
       .mockResolvedValueOnce(userMessage)
       .mockResolvedValueOnce(assistantMessage);
-    responseProvider.respond.mockResolvedValue({
+    responseRouter.respond.mockResolvedValue({
       status: 'COMPLETED',
       provider: 'test-provider',
       content: 'Your meeting starts at 10 AM.',
@@ -143,11 +150,13 @@ describe('JarvisService', () => {
     await expect(
       service.submitTurn({
         conversationUeid: 'CON-001',
+        agent: 'FRIDAY',
         message: 'When is my meeting?',
         client: 'WINDOWS',
       }),
     ).resolves.toMatchObject({
       status: 'COMPLETED',
+      agent: 'FRIDAY',
       conversationUeid: 'CON-001',
       assistant: {
         status: 'COMPLETED',
@@ -164,18 +173,40 @@ describe('JarvisService', () => {
       'CON-001',
       'user',
       'When is my meeting?',
+      'ASTRA_AGENT:FRIDAY',
     );
     expect(messageService.create).toHaveBeenNthCalledWith(
       2,
       'CON-001',
       'assistant',
       'Your meeting starts at 10 AM.',
+      'ASTRA_AGENT:FRIDAY',
     );
     expect(eventBus.publish).toHaveBeenCalledWith('jarvis.turn.completed', {
       turnUeid: 'JTURN-001',
       conversationUeid: 'CON-001',
+      agent: 'FRIDAY',
       assistantMessageUeid: 'MSG-002',
       provider: 'test-provider',
     });
+  });
+
+  it('rejects an attempt to send FRIDAY through a JARVIS conversation', async () => {
+    conversationService.findByUeid.mockResolvedValue({
+      ueid: 'CON-001',
+      source: 'ASTRA_AGENT:JARVIS',
+    });
+
+    await expect(
+      service.submitTurn({
+        conversationUeid: 'CON-001',
+        agent: 'FRIDAY',
+        message: 'Hello',
+        client: 'WEB',
+      }),
+    ).rejects.toThrow('cannot be shared');
+
+    expect(responseRouter.respond).not.toHaveBeenCalled();
+    expect(messageService.create).not.toHaveBeenCalled();
   });
 });

@@ -10,7 +10,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { JarvisService } from '../../core/services/jarvis.service';
+import { AstraAgent, JarvisService } from '../../core/services/jarvis.service';
 
 interface GesturePoint {
   x: number;
@@ -101,9 +101,15 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
     present: false,
   };
 
-  // ---- JARVIS / TTS state ----
-  private conversationUeid: string | null = null;
+  // ---- named assistants / TTS state ----
+  private readonly conversationUeids: Record<AstraAgent, string | null> = {
+    JARVIS: null,
+    FRIDAY: null,
+  };
+  private activeAgent: AstraAgent = 'JARVIS';
   private currentAudio: HTMLAudioElement | null = null;
+  private speakingWatchdog: number | null = null;
+  private speakGeneration = 0;
   private respondingToJarvis = false;
   private processingVisionCommand = false;
   private audioCtx: AudioContext | null = null;
@@ -248,9 +254,14 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
       this.needClickToStart = false;
       this.cdr.detectChanges();
     }
-    if (this.respondingToJarvis || this.engine.mode === 'speaking') {
-      this.appendDebug('Voice turn is still active. Wait for ASTRA to finish before starting the next one.');
+    if (this.respondingToJarvis) {
+      this.appendDebug('Still waiting on the JARVIS backend. The next voice turn starts when that reply arrives.');
       return;
+    }
+    if (this.engine.mode === 'speaking') {
+      this.stopSpeaking();
+      this.setMode('idle');
+      this.appendDebug('Interrupted the current reply and opened the microphone.');
     }
     if (this.isFallbackRecording()) {
       this.stopFallbackRecording(true);
@@ -472,13 +483,29 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
     );
   }
 
-  // ===================== Brain Response Logic (Qwen3 via JARVIS Backend) =====================
+  // ===================== Named assistant response logic =====================
   private respond(userText: string): void {
-    const t = userText.toLowerCase();
+    const invocation = this.parseAgentInvocation(userText);
+    const agent = invocation.agent;
+    this.activeAgent = agent;
+    const message = invocation.message;
 
+    if (!message) {
+      this.speak(`Yes, I am ${agent}. What would you like to do?`, agent);
+      return;
+    }
+
+    const t = message.toLowerCase();
     const visionAction = this.parseVisionVoiceAction(t);
     if (visionAction) {
-      void this.runVisionVoiceAction(visionAction);
+      void this.runVisionVoiceAction(visionAction, agent);
+      return;
+    }
+    if (/\b(camera|vision|gestures?)\b/.test(t)) {
+      this.speak(
+        'Say "turn on camera" or "turn off camera". Gesture scanning stays off unless you explicitly ask for it.',
+        agent,
+      );
       return;
     }
 
@@ -497,36 +524,37 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
 
     for (const [pattern, route, msg] of navRoutes) {
       if (pattern.test(t)) {
-        this.speak(msg);
+        this.speak(msg, agent);
         setTimeout(() => this.router.navigate([route]), 800);
         return;
       }
     }
 
-    // ── Everything else → JARVIS / Qwen3-8B backend ──
     if (this.respondingToJarvis) {
-      this.showTranscriptMsg('ASTRA', 'Processing previous request, please wait…');
+      this.showTranscriptMsg(agent, 'Processing the previous request. Please wait.');
       this.appendDebug('BLOCKED — still responding to previous request');
       return;
     }
 
     this.respondingToJarvis = true;
-    this.debugJarvis = 'CALLING BACKEND...';
-    this.showTranscriptMsg('ASTRA', 'Thinking…', false);
-    this.appendDebug(`Calling JARVIS backend with: "${userText}"`);
+    this.debugJarvis = `${agent}: CALLING BACKEND...`;
+    this.showTranscriptMsg(agent, 'Thinking...', false);
+    this.appendDebug(`Calling ${agent} backend with: "${message}"`);
 
     this.jarvisService
       .submitTurn({
-        message: userText,
-        conversationUeid: this.conversationUeid ?? undefined,
+        agent,
+        message,
+        conversationUeid: this.conversationUeids[agent] ?? undefined,
+        conversationTitle: `${agent} voice conversation`,
         client: 'WEB',
       })
       .subscribe({
         next: (res) => {
           this.respondingToJarvis = false;
-          // Keep conversation context for multi-turn
+          const responseAgent = res.agent ?? agent;
           if (res.conversationUeid) {
-            this.conversationUeid = res.conversationUeid;
+            this.conversationUeids[responseAgent] = res.conversationUeid;
           }
           const reply =
             res.assistant?.message?.content ||
@@ -536,22 +564,41 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
               : 'Response received but empty.');
 
           if (res.assistant?.message?.content) {
-            this.debugJarvis = 'GOT RESPONSE ✅';
-            this.appendDebug(`JARVIS replied: "${reply.substring(0, 80)}..."`);
+            this.debugJarvis = `${responseAgent}: GOT RESPONSE`;
+            this.appendDebug(`${responseAgent} replied: "${reply.substring(0, 80)}..."`);
           } else {
-            this.debugJarvis = `WARNING ⚠️: ${reply}`;
-            this.appendDebug(`JARVIS non-complete response: ${reply}`);
+            this.debugJarvis = `${responseAgent}: UNAVAILABLE`;
+            this.appendDebug(`${responseAgent} non-complete response: ${reply}`);
           }
-          this.speak(reply);
+          this.speak(reply, responseAgent);
         },
         error: (err) => {
           this.respondingToJarvis = false;
-          this.debugJarvis = 'ERROR ❌: ' + (err?.message ?? 'unknown');
-          this.appendDebug(`JARVIS ERROR: ${err?.message ?? JSON.stringify(err)}`);
-          console.error('JARVIS backend error:', err);
-          this.speak('I encountered an error reaching the ASTRA backend. ' + (err?.message ?? ''));
+          this.debugJarvis = `${agent}: ERROR`;
+          this.appendDebug(`${agent} ERROR: ${err?.message ?? JSON.stringify(err)}`);
+          console.error(`${agent} backend error:`, err);
+          this.speak(
+            `I encountered an error reaching the ${agent} service. ${err?.message ?? ''}`,
+            agent,
+          );
         },
       });
+  }
+
+  private parseAgentInvocation(userText: string): {
+    agent: AstraAgent;
+    message: string;
+  } {
+    const trimmed = userText.trim();
+    const match = trimmed.match(
+      /^(?:hey\s+)?(jarvis|friday)\b(?:[\s,.:!\-]+)?/i,
+    );
+    if (!match) {
+      return { agent: this.activeAgent, message: trimmed };
+    }
+
+    const agent = match[1].toUpperCase() as AstraAgent;
+    return { agent, message: trimmed.slice(match[0].length).trim() };
   }
 
   private parseVisionVoiceAction(text: string): VisionVoiceAction | null {
@@ -577,7 +624,10 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
     return null;
   }
 
-  private async runVisionVoiceAction(action: VisionVoiceAction): Promise<void> {
+  private async runVisionVoiceAction(
+    action: VisionVoiceAction,
+    agent: AstraAgent = this.activeAgent,
+  ): Promise<void> {
     if (this.processingVisionCommand) return;
     this.processingVisionCommand = true;
     try {
@@ -587,13 +637,14 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
           this.speak(
             started
               ? 'Camera preview is on. Gesture scanning remains off until you ask me to enable gestures.'
-              : 'I need one-time camera permission. Use the Camera button once to approve it, then voice commands can control the camera.',
+              : 'Camera permission is still blocked. Allow it in the browser, then ask again.',
+            agent,
           );
           break;
         }
         case 'camera-off':
           this.disableCamera();
-          this.speak('Camera is off.');
+          this.speak('Camera is off.', agent);
           break;
         case 'gestures-on': {
           const started = await this.enableCamera();
@@ -602,10 +653,12 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
             this.cdr.detectChanges();
             this.speak(
               'Camera and gesture scanning are on. Gesture feedback is visual only, and your voice always takes priority.',
+              agent,
             );
           } else {
             this.speak(
-              'I need one-time camera permission. Use the Camera button once to approve it, then ask me to enable gestures.',
+              'Camera permission is still blocked. Allow it in the browser, then ask again.',
+              agent,
             );
           }
           break;
@@ -614,7 +667,7 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
           this.gestureScanEnabled = false;
           this.resetGestureTracking();
           this.cdr.detectChanges();
-          this.speak('Gesture scanning is off. The camera preview remains on.');
+          this.speak('Gesture scanning is off. The camera preview remains on.', agent);
           break;
       }
     } finally {
@@ -623,17 +676,33 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   // ===================== TTS: Fish Audio (primary) + Browser fallback =====================
-  private speak(text: string): void {
+  private speak(text: string, speaker: AstraAgent = this.activeAgent): void {
     this.stopSpeaking();
+    const generation = ++this.speakGeneration;
     // Mark the entire TTS lifecycle as voice-priority, including the short
     // interval while the server is preparing Fish Audio bytes.
     this.setMode('speaking');
-    this.showTranscriptMsg('ASTRA', text);
+    this.armSpeakingWatchdog(20_000);
+    this.showTranscriptMsg(speaker, text);
     this.debugTts = 'TRYING FISH AUDIO...';
     this.appendDebug(`speak() called: "${text.substring(0, 60)}..."`);
 
-    // Try Fish Audio TTS from the backend first, then fall back to browser.
+    // A hung Fish Audio request must not leave the voice turn locked.
+    let settled = false;
+    const fallbackTimer = window.setTimeout(() => {
+      if (settled || generation !== this.speakGeneration) return;
+      settled = true;
+      this.debugTts = 'FISH FAILED → BROWSER TTS';
+      this.appendDebug('Fish Audio TTS timed out — falling back to browser');
+      this.speakWithBrowser(text);
+    }, 12_000);
     this.fetchFishAudioTts(text).then((audioUrl) => {
+      if (settled || generation !== this.speakGeneration) {
+        if (audioUrl) URL.revokeObjectURL(audioUrl);
+        return;
+      }
+      settled = true;
+      clearTimeout(fallbackTimer);
       if (audioUrl) {
         this.debugTts = 'PLAYING FISH AUDIO ✅';
         this.appendDebug('Fish Audio TTS success — playing audio');
@@ -652,30 +721,61 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
 
   private playAudioUrl(url: string, fallbackText: string): void {
     const audio = new Audio(url);
+    const generation = this.speakGeneration;
     this.currentAudio = audio;
-    audio.onplay = () => {
-      this.setMode('speaking');
-    };
-    audio.onended = () => {
+    const finish = () => {
+      if (generation !== this.speakGeneration || this.currentAudio !== audio) return;
       this.currentAudio = null;
+      this.clearSpeakingWatchdog();
       URL.revokeObjectURL(url);
       this.setMode(this.recognizing ? 'listening' : 'idle');
     };
+    audio.onplay = () => {
+      if (generation !== this.speakGeneration) return;
+      this.setMode('speaking');
+    };
+    audio.onloadedmetadata = () => {
+      if (generation !== this.speakGeneration) return;
+      const durationMs = Number.isFinite(audio.duration) ? audio.duration * 1000 + 2500 : 45_000;
+      this.armSpeakingWatchdog(durationMs);
+    };
+    audio.onended = finish;
     audio.onerror = () => {
+      if (generation !== this.speakGeneration) return;
       this.currentAudio = null;
       URL.revokeObjectURL(url);
       this.speakWithBrowser(fallbackText);
     };
     audio.play().catch(() => {
+      if (generation !== this.speakGeneration) return;
       this.currentAudio = null;
       URL.revokeObjectURL(url);
       this.speakWithBrowser(fallbackText);
     });
   }
 
+  private armSpeakingWatchdog(delayMs: number): void {
+    this.clearSpeakingWatchdog();
+    const generation = this.speakGeneration;
+    this.speakingWatchdog = window.setTimeout(() => {
+      if (generation !== this.speakGeneration || this.engine.mode !== 'speaking') return;
+      this.appendDebug('Released a voice turn whose playback did not finish.');
+      this.stopSpeaking();
+      this.setMode(this.recognizing ? 'listening' : 'idle');
+    }, Math.min(90_000, Math.max(8_000, delayMs)));
+  }
+
+  private clearSpeakingWatchdog(): void {
+    if (this.speakingWatchdog !== null) {
+      clearTimeout(this.speakingWatchdog);
+      this.speakingWatchdog = null;
+    }
+  }
+
   private speakWithBrowser(text: string): void {
     if (!('speechSynthesis' in window)) {
       this.debugTts = 'BROWSER TTS UNAVAILABLE';
+      this.clearSpeakingWatchdog();
       this.setMode('idle');
       return;
     }
@@ -695,8 +795,15 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
       if (preferred) u.voice = preferred;
 
       u.onstart = () => this.setMode('speaking');
-      u.onend = () => this.setMode(this.recognizing ? 'listening' : 'idle');
-      u.onerror = () => this.setMode(this.recognizing ? 'listening' : 'idle');
+      u.onend = () => {
+        this.clearSpeakingWatchdog();
+        this.setMode(this.recognizing ? 'listening' : 'idle');
+      };
+      u.onerror = () => {
+        this.clearSpeakingWatchdog();
+        this.setMode(this.recognizing ? 'listening' : 'idle');
+      };
+      this.armSpeakingWatchdog(Math.min(90_000, Math.max(12_000, text.length * 80)));
       window.speechSynthesis.speak(u);
     } catch (e) {
       console.warn('Speech synthesis warning:', e);
@@ -704,6 +811,8 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   stopSpeaking(): void {
+    this.speakGeneration += 1;
+    this.clearSpeakingWatchdog();
     if (this.currentAudio) {
       this.currentAudio.pause();
       this.currentAudio.currentTime = 0;

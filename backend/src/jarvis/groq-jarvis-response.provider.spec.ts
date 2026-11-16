@@ -21,11 +21,10 @@ describe('GroqJarvisResponseProvider', () => {
     configService = {
       get: jest.fn((key: string) => {
         const map: Record<string, unknown> = {
-          'ai.provider': 'groq',
-          'ai.apiKey': 'gsk_test_key',
-          'ai.model': 'llama-3.3-70b-versatile',
-          'ai.baseUrl': null,
-          'ai.requestTimeoutMs': 30000,
+          'ai.agents.jarvis.apiKey': 'gsk_test_key',
+          'ai.agents.jarvis.model': 'llama-3.3-70b-versatile',
+          'ai.agents.jarvis.baseUrl': null,
+          'ai.agents.jarvis.requestTimeoutMs': 30000,
         };
         return map[key];
       }),
@@ -33,9 +32,9 @@ describe('GroqJarvisResponseProvider', () => {
     provider = new GroqJarvisResponseProvider(configService as ConfigService);
   });
 
-  it('returns NOT_CONFIGURED when provider is not groq', async () => {
+  it('returns NOT_CONFIGURED when the JARVIS API key is missing', async () => {
     (configService.get as jest.Mock).mockImplementation((key: string) => {
-      if (key === 'ai.provider') return 'disabled';
+      if (key === 'ai.agents.jarvis.model') return 'llama-3.3-70b-versatile';
       return null;
     });
 
@@ -45,9 +44,8 @@ describe('GroqJarvisResponseProvider', () => {
 
   it('returns NOT_CONFIGURED when API key is missing', async () => {
     (configService.get as jest.Mock).mockImplementation((key: string) => {
-      if (key === 'ai.provider') return 'groq';
-      if (key === 'ai.apiKey') return null;
-      if (key === 'ai.model') return 'llama-3.3-70b-versatile';
+      if (key === 'ai.agents.jarvis.apiKey') return null;
+      if (key === 'ai.agents.jarvis.model') return 'llama-3.3-70b-versatile';
       return null;
     });
 

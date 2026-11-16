@@ -67,6 +67,16 @@ function url(
   return value;
 }
 
+function optionalUrl(
+  environment: Environment,
+  key: string,
+  allowedProtocols: string[],
+): string | undefined {
+  const value = optionalString(environment, key);
+  if (value === undefined) return undefined;
+  return url(environment, key, allowedProtocols);
+}
+
 /**
  * The only place runtime environment variables are validated. Feature modules
  * consume the resulting configuration through ConfigService instead of
@@ -145,6 +155,36 @@ export function validateEnvironment(environment: Environment): Environment {
     100,
     100_000,
   );
+  const jarvisGroqTimeoutMs = positiveInteger(
+    environment,
+    'JARVIS_GROQ_TIMEOUT_MS',
+    30_000,
+    300_000,
+  );
+  const fridayOllamaTimeoutMs = positiveInteger(
+    environment,
+    'FRIDAY_OLLAMA_TIMEOUT_MS',
+    90_000,
+    600_000,
+  );
+  const speechToTextTimeoutMs = positiveInteger(
+    environment,
+    'SPEECH_TO_TEXT_TIMEOUT_MS',
+    30_000,
+    300_000,
+  );
+  const jarvisGroqBaseUrl = optionalUrl(environment, 'JARVIS_GROQ_BASE_URL', [
+    'https:',
+  ]);
+  const fridayOllamaBaseUrl = optionalUrl(environment, 'FRIDAY_OLLAMA_BASE_URL', [
+    'http:',
+    'https:',
+  ]);
+  const speechToTextGroqBaseUrl = optionalUrl(
+    environment,
+    'SPEECH_TO_TEXT_GROQ_BASE_URL',
+    ['https:'],
+  );
 
   return {
     ...environment,
@@ -161,5 +201,15 @@ export function validateEnvironment(environment: Environment): Environment {
     STORAGE_MAX_FILE_SIZE_BYTES: String(storageMaxFileSizeBytes),
     RATE_LIMIT_TTL_MS: String(rateLimitTtlMs),
     RATE_LIMIT_MAX: String(rateLimitMax),
+    ...(jarvisGroqBaseUrl ? { JARVIS_GROQ_BASE_URL: jarvisGroqBaseUrl } : {}),
+    ...(fridayOllamaBaseUrl
+      ? { FRIDAY_OLLAMA_BASE_URL: fridayOllamaBaseUrl }
+      : {}),
+    ...(speechToTextGroqBaseUrl
+      ? { SPEECH_TO_TEXT_GROQ_BASE_URL: speechToTextGroqBaseUrl }
+      : {}),
+    JARVIS_GROQ_TIMEOUT_MS: String(jarvisGroqTimeoutMs),
+    FRIDAY_OLLAMA_TIMEOUT_MS: String(fridayOllamaTimeoutMs),
+    SPEECH_TO_TEXT_TIMEOUT_MS: String(speechToTextTimeoutMs),
   };
 }

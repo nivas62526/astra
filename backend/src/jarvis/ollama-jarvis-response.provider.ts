@@ -7,23 +7,21 @@ import {
 } from './contracts/jarvis-turn.types';
 
 /**
- * Ollama-backed JARVIS response provider.
+ * Ollama-backed FRIDAY response provider.
  *
  * Uses Ollama's OpenAI-compatible chat completions endpoint
  * (http://localhost:11434/v1/chat/completions) to run local models
  * for 100% offline, zero-cost inference.
  *
  * Configuration (backend/.env):
- *   AI_PROVIDER=ollama
- *   AI_API_KEY=ollama                              (placeholder, Ollama ignores it)
- *   AI_MODEL=qwen3:8b                              (or llama3.2, mistral, etc.)
- *   AI_BASE_URL=http://localhost:11434/v1           (optional override)
- *   AI_REQUEST_TIMEOUT_MS=60000                     (longer for local inference)
+ *   FRIDAY_OLLAMA_MODEL=qwen3:8b                    (or llama3.2, mistral, etc.)
+ *   FRIDAY_OLLAMA_BASE_URL=http://127.0.0.1:11434/v1 (optional override)
+ *   FRIDAY_OLLAMA_TIMEOUT_MS=90000                  (longer for local inference)
  *
  * Qwen3 note: Qwen3 models run in extended-thinking mode by default.
  * When thinking is active, Ollama puts the chain-of-thought in `reasoning`
  * and leaves `content` empty. We disable thinking via think:false in the
- * request body so JARVIS responses are direct and fast.
+ * request body so FRIDAY responses are direct and fast.
  */
 
 interface OllamaChatChoice {
@@ -52,24 +50,24 @@ export class OllamaJarvisResponseProvider implements JarvisResponseProvider {
   async respond(
     input: Parameters<JarvisResponseProvider['respond']>[0],
   ): Promise<JarvisProviderResult> {
-    const provider = this.configService.get<string>('ai.provider')?.toLowerCase();
-    const model = this.configService.get<string>('ai.model');
+    const model = this.configService.get<string>('ai.agents.friday.model');
 
-    if (provider !== 'ollama' || !model) {
+    if (!model) {
       return {
         status: 'NOT_CONFIGURED',
         provider: null,
         reason:
-          'JARVIS requires AI_PROVIDER=ollama and AI_MODEL before it can generate a reply using a local model.',
+          'FRIDAY requires FRIDAY_OLLAMA_MODEL before it can generate a reply using a local model.',
       };
     }
 
     const baseUrl =
-      this.configService.get<string>('ai.baseUrl') ||
+      this.configService.get<string>('ai.agents.friday.baseUrl') ||
       OllamaJarvisResponseProvider.DEFAULT_BASE_URL;
     // Local models may need longer timeouts — default 60s.
     const timeoutMs =
-      this.configService.get<number>('ai.requestTimeoutMs') ?? 60_000;
+      this.configService.get<number>('ai.agents.friday.requestTimeoutMs') ??
+      90_000;
 
     const messages = [
       {
@@ -88,8 +86,12 @@ export class OllamaJarvisResponseProvider implements JarvisResponseProvider {
         headers: {
           'Content-Type': 'application/json',
           // Ollama ignores the key, but some reverse proxies may require it.
-          ...(this.configService.get<string>('ai.apiKey')
-            ? { Authorization: `Bearer ${this.configService.get<string>('ai.apiKey')}` }
+          ...(this.configService.get<string>('ai.agents.friday.apiKey')
+            ? {
+                Authorization: `Bearer ${this.configService.get<string>(
+                  'ai.agents.friday.apiKey',
+                )}`,
+              }
             : {}),
         },
         body: JSON.stringify({

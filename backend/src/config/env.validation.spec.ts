@@ -38,4 +38,28 @@ describe('validateEnvironment', () => {
       }),
     ).toThrow('REDIS_URL must be a valid URL');
   });
+
+  it('validates the independent named-assistant endpoints and timeouts', () => {
+    expect(
+      validateEnvironment({
+        ...minimumEnvironment,
+        JARVIS_GROQ_BASE_URL: 'https://api.groq.com/openai/v1',
+        JARVIS_GROQ_TIMEOUT_MS: '30000',
+        FRIDAY_OLLAMA_BASE_URL: 'http://127.0.0.1:11434/v1',
+        FRIDAY_OLLAMA_TIMEOUT_MS: '90000',
+      }),
+    ).toMatchObject({
+      JARVIS_GROQ_TIMEOUT_MS: '30000',
+      FRIDAY_OLLAMA_TIMEOUT_MS: '90000',
+    });
+  });
+
+  it('rejects a non-local-agent URL with the wrong protocol', () => {
+    expect(() =>
+      validateEnvironment({
+        ...minimumEnvironment,
+        JARVIS_GROQ_BASE_URL: 'http://api.groq.com/openai/v1',
+      }),
+    ).toThrow('JARVIS_GROQ_BASE_URL must be a valid URL');
+  });
 });

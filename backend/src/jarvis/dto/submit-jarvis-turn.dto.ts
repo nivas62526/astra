@@ -6,10 +6,14 @@ import {
   MinLength,
 } from 'class-validator';
 
-import { JARVIS_CLIENTS } from '../contracts/jarvis-turn.types';
-import type { JarvisClient } from '../contracts/jarvis-turn.types';
+import { ASTRA_AGENTS, JARVIS_CLIENTS } from '../contracts/jarvis-turn.types';
+import type { AstraAgent, JarvisClient } from '../contracts/jarvis-turn.types';
 
 export class SubmitJarvisTurnDto {
+  @IsOptional()
+  @IsIn(ASTRA_AGENTS)
+  agent?: AstraAgent;
+
   @IsOptional()
   @IsString()
   @MinLength(1)

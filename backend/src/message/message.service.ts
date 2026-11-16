@@ -14,7 +14,12 @@ export class MessageService {
     private readonly eventBus: EventBusService,
   ) {}
 
-  async create(conversationUeid: string, role: string, content: string) {
+  async create(
+    conversationUeid: string,
+    role: string,
+    content: string,
+    source?: string,
+  ) {
     const conversation = await this.prisma.conversation.findUnique({
       where: {
         ueid: conversationUeid,
@@ -34,6 +39,7 @@ export class MessageService {
         conversationId: conversation.id,
         role,
         content,
+        ...(source ? { source } : {}),
         status: 'ACTIVE',
         version: 1,
       },
@@ -43,11 +49,12 @@ export class MessageService {
       action: 'MESSAGE_CREATED',
       entityUeid: message.ueid,
       description: 'Message created.',
-      metadata: { conversationUeid },
+      metadata: { conversationUeid, ...(source ? { source } : {}) },
     });
     await this.eventBus.publish('message.created', {
       messageUeid: message.ueid,
       conversationUeid,
+      ...(source ? { source } : {}),
     });
 
     return message;

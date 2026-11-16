@@ -4,6 +4,8 @@ import { firstValueFrom, Observable, throwError } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { getAstraWebRuntimeConfig } from '../runtime-config';
 
+export type AstraAgent = 'JARVIS' | 'FRIDAY';
+
 export interface JarvisMessage {
   ueid: string;
   role: string;
@@ -19,6 +21,7 @@ export interface JarvisAssistant {
 
 export interface JarvisTurnResponse {
   version: string;
+  agent: AstraAgent;
   status: string;
   turnUeid: string;
   conversationUeid: string;
@@ -28,6 +31,7 @@ export interface JarvisTurnResponse {
 }
 
 export interface SubmitTurnRequest {
+  agent?: AstraAgent;
   message: string;
   conversationUeid?: string;
   conversationTitle?: string;
@@ -62,6 +66,7 @@ export class JarvisService {
     const body: Record<string, unknown> = {
       message: req.message,
       client: req.client ?? 'WEB',
+      agent: req.agent ?? 'JARVIS',
     };
     if (req.conversationUeid) body['conversationUeid'] = req.conversationUeid;
     if (req.conversationTitle) body['conversationTitle'] = req.conversationTitle;

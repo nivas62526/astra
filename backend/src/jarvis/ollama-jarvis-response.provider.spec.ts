@@ -21,11 +21,10 @@ describe('OllamaJarvisResponseProvider', () => {
     configService = {
       get: jest.fn((key: string) => {
         const map: Record<string, unknown> = {
-          'ai.provider': 'ollama',
-          'ai.apiKey': 'ollama',
-          'ai.model': 'qwen3:8b',
-          'ai.baseUrl': 'http://localhost:11434/v1',
-          'ai.requestTimeoutMs': 60000,
+          'ai.agents.friday.apiKey': 'ollama',
+          'ai.agents.friday.model': 'qwen3:8b',
+          'ai.agents.friday.baseUrl': 'http://localhost:11434/v1',
+          'ai.agents.friday.requestTimeoutMs': 90000,
         };
         return map[key];
       }),
@@ -37,9 +36,8 @@ describe('OllamaJarvisResponseProvider', () => {
     jest.restoreAllMocks();
   });
 
-  it('returns NOT_CONFIGURED when provider is not ollama', async () => {
+  it('returns NOT_CONFIGURED when the FRIDAY model is missing', async () => {
     (configService.get as jest.Mock).mockImplementation((key: string) => {
-      if (key === 'ai.provider') return 'groq';
       return null;
     });
 
@@ -49,8 +47,7 @@ describe('OllamaJarvisResponseProvider', () => {
 
   it('returns NOT_CONFIGURED when model is missing', async () => {
     (configService.get as jest.Mock).mockImplementation((key: string) => {
-      if (key === 'ai.provider') return 'ollama';
-      if (key === 'ai.model') return null;
+      if (key === 'ai.agents.friday.model') return null;
       return null;
     });
 

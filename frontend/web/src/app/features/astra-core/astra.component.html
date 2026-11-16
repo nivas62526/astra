@@ -23,31 +23,10 @@
       </div>
     </div>
 
-    <div class="topbar-right">
-      <div class="vision-controls" (click)="$event.stopPropagation()">
-        <button
-          type="button"
-          class="vision-control"
-          [class.active]="cameraActive"
-          [attr.aria-pressed]="cameraActive"
-          [attr.aria-label]="cameraActive ? 'Stop camera preview' : 'Start camera preview'"
-          title="Fallback control. You can also say: turn on camera."
-          (click)="toggleCamera()">
-          CAMERA {{ cameraActive ? 'ON' : 'OFF' }}
-        </button>
-        <button
-          type="button"
-          class="vision-control"
-          [class.active]="gestureScanEnabled"
-          [attr.aria-pressed]="gestureScanEnabled"
-          [disabled]="!cameraActive"
-          [attr.aria-label]="gestureScanEnabled ? 'Pause experimental gesture scanning' : 'Enable experimental visual-only gesture scanning'"
-          title="Fallback control. You can also say: enable gestures."
-          (click)="toggleGestureScan()">
-          GESTURES {{ gestureScanEnabled ? 'ON' : 'OFF' }}
-        </button>
+    <div class="topbar-right" (click)="$event.stopPropagation()">
+      <div class="mode-badge" role="status" title="Voice status. Click the ASTRA core to speak.">
+        {{ currentModeText }}
       </div>
-      <div class="mode-badge">{{ currentModeText }}</div>
       <div class="clock">{{ clockText }}</div>
     </div>
   </div>
