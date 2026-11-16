@@ -1,5 +1,11 @@
 <div class="stage" (click)="onUserClick()">
-  <img class="bgimg" [style.filter]="bgFilter" [style.transform]="bgTransform" src="assets/astra-core.jpg" alt="ASTRA core">
+  <img
+    class="bgimg"
+    [style.filter]="bgFilter"
+    [style.transform]="bgTransform"
+    src="assets/astra-core.jpg"
+    alt="ASTRA core"
+  />
   <canvas #halo class="halo"></canvas>
   <div class="vignette"></div>
   <div class="scanlines"></div>
@@ -10,15 +16,23 @@
     [class.show]="cameraActive"
     [class.active]="gestureScanEnabled"
     [attr.aria-hidden]="!cameraActive"
-    (click)="$event.stopPropagation()">
+    (click)="$event.stopPropagation()"
+  >
     <video #camVideo class="cam-video" autoplay playsinline muted></video>
     <canvas #camOverlay class="cam-overlay" aria-hidden="true"></canvas>
-    <span class="cam-label">{{ gestureScanEnabled ? 'VISION: VISUAL ONLY' : 'CAMERA PREVIEW' }}</span>
+    <span class="cam-label">{{
+      gestureScanEnabled ? 'VISION: VISUAL ONLY' : 'CAMERA PREVIEW'
+    }}</span>
   </div>
 
   <div class="hud topbar">
     <div class="topbar-left">
-      <div class="brand" [class.listening]="brandListening" [class.speaking]="brandSpeaking" [class.gesture]="brandGesture">
+      <div
+        class="brand"
+        [class.listening]="brandListening"
+        [class.speaking]="brandSpeaking"
+        [class.gesture]="brandGesture"
+      >
         <span class="dot"></span>ASTRA OS
       </div>
     </div>
@@ -41,24 +55,4 @@
   @if (showGestureTagFlag) {
     <div class="hud gesture-tag show">⚡ GESTURE: {{ gestureTagText }}</div>
   }
-
-  <!-- DEBUG PANEL with TEXT INPUT — will remove after voice loop is verified -->
-  <div style="position:fixed;bottom:0;left:0;right:0;background:rgba(0,0,0,0.92);color:#0f0;font:13px 'Consolas',monospace;padding:10px 14px;max-height:260px;overflow-y:auto;z-index:9999;border-top:2px solid #0f0;" (click)="$event.stopPropagation()">
-    <div style="color:#ff0;margin-bottom:6px;font-weight:bold;">🔧 ASTRA DEBUG PANEL</div>
-
-    <!-- Manual text input to bypass STT -->
-    <div style="display:flex;gap:8px;margin-bottom:8px;">
-      <input #debugInput type="text" placeholder="Type a message to test JARVIS (bypass STT)..."
-        style="flex:1;background:#111;color:#0ff;border:1px solid #0f0;padding:6px 10px;font:13px 'Consolas',monospace;border-radius:4px;outline:none;"
-        (keydown.enter)="onDebugSend(debugInput.value); debugInput.value = ''">
-      <button style="background:#0f0;color:#000;border:none;padding:6px 14px;font:13px 'Consolas',monospace;border-radius:4px;cursor:pointer;font-weight:bold;"
-        (click)="onDebugSend(debugInput.value); debugInput.value = ''">SEND</button>
-    </div>
-
-    <div>MIC: <span [style.color]="debugMic.includes('ACTIVE') || debugMic.includes('RECORDING') ? '#0f0' : '#f00'">{{ debugMic }}</span> | MIC LEVEL: <span style="color:#0ff;">{{ debugMicLevel }}</span> | STT: <span [style.color]="debugStt.includes('RECOGNIZING') || debugStt.includes('RECORDING') ? '#0f0' : '#f00'">{{ debugStt }}</span></div>
-    <div>LAST HEARD: "<span style="color:#0ff;">{{ debugLastHeard }}</span>"</div>
-    <div>JARVIS: <span style="color:#ff0;">{{ debugJarvis }}</span></div>
-    <div>TTS: <span style="color:#f0f;">{{ debugTts }}</span></div>
-    <div style="color:#666;margin-top:4px;white-space:pre-wrap;max-height:80px;overflow-y:auto;">{{ debugLog }}</div>
-  </div>
 </div>

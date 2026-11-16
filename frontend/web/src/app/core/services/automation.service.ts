@@ -1,7 +1,8 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
+import { Observable, throwError } from 'rxjs';
 import { map } from 'rxjs/operators';
+import { getAstraWebRuntimeConfig } from '../runtime-config';
 
 export type AutomationTaskStatus =
   | 'PENDING_APPROVAL'
@@ -14,12 +15,7 @@ export type AutomationTaskStatus =
   | 'CANCELLED';
 
 export type AutomationActionType =
-  | 'OPEN_APPLICATION'
-  | 'CREATE_REMINDER'
-  | 'SEND_MESSAGE'
-  | 'LOCK_SCREEN'
-  | 'TAKE_SCREENSHOT'
-  | 'CUSTOM';
+  'OPEN_APPLICATION' | 'CREATE_REMINDER' | 'LOCK_SCREEN' | 'TAKE_SCREENSHOT';
 
 export interface AutomationTask {
   ueid: string;
@@ -64,47 +60,126 @@ export interface CreateTaskRequest {
   cronExpr?: string;
 }
 
-const API_BASE = '/api/v1/automation/tasks';
-
 @Injectable({ providedIn: 'root' })
 export class AutomationService {
   private readonly http = inject(HttpClient);
 
-  createTask(req: CreateTaskRequest): Observable<{ taskUeid: string; status: AutomationTaskStatus }> {
+  private get requestConfig(): { apiBaseUrl: string; headers: HttpHeaders } {
+    const { apiBaseUrl, userUeid } = getAstraWebRuntimeConfig();
+    if (!userUeid) {
+      throw new Error(
+        'ASTRA web identity is not configured. Set userUeid in public/astra-runtime-config.js.',
+      );
+    }
+    return {
+      apiBaseUrl,
+      headers: new HttpHeaders({
+        'x-astra-user-ueid': userUeid,
+      }),
+    };
+  }
+
+  private failConfiguration<T>(error: unknown): Observable<T> {
+    return throwError(() => error);
+  }
+
+  createTask(
+    req: CreateTaskRequest,
+  ): Observable<{ taskUeid: string; status: AutomationTaskStatus }> {
+    let config: { apiBaseUrl: string; headers: HttpHeaders };
+    try {
+      config = this.requestConfig;
+    } catch (error) {
+      return this.failConfiguration(error);
+    }
     return this.http
-      .post<{ success: boolean; data: { taskUeid: string; status: AutomationTaskStatus } }>(API_BASE, req)
-      .pipe(map(r => r.data));
+      .post<{ success: boolean; data: { taskUeid: string; status: AutomationTaskStatus } }>(
+        `${config.apiBaseUrl}/automation/tasks`,
+        req,
+        { headers: config.headers },
+      )
+      .pipe(map((r) => r.data));
   }
 
   listTasks(status?: AutomationTaskStatus): Observable<AutomationTask[]> {
+    let config: { apiBaseUrl: string; headers: HttpHeaders };
+    try {
+      config = this.requestConfig;
+    } catch (error) {
+      return this.failConfiguration(error);
+    }
     let params = new HttpParams();
     if (status) params = params.set('status', status);
     return this.http
-      .get<{ success: boolean; data: AutomationTask[] }>(API_BASE, { params })
-      .pipe(map(r => r.data));
+      .get<{ success: boolean; data: AutomationTask[] }>(`${config.apiBaseUrl}/automation/tasks`, {
+        params,
+        headers: config.headers,
+      })
+      .pipe(map((r) => r.data));
   }
 
   getTask(ueid: string): Observable<AutomationTask> {
+    let config: { apiBaseUrl: string; headers: HttpHeaders };
+    try {
+      config = this.requestConfig;
+    } catch (error) {
+      return this.failConfiguration(error);
+    }
     return this.http
-      .get<{ success: boolean; data: AutomationTask }>(`${API_BASE}/${ueid}`)
-      .pipe(map(r => r.data));
+      .get<{ success: boolean; data: AutomationTask }>(
+        `${config.apiBaseUrl}/automation/tasks/${ueid}`,
+        { headers: config.headers },
+      )
+      .pipe(map((r) => r.data));
   }
 
   approveTask(ueid: string): Observable<{ taskUeid: string; status: AutomationTaskStatus }> {
+    let config: { apiBaseUrl: string; headers: HttpHeaders };
+    try {
+      config = this.requestConfig;
+    } catch (error) {
+      return this.failConfiguration(error);
+    }
     return this.http
-      .patch<{ success: boolean; data: { taskUeid: string; status: AutomationTaskStatus } }>(`${API_BASE}/${ueid}/approve`, {})
-      .pipe(map(r => r.data));
+      .patch<{ success: boolean; data: { taskUeid: string; status: AutomationTaskStatus } }>(
+        `${config.apiBaseUrl}/automation/tasks/${ueid}/approve`,
+        {},
+        { headers: config.headers },
+      )
+      .pipe(map((r) => r.data));
   }
 
-  rejectTask(ueid: string, reason?: string): Observable<{ taskUeid: string; status: AutomationTaskStatus }> {
+  rejectTask(
+    ueid: string,
+    reason?: string,
+  ): Observable<{ taskUeid: string; status: AutomationTaskStatus }> {
+    let config: { apiBaseUrl: string; headers: HttpHeaders };
+    try {
+      config = this.requestConfig;
+    } catch (error) {
+      return this.failConfiguration(error);
+    }
     return this.http
-      .patch<{ success: boolean; data: { taskUeid: string; status: AutomationTaskStatus } }>(`${API_BASE}/${ueid}/reject`, { reason })
-      .pipe(map(r => r.data));
+      .patch<{ success: boolean; data: { taskUeid: string; status: AutomationTaskStatus } }>(
+        `${config.apiBaseUrl}/automation/tasks/${ueid}/reject`,
+        { reason },
+        { headers: config.headers },
+      )
+      .pipe(map((r) => r.data));
   }
 
   cancelTask(ueid: string): Observable<{ taskUeid: string; status: AutomationTaskStatus }> {
+    let config: { apiBaseUrl: string; headers: HttpHeaders };
+    try {
+      config = this.requestConfig;
+    } catch (error) {
+      return this.failConfiguration(error);
+    }
     return this.http
-      .delete<{ success: boolean; data: { taskUeid: string; status: AutomationTaskStatus } }>(`${API_BASE}/${ueid}/cancel`)
-      .pipe(map(r => r.data));
+      .delete<{ success: boolean; data: { taskUeid: string; status: AutomationTaskStatus } }>(
+        `${config.apiBaseUrl}/automation/tasks/${ueid}/cancel`,
+        { headers: config.headers },
+      )
+      .pipe(map((r) => r.data));
   }
 }

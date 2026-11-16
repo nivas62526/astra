@@ -9,6 +9,7 @@ import {
 } from '@nestjs/common';
 import type { Response } from 'express';
 import { IsString, MaxLength, MinLength } from 'class-validator';
+import { RequirePermission } from '../identity/require-permission.decorator';
 import { FishAudioTtsService } from './fish-audio-tts.service';
 
 export class SynthesizeSpeechDto {
@@ -34,6 +35,7 @@ export class JarvisTtsController {
   @Post('tts')
   @Version('1')
   @HttpCode(HttpStatus.OK)
+  @RequirePermission('jarvis', 'WRITE')
   async synthesize(
     @Body() dto: SynthesizeSpeechDto,
     @Res() res: Response,
@@ -41,7 +43,8 @@ export class JarvisTtsController {
     if (!this.ttsService.isConfigured()) {
       res.status(HttpStatus.SERVICE_UNAVAILABLE).json({
         success: false,
-        error: 'Fish Audio TTS is not configured. Set FISH_AUDIO_API_KEY in the backend environment.',
+        error:
+          'Fish Audio TTS is not configured. Set FISH_AUDIO_API_KEY in the backend environment.',
       });
       return;
     }

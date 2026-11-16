@@ -41,14 +41,11 @@ export class AutomationController {
   ) {
     const task = await this.service.create(actorUeid, dto);
     return {
-      success: true,
-      data: {
-        taskUeid: task.ueid,
-        status: task.status,
-        actionType: task.actionType,
-        summary: task.summary,
-        createdAt: task.createdAt,
-      },
+      taskUeid: task.ueid,
+      status: task.status,
+      actionType: task.actionType,
+      summary: task.summary,
+      createdAt: task.createdAt,
     };
   }
 
@@ -63,7 +60,7 @@ export class AutomationController {
     @Query('status') status?: AutomationTaskStatus,
   ) {
     const tasks = await this.service.findAll(actorUeid, status);
-    return { success: true, data: tasks };
+    return tasks;
   }
 
   /**
@@ -77,7 +74,7 @@ export class AutomationController {
     @RequestActor() actorUeid: string,
   ) {
     const task = await this.service.findByUeid(ueid, actorUeid);
-    return { success: true, data: task };
+    return task;
   }
 
   /**
@@ -91,7 +88,7 @@ export class AutomationController {
     @RequestActor() approverUeid: string,
   ) {
     const task = await this.service.approve(ueid, approverUeid);
-    return { success: true, data: { taskUeid: task.ueid, status: task.status } };
+    return { taskUeid: task.ueid, status: task.status };
   }
 
   /**
@@ -106,7 +103,7 @@ export class AutomationController {
     @Body() dto: RejectAutomationTaskDto,
   ) {
     const task = await this.service.reject(ueid, rejectorUeid, dto);
-    return { success: true, data: { taskUeid: task.ueid, status: task.status } };
+    return { taskUeid: task.ueid, status: task.status };
   }
 
   /**
@@ -115,11 +112,8 @@ export class AutomationController {
    */
   @Delete(':ueid/cancel')
   @RequirePermission('automation', 'AUTOMATE')
-  async cancel(
-    @Param('ueid') ueid: string,
-    @RequestActor() actorUeid: string,
-  ) {
+  async cancel(@Param('ueid') ueid: string, @RequestActor() actorUeid: string) {
     const task = await this.service.cancel(ueid, actorUeid);
-    return { success: true, data: { taskUeid: task.ueid, status: task.status } };
+    return { taskUeid: task.ueid, status: task.status };
   }
 }

@@ -1,24 +1,34 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { AutomationPage } from './automation';
 
 describe('AutomationPage', () => {
   let component: AutomationPage;
   let fixture: ComponentFixture<AutomationPage>;
+  let http: HttpTestingController;
 
   beforeEach(async () => {
+    window.__ASTRA_RUNTIME_CONFIG__ = {
+      apiBaseUrl: 'https://astra.test/api/v1',
+      userUeid: 'USR-TEST-001',
+    };
     await TestBed.configureTestingModule({
       imports: [AutomationPage],
-      providers: [
-        provideHttpClient(),
-        provideHttpClientTesting(),
-      ],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(AutomationPage);
     component = fixture.componentInstance;
+    http = TestBed.inject(HttpTestingController);
+    fixture.detectChanges();
+    http.expectOne('https://astra.test/api/v1/automation/tasks').flush({ success: true, data: [] });
     await fixture.whenStable();
+  });
+
+  afterEach(() => {
+    http.verify();
+    window.__ASTRA_RUNTIME_CONFIG__ = undefined;
   });
 
   it('should create', () => {
@@ -36,10 +46,13 @@ describe('AutomationPage', () => {
     expect(component.showForm()).toBe(true);
   });
 
-  it('should expose all six action types', () => {
-    expect(component.actionTypes).toHaveLength(6);
-    expect(component.actionTypes).toContain('OPEN_APPLICATION');
-    expect(component.actionTypes).toContain('CUSTOM');
+  it('should expose only implemented desktop action types', () => {
+    expect(component.actionTypes).toEqual([
+      'OPEN_APPLICATION',
+      'CREATE_REMINDER',
+      'LOCK_SCREEN',
+      'TAKE_SCREENSHOT',
+    ]);
   });
 
   it('isTerminal returns true for COMPLETED, FAILED, REJECTED, CANCELLED', () => {

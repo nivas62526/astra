@@ -122,7 +122,7 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
   private submitFallbackRecording = false;
   private fallbackStarting = false;
 
-  // ---- DEBUG state (visible on screen) ----
+  // ---- Internal diagnostics (never rendered or persisted) ----
   debugMic = 'NOT STARTED';
   debugStt = 'INIT';
   debugLastHeard = '';
@@ -134,17 +134,11 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
   private appendDebug(msg: string): void {
     const ts = new Date().toLocaleTimeString();
     this.debugLog = `[${ts}] ${msg}\n` + (this.debugLog || '').substring(0, 500);
-    console.log(`[ASTRA-DEBUG] ${msg}`);
-    this.cdr.detectChanges();
-  }
-
-  /** Called from the debug panel text input */
-  onDebugSend(text: string): void {
-    const msg = (text || '').trim();
-    if (!msg) return;
-    this.appendDebug(`Manual input: "${msg}"`);
-    this.showTranscriptMsg('YOU', msg);
-    this.respond(msg);
+    // Keep diagnostics opt-in so voice transcripts and provider responses are
+    // not written to the browser console during normal use.
+    if (window.localStorage.getItem('astra.debug') === 'true') {
+      console.debug(`[ASTRA] ${msg}`);
+    }
   }
 
   private project3D(
@@ -255,7 +249,9 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
       this.cdr.detectChanges();
     }
     if (this.respondingToJarvis) {
-      this.appendDebug('Still waiting on the JARVIS backend. The next voice turn starts when that reply arrives.');
+      this.appendDebug(
+        'Still waiting on the JARVIS backend. The next voice turn starts when that reply arrives.',
+      );
       return;
     }
     if (this.engine.mode === 'speaking') {
@@ -296,7 +292,9 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
       this.appendDebug('Start the camera preview before enabling gesture scanning.');
     } else {
       this.gestureScanEnabled = true;
-      this.appendDebug('Gesture scanning enabled in visual-only mode. Voice always takes priority.');
+      this.appendDebug(
+        'Gesture scanning enabled in visual-only mode. Voice always takes priority.',
+      );
     }
     this.cdr.detectChanges();
   }
@@ -590,9 +588,7 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
     message: string;
   } {
     const trimmed = userText.trim();
-    const match = trimmed.match(
-      /^(?:hey\s+)?(jarvis|friday)\b(?:[\s,.:!\-]+)?/i,
-    );
+    const match = trimmed.match(/^(?:hey\s+)?(jarvis|friday)\b(?:[\s,.:!\-]+)?/i);
     if (!match) {
       return { agent: this.activeAgent, message: trimmed };
     }
@@ -757,12 +753,15 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
   private armSpeakingWatchdog(delayMs: number): void {
     this.clearSpeakingWatchdog();
     const generation = this.speakGeneration;
-    this.speakingWatchdog = window.setTimeout(() => {
-      if (generation !== this.speakGeneration || this.engine.mode !== 'speaking') return;
-      this.appendDebug('Released a voice turn whose playback did not finish.');
-      this.stopSpeaking();
-      this.setMode(this.recognizing ? 'listening' : 'idle');
-    }, Math.min(90_000, Math.max(8_000, delayMs)));
+    this.speakingWatchdog = window.setTimeout(
+      () => {
+        if (generation !== this.speakGeneration || this.engine.mode !== 'speaking') return;
+        this.appendDebug('Released a voice turn whose playback did not finish.');
+        this.stopSpeaking();
+        this.setMode(this.recognizing ? 'listening' : 'idle');
+      },
+      Math.min(90_000, Math.max(8_000, delayMs)),
+    );
   }
 
   private clearSpeakingWatchdog(): void {

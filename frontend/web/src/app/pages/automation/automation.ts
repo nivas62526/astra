@@ -10,16 +10,17 @@ import {
 } from '../../core/services/automation.service';
 
 const TERMINAL: ReadonlySet<AutomationTaskStatus> = new Set([
-  'COMPLETED', 'FAILED', 'REJECTED', 'CANCELLED',
+  'COMPLETED',
+  'FAILED',
+  'REJECTED',
+  'CANCELLED',
 ]);
 
 const ACTION_TYPES: AutomationActionType[] = [
   'OPEN_APPLICATION',
   'CREATE_REMINDER',
-  'SEND_MESSAGE',
   'LOCK_SCREEN',
   'TAKE_SCREENSHOT',
-  'CUSTOM',
 ];
 
 @Component({
@@ -61,7 +62,7 @@ export class AutomationPage implements OnInit {
     this.error.set(null);
     const status = this.statusFilter() || undefined;
     this.svc.listTasks(status as AutomationTaskStatus | undefined).subscribe({
-      next: tasks => {
+      next: (tasks) => {
         this.tasks.set(tasks);
         this.loading.set(false);
       },
@@ -85,7 +86,7 @@ export class AutomationPage implements OnInit {
     this.submitting.set(true);
     this.formError.set(null);
     this.svc.createTask(this.newTask).subscribe({
-      next: result => {
+      next: (result) => {
         this.submitting.set(false);
         this.showForm.set(false);
         this.actionFeedback.set(`Task ${result.taskUeid} created — awaiting approval.`);
@@ -101,7 +102,7 @@ export class AutomationPage implements OnInit {
 
   approve(task: AutomationTask): void {
     this.svc.approveTask(task.ueid).subscribe({
-      next: r => {
+      next: (r) => {
         this.actionFeedback.set(`Task ${r.taskUeid} approved — executing.`);
         this.loadTasks();
       },
@@ -112,7 +113,7 @@ export class AutomationPage implements OnInit {
   reject(task: AutomationTask): void {
     const reason = prompt('Reason for rejection (optional):') ?? undefined;
     this.svc.rejectTask(task.ueid, reason).subscribe({
-      next: r => {
+      next: (r) => {
         this.actionFeedback.set(`Task ${r.taskUeid} rejected.`);
         this.loadTasks();
       },
@@ -122,7 +123,7 @@ export class AutomationPage implements OnInit {
 
   cancel(task: AutomationTask): void {
     this.svc.cancelTask(task.ueid).subscribe({
-      next: r => {
+      next: (r) => {
         this.actionFeedback.set(`Task ${r.taskUeid} cancellation requested.`);
         this.loadTasks();
       },
