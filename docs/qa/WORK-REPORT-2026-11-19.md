@@ -118,7 +118,7 @@ The 12/12 run verified:
   - `astra-redis-1` (host `6379`, healthy);
   - `astra-mongodb-1` (host `27017`, healthy);
   - `astra-qdrant-1` (host `6333/6334`).
-- Ran the test backend on port `3100` in the first pass; the user-owned backend on port `3000` was not stopped or modified during that pass. The second pass restarted the local port `3000` backend to load the Phase 2–14 build (Section 8.7).
+- Ran the test backend on port `3100` in the first pass; the user-owned backend on port `3000` was not stopped or modified during that pass. The second pass restarted the local port `3000` backend to load the Phase 2-14 build (Section 7).
 - Rebuilt the Windows desktop agent with the current acceptance identity/device and verified registration with all four advertised actions.
 
 ---
@@ -251,7 +251,7 @@ cd ..\..\mobile\app; flutter test
 ## 7. Repository state and handoff
 
 - Phase 1 closure commit (local): `61ea6c04609d2c618296831ad93db569ae25a995`
-- Phase 2–14 implementation commit (local): _to be recorded after the code commit_.
+- Phase 2–14 implementation commit (local): `2811aa00a310f3e4649538eba309f52530bb6586`.
 - Branch is `dev`, ahead of `origin/dev`; nothing was pushed.
 - During the Phase 2–14 pass the local backend on port `3000` was restarted to load the new build. No database reset or destructive migration was performed.
 - The additive Prisma migration `20261119131547_phase2_sessions_pairing_proposals` is applied; all 10 migrations are recorded as finished.
