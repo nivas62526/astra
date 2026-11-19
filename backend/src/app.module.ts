@@ -10,6 +10,7 @@ import aiConfig from './config/ai.config';
 import ttsConfig from './config/tts.config';
 import securityConfig from './config/security.config';
 import storageConfig from './config/storage.config';
+import tradingConfig from './config/trading.config';
 import { validateEnvironment } from './config/env.validation';
 import { RequestContextModule } from './common/request-context/request-context.module';
 import { ApiModule } from './common/api/api.module';
@@ -54,6 +55,7 @@ import { DevelopmentProvisioningModule } from './development/development-provisi
         ttsConfig,
         securityConfig,
         storageConfig,
+        tradingConfig,
       ],
       validate: validateEnvironment,
       cache: true,

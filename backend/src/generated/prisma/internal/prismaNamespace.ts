@@ -398,6 +398,10 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 
 export const ModelName = {
   User: 'User',
+  UserCredential: 'UserCredential',
+  AuthSession: 'AuthSession',
+  DevicePairing: 'DevicePairing',
+  TradeProposal: 'TradeProposal',
   JarvisDevice: 'JarvisDevice',
   Role: 'Role',
   Permission: 'Permission',
@@ -427,7 +431,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "jarvisDevice" | "role" | "permission" | "userRole" | "rolePermission" | "conversation" | "message" | "auditLog" | "knowledgeSource" | "knowledgeDocument" | "knowledgeChunk" | "historicalPatternMemory" | "automationTask" | "automationTaskExecution"
+    modelProps: "user" | "userCredential" | "authSession" | "devicePairing" | "tradeProposal" | "jarvisDevice" | "role" | "permission" | "userRole" | "rolePermission" | "conversation" | "message" | "auditLog" | "knowledgeSource" | "knowledgeDocument" | "knowledgeChunk" | "historicalPatternMemory" | "automationTask" | "automationTaskExecution"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -502,6 +506,302 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.UserCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.UserCountAggregateOutputType> | number
+        }
+      }
+    }
+    UserCredential: {
+      payload: Prisma.$UserCredentialPayload<ExtArgs>
+      fields: Prisma.UserCredentialFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.UserCredentialFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserCredentialPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.UserCredentialFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserCredentialPayload>
+        }
+        findFirst: {
+          args: Prisma.UserCredentialFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserCredentialPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.UserCredentialFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserCredentialPayload>
+        }
+        findMany: {
+          args: Prisma.UserCredentialFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserCredentialPayload>[]
+        }
+        create: {
+          args: Prisma.UserCredentialCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserCredentialPayload>
+        }
+        createMany: {
+          args: Prisma.UserCredentialCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.UserCredentialCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserCredentialPayload>[]
+        }
+        delete: {
+          args: Prisma.UserCredentialDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserCredentialPayload>
+        }
+        update: {
+          args: Prisma.UserCredentialUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserCredentialPayload>
+        }
+        deleteMany: {
+          args: Prisma.UserCredentialDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.UserCredentialUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.UserCredentialUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserCredentialPayload>[]
+        }
+        upsert: {
+          args: Prisma.UserCredentialUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserCredentialPayload>
+        }
+        aggregate: {
+          args: Prisma.UserCredentialAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateUserCredential>
+        }
+        groupBy: {
+          args: Prisma.UserCredentialGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.UserCredentialGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.UserCredentialCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.UserCredentialCountAggregateOutputType> | number
+        }
+      }
+    }
+    AuthSession: {
+      payload: Prisma.$AuthSessionPayload<ExtArgs>
+      fields: Prisma.AuthSessionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AuthSessionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthSessionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AuthSessionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthSessionPayload>
+        }
+        findFirst: {
+          args: Prisma.AuthSessionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthSessionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AuthSessionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthSessionPayload>
+        }
+        findMany: {
+          args: Prisma.AuthSessionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthSessionPayload>[]
+        }
+        create: {
+          args: Prisma.AuthSessionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthSessionPayload>
+        }
+        createMany: {
+          args: Prisma.AuthSessionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AuthSessionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthSessionPayload>[]
+        }
+        delete: {
+          args: Prisma.AuthSessionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthSessionPayload>
+        }
+        update: {
+          args: Prisma.AuthSessionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthSessionPayload>
+        }
+        deleteMany: {
+          args: Prisma.AuthSessionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AuthSessionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AuthSessionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthSessionPayload>[]
+        }
+        upsert: {
+          args: Prisma.AuthSessionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthSessionPayload>
+        }
+        aggregate: {
+          args: Prisma.AuthSessionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAuthSession>
+        }
+        groupBy: {
+          args: Prisma.AuthSessionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AuthSessionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AuthSessionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AuthSessionCountAggregateOutputType> | number
+        }
+      }
+    }
+    DevicePairing: {
+      payload: Prisma.$DevicePairingPayload<ExtArgs>
+      fields: Prisma.DevicePairingFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DevicePairingFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DevicePairingPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DevicePairingFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DevicePairingPayload>
+        }
+        findFirst: {
+          args: Prisma.DevicePairingFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DevicePairingPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DevicePairingFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DevicePairingPayload>
+        }
+        findMany: {
+          args: Prisma.DevicePairingFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DevicePairingPayload>[]
+        }
+        create: {
+          args: Prisma.DevicePairingCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DevicePairingPayload>
+        }
+        createMany: {
+          args: Prisma.DevicePairingCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DevicePairingCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DevicePairingPayload>[]
+        }
+        delete: {
+          args: Prisma.DevicePairingDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DevicePairingPayload>
+        }
+        update: {
+          args: Prisma.DevicePairingUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DevicePairingPayload>
+        }
+        deleteMany: {
+          args: Prisma.DevicePairingDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DevicePairingUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DevicePairingUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DevicePairingPayload>[]
+        }
+        upsert: {
+          args: Prisma.DevicePairingUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DevicePairingPayload>
+        }
+        aggregate: {
+          args: Prisma.DevicePairingAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDevicePairing>
+        }
+        groupBy: {
+          args: Prisma.DevicePairingGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DevicePairingGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DevicePairingCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DevicePairingCountAggregateOutputType> | number
+        }
+      }
+    }
+    TradeProposal: {
+      payload: Prisma.$TradeProposalPayload<ExtArgs>
+      fields: Prisma.TradeProposalFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.TradeProposalFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TradeProposalPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.TradeProposalFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TradeProposalPayload>
+        }
+        findFirst: {
+          args: Prisma.TradeProposalFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TradeProposalPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.TradeProposalFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TradeProposalPayload>
+        }
+        findMany: {
+          args: Prisma.TradeProposalFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TradeProposalPayload>[]
+        }
+        create: {
+          args: Prisma.TradeProposalCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TradeProposalPayload>
+        }
+        createMany: {
+          args: Prisma.TradeProposalCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.TradeProposalCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TradeProposalPayload>[]
+        }
+        delete: {
+          args: Prisma.TradeProposalDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TradeProposalPayload>
+        }
+        update: {
+          args: Prisma.TradeProposalUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TradeProposalPayload>
+        }
+        deleteMany: {
+          args: Prisma.TradeProposalDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.TradeProposalUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.TradeProposalUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TradeProposalPayload>[]
+        }
+        upsert: {
+          args: Prisma.TradeProposalUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TradeProposalPayload>
+        }
+        aggregate: {
+          args: Prisma.TradeProposalAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTradeProposal>
+        }
+        groupBy: {
+          args: Prisma.TradeProposalGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TradeProposalGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.TradeProposalCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TradeProposalCountAggregateOutputType> | number
         }
       }
     }
@@ -1597,6 +1897,88 @@ export const UserScalarFieldEnum = {
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
 
 
+export const UserCredentialScalarFieldEnum = {
+  id: 'id',
+  ueid: 'ueid',
+  entityType: 'entityType',
+  userUeid: 'userUeid',
+  algorithm: 'algorithm',
+  passwordHash: 'passwordHash',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type UserCredentialScalarFieldEnum = (typeof UserCredentialScalarFieldEnum)[keyof typeof UserCredentialScalarFieldEnum]
+
+
+export const AuthSessionScalarFieldEnum = {
+  id: 'id',
+  ueid: 'ueid',
+  entityType: 'entityType',
+  userUeid: 'userUeid',
+  tokenHash: 'tokenHash',
+  client: 'client',
+  deviceUeid: 'deviceUeid',
+  expiresAt: 'expiresAt',
+  revokedAt: 'revokedAt',
+  lastUsedAt: 'lastUsedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type AuthSessionScalarFieldEnum = (typeof AuthSessionScalarFieldEnum)[keyof typeof AuthSessionScalarFieldEnum]
+
+
+export const DevicePairingScalarFieldEnum = {
+  id: 'id',
+  ueid: 'ueid',
+  entityType: 'entityType',
+  userUeid: 'userUeid',
+  codeHash: 'codeHash',
+  client: 'client',
+  deviceId: 'deviceId',
+  displayName: 'displayName',
+  expiresAt: 'expiresAt',
+  consumedAt: 'consumedAt',
+  attemptCount: 'attemptCount',
+  createdAt: 'createdAt'
+} as const
+
+export type DevicePairingScalarFieldEnum = (typeof DevicePairingScalarFieldEnum)[keyof typeof DevicePairingScalarFieldEnum]
+
+
+export const TradeProposalScalarFieldEnum = {
+  id: 'id',
+  ueid: 'ueid',
+  entityType: 'entityType',
+  ownerUeid: 'ownerUeid',
+  instrumentSymbol: 'instrumentSymbol',
+  exchange: 'exchange',
+  assetType: 'assetType',
+  currency: 'currency',
+  interval: 'interval',
+  side: 'side',
+  entryPrice: 'entryPrice',
+  stopPrice: 'stopPrice',
+  targetPrice: 'targetPrice',
+  quantity: 'quantity',
+  rationale: 'rationale',
+  confidence: 'confidence',
+  source: 'source',
+  sourceSnapshotAt: 'sourceSnapshotAt',
+  status: 'status',
+  riskScore: 'riskScore',
+  riskLevel: 'riskLevel',
+  decisionReasons: 'decisionReasons',
+  validations: 'validations',
+  expiresAt: 'expiresAt',
+  decidedAt: 'decidedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TradeProposalScalarFieldEnum = (typeof TradeProposalScalarFieldEnum)[keyof typeof TradeProposalScalarFieldEnum]
+
+
 export const JarvisDeviceScalarFieldEnum = {
   id: 'id',
   ueid: 'ueid',
@@ -2003,6 +2385,20 @@ export type ListDateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaM
 
 
 /**
+ * Reference to a field of type 'Float'
+ */
+export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
+    
+
+
+/**
+ * Reference to a field of type 'Float[]'
+ */
+export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>
+    
+
+
+/**
  * Reference to a field of type 'EntityStatus'
  */
 export type EnumEntityStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EntityStatus'>
@@ -2097,20 +2493,6 @@ export type EnumKnowledgeChunkStatusFieldRefInput<$PrismaModel> = FieldRefInputT
  * Reference to a field of type 'KnowledgeChunkStatus[]'
  */
 export type ListEnumKnowledgeChunkStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'KnowledgeChunkStatus[]'>
-    
-
-
-/**
- * Reference to a field of type 'Float'
- */
-export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
-    
-
-
-/**
- * Reference to a field of type 'Float[]'
- */
-export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>
     
 
 
@@ -2300,6 +2682,10 @@ export interface PrismaClientOptionsWithAdapter extends PrismaClientBaseOptions 
 export type PrismaClientOptions = PrismaClientOptionsWithAccelerateUrl | PrismaClientOptionsWithAdapter
 export type GlobalOmitConfig = {
   user?: Prisma.UserOmit
+  userCredential?: Prisma.UserCredentialOmit
+  authSession?: Prisma.AuthSessionOmit
+  devicePairing?: Prisma.DevicePairingOmit
+  tradeProposal?: Prisma.TradeProposalOmit
   jarvisDevice?: Prisma.JarvisDeviceOmit
   role?: Prisma.RoleOmit
   permission?: Prisma.PermissionOmit

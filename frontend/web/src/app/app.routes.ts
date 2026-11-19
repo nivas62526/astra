@@ -1,29 +1,53 @@
 import { Routes } from '@angular/router';
 
-import { Dashboard } from './pages/dashboard/dashboard';
-import { Market } from './pages/market/market';
-import { Portfolio } from './pages/portfolio/portfolio';
-import { Research } from './pages/research/research';
-import { Assistant } from './pages/assistant/assistant';
-import { Settings } from './pages/settings/settings';
-import { Watchlist } from './pages/watchlist/watchlist';
-import { News } from './pages/news/news';
-import { Calendar } from './pages/calendar/calendar';
-
 export const routes: Routes = [
 
   // ASTRA Intelligence Layer is the default entry screen
   { path: '', redirectTo: 'astra', pathMatch: 'full' },
 
-  { path: 'dashboard', component: Dashboard },
-  { path: 'market', component: Market },
-  { path: 'portfolio', component: Portfolio },
-  { path: 'research', component: Research },
-  { path: 'assistant', component: Assistant },
-  { path: 'watchlist', component: Watchlist },
-  { path: 'news', component: News },
-  { path: 'calendar', component: Calendar },
-  { path: 'settings', component: Settings },
+  {
+    path: 'dashboard',
+    loadComponent: () =>
+      import('./pages/dashboard/dashboard').then(m => m.Dashboard),
+  },
+  {
+    path: 'market',
+    loadComponent: () => import('./pages/market/market').then(m => m.Market),
+  },
+  {
+    path: 'portfolio',
+    loadComponent: () =>
+      import('./pages/portfolio/portfolio').then(m => m.Portfolio),
+  },
+  {
+    path: 'research',
+    loadComponent: () =>
+      import('./pages/research/research').then(m => m.Research),
+  },
+  {
+    path: 'assistant',
+    loadComponent: () =>
+      import('./pages/assistant/assistant').then(m => m.Assistant),
+  },
+  {
+    path: 'watchlist',
+    loadComponent: () =>
+      import('./pages/watchlist/watchlist').then(m => m.Watchlist),
+  },
+  {
+    path: 'news',
+    loadComponent: () => import('./pages/news/news').then(m => m.News),
+  },
+  {
+    path: 'calendar',
+    loadComponent: () =>
+      import('./pages/calendar/calendar').then(m => m.Calendar),
+  },
+  {
+    path: 'settings',
+    loadComponent: () =>
+      import('./pages/settings/settings').then(m => m.Settings),
+  },
 
   {
     path: 'automation',
@@ -40,4 +64,4 @@ export const routes: Routes = [
 
   { path: '**', redirectTo: 'astra' }
 
-];
+];

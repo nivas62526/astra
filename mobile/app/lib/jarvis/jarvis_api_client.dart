@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../auth/astra_session_store.dart';
+
 class JarvisApiException implements Exception {
   const JarvisApiException(this.message);
 
@@ -121,10 +123,7 @@ class JarvisApiClient {
     final response = await _client
         .post(
           Uri.parse('${_normalizedBaseUrl()}/jarvis/turns'),
-          headers: {
-            'content-type': 'application/json',
-            if (userUeid.isNotEmpty) 'x-astra-user-ueid': userUeid,
-          },
+          headers: _headers(),
           body: jsonEncode({
             'conversationUeid': conversationUeid,
             'message': message,
@@ -156,6 +155,17 @@ class JarvisApiClient {
   }
 
   String _normalizedBaseUrl() => _baseUrl.replaceFirst(RegExp(r'/+$'), '');
+
+  Map<String, String> _headers() {
+    final token = AstraSessionStore.instance.token;
+    return {
+      'content-type': 'application/json',
+      if (token != null)
+        'authorization': 'Bearer $token'
+      else if (userUeid.isNotEmpty)
+        'x-astra-user-ueid': userUeid,
+    };
+  }
 
   Map<String, dynamic> _decodeResponse(http.Response response) {
     try {

@@ -265,6 +265,10 @@ export type UserWhereInput = {
   automationTasks?: Prisma.AutomationTaskListRelationFilter
   conversations?: Prisma.ConversationListRelationFilter
   knowledgeSources?: Prisma.KnowledgeSourceListRelationFilter
+  credential?: Prisma.XOR<Prisma.UserCredentialNullableScalarRelationFilter, Prisma.UserCredentialWhereInput> | null
+  authSessions?: Prisma.AuthSessionListRelationFilter
+  devicePairings?: Prisma.DevicePairingListRelationFilter
+  tradeProposals?: Prisma.TradeProposalListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -284,6 +288,10 @@ export type UserOrderByWithRelationInput = {
   automationTasks?: Prisma.AutomationTaskOrderByRelationAggregateInput
   conversations?: Prisma.ConversationOrderByRelationAggregateInput
   knowledgeSources?: Prisma.KnowledgeSourceOrderByRelationAggregateInput
+  credential?: Prisma.UserCredentialOrderByWithRelationInput
+  authSessions?: Prisma.AuthSessionOrderByRelationAggregateInput
+  devicePairings?: Prisma.DevicePairingOrderByRelationAggregateInput
+  tradeProposals?: Prisma.TradeProposalOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -306,6 +314,10 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   automationTasks?: Prisma.AutomationTaskListRelationFilter
   conversations?: Prisma.ConversationListRelationFilter
   knowledgeSources?: Prisma.KnowledgeSourceListRelationFilter
+  credential?: Prisma.XOR<Prisma.UserCredentialNullableScalarRelationFilter, Prisma.UserCredentialWhereInput> | null
+  authSessions?: Prisma.AuthSessionListRelationFilter
+  devicePairings?: Prisma.DevicePairingListRelationFilter
+  tradeProposals?: Prisma.TradeProposalListRelationFilter
 }, "id" | "ueid" | "username">
 
 export type UserOrderByWithAggregationInput = {
@@ -361,6 +373,10 @@ export type UserCreateInput = {
   automationTasks?: Prisma.AutomationTaskCreateNestedManyWithoutUserInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutOwnerInput
   knowledgeSources?: Prisma.KnowledgeSourceCreateNestedManyWithoutOwnerInput
+  credential?: Prisma.UserCredentialCreateNestedOneWithoutUserInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
+  devicePairings?: Prisma.DevicePairingCreateNestedManyWithoutUserInput
+  tradeProposals?: Prisma.TradeProposalCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -380,6 +396,10 @@ export type UserUncheckedCreateInput = {
   automationTasks?: Prisma.AutomationTaskUncheckedCreateNestedManyWithoutUserInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOwnerInput
   knowledgeSources?: Prisma.KnowledgeSourceUncheckedCreateNestedManyWithoutOwnerInput
+  credential?: Prisma.UserCredentialUncheckedCreateNestedOneWithoutUserInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
+  devicePairings?: Prisma.DevicePairingUncheckedCreateNestedManyWithoutUserInput
+  tradeProposals?: Prisma.TradeProposalUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUpdateInput = {
@@ -399,6 +419,10 @@ export type UserUpdateInput = {
   automationTasks?: Prisma.AutomationTaskUpdateManyWithoutUserNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutOwnerNestedInput
   knowledgeSources?: Prisma.KnowledgeSourceUpdateManyWithoutOwnerNestedInput
+  credential?: Prisma.UserCredentialUpdateOneWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
+  devicePairings?: Prisma.DevicePairingUpdateManyWithoutUserNestedInput
+  tradeProposals?: Prisma.TradeProposalUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -418,6 +442,10 @@ export type UserUncheckedUpdateInput = {
   automationTasks?: Prisma.AutomationTaskUncheckedUpdateManyWithoutUserNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOwnerNestedInput
   knowledgeSources?: Prisma.KnowledgeSourceUncheckedUpdateManyWithoutOwnerNestedInput
+  credential?: Prisma.UserCredentialUncheckedUpdateOneWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
+  devicePairings?: Prisma.DevicePairingUncheckedUpdateManyWithoutUserNestedInput
+  tradeProposals?: Prisma.TradeProposalUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -544,6 +572,62 @@ export type DateTimeFieldUpdateOperationsInput = {
   set?: Date | string
 }
 
+export type UserCreateNestedOneWithoutCredentialInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCredentialInput, Prisma.UserUncheckedCreateWithoutCredentialInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCredentialInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutCredentialNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCredentialInput, Prisma.UserUncheckedCreateWithoutCredentialInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCredentialInput
+  upsert?: Prisma.UserUpsertWithoutCredentialInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCredentialInput, Prisma.UserUpdateWithoutCredentialInput>, Prisma.UserUncheckedUpdateWithoutCredentialInput>
+}
+
+export type UserCreateNestedOneWithoutAuthSessionsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAuthSessionsInput, Prisma.UserUncheckedCreateWithoutAuthSessionsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAuthSessionsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutAuthSessionsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAuthSessionsInput, Prisma.UserUncheckedCreateWithoutAuthSessionsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAuthSessionsInput
+  upsert?: Prisma.UserUpsertWithoutAuthSessionsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAuthSessionsInput, Prisma.UserUpdateWithoutAuthSessionsInput>, Prisma.UserUncheckedUpdateWithoutAuthSessionsInput>
+}
+
+export type UserCreateNestedOneWithoutDevicePairingsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutDevicePairingsInput, Prisma.UserUncheckedCreateWithoutDevicePairingsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutDevicePairingsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutDevicePairingsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutDevicePairingsInput, Prisma.UserUncheckedCreateWithoutDevicePairingsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutDevicePairingsInput
+  upsert?: Prisma.UserUpsertWithoutDevicePairingsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutDevicePairingsInput, Prisma.UserUpdateWithoutDevicePairingsInput>, Prisma.UserUncheckedUpdateWithoutDevicePairingsInput>
+}
+
+export type UserCreateNestedOneWithoutTradeProposalsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutTradeProposalsInput, Prisma.UserUncheckedCreateWithoutTradeProposalsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutTradeProposalsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutTradeProposalsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutTradeProposalsInput, Prisma.UserUncheckedCreateWithoutTradeProposalsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutTradeProposalsInput
+  upsert?: Prisma.UserUpsertWithoutTradeProposalsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutTradeProposalsInput, Prisma.UserUpdateWithoutTradeProposalsInput>, Prisma.UserUncheckedUpdateWithoutTradeProposalsInput>
+}
+
 export type UserCreateNestedOneWithoutJarvisDevicesInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutJarvisDevicesInput, Prisma.UserUncheckedCreateWithoutJarvisDevicesInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutJarvisDevicesInput
@@ -618,6 +702,422 @@ export type UserUpdateOneRequiredWithoutAutomationTasksNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAutomationTasksInput, Prisma.UserUpdateWithoutAutomationTasksInput>, Prisma.UserUncheckedUpdateWithoutAutomationTasksInput>
 }
 
+export type UserCreateWithoutCredentialInput = {
+  id?: string
+  ueid: string
+  entityType?: string
+  username: string
+  displayName: string
+  status?: $Enums.UserStatus
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  version?: number
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
+  jarvisDevices?: Prisma.JarvisDeviceCreateNestedManyWithoutUserInput
+  automationTasks?: Prisma.AutomationTaskCreateNestedManyWithoutUserInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutOwnerInput
+  knowledgeSources?: Prisma.KnowledgeSourceCreateNestedManyWithoutOwnerInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
+  devicePairings?: Prisma.DevicePairingCreateNestedManyWithoutUserInput
+  tradeProposals?: Prisma.TradeProposalCreateNestedManyWithoutOwnerInput
+}
+
+export type UserUncheckedCreateWithoutCredentialInput = {
+  id?: string
+  ueid: string
+  entityType?: string
+  username: string
+  displayName: string
+  status?: $Enums.UserStatus
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  version?: number
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  roles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
+  jarvisDevices?: Prisma.JarvisDeviceUncheckedCreateNestedManyWithoutUserInput
+  automationTasks?: Prisma.AutomationTaskUncheckedCreateNestedManyWithoutUserInput
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOwnerInput
+  knowledgeSources?: Prisma.KnowledgeSourceUncheckedCreateNestedManyWithoutOwnerInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
+  devicePairings?: Prisma.DevicePairingUncheckedCreateNestedManyWithoutUserInput
+  tradeProposals?: Prisma.TradeProposalUncheckedCreateNestedManyWithoutOwnerInput
+}
+
+export type UserCreateOrConnectWithoutCredentialInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutCredentialInput, Prisma.UserUncheckedCreateWithoutCredentialInput>
+}
+
+export type UserUpsertWithoutCredentialInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutCredentialInput, Prisma.UserUncheckedUpdateWithoutCredentialInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutCredentialInput, Prisma.UserUncheckedCreateWithoutCredentialInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutCredentialInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutCredentialInput, Prisma.UserUncheckedUpdateWithoutCredentialInput>
+}
+
+export type UserUpdateWithoutCredentialInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  ueid?: Prisma.StringFieldUpdateOperationsInput | string
+  entityType?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
+  jarvisDevices?: Prisma.JarvisDeviceUpdateManyWithoutUserNestedInput
+  automationTasks?: Prisma.AutomationTaskUpdateManyWithoutUserNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutOwnerNestedInput
+  knowledgeSources?: Prisma.KnowledgeSourceUpdateManyWithoutOwnerNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
+  devicePairings?: Prisma.DevicePairingUpdateManyWithoutUserNestedInput
+  tradeProposals?: Prisma.TradeProposalUpdateManyWithoutOwnerNestedInput
+}
+
+export type UserUncheckedUpdateWithoutCredentialInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  ueid?: Prisma.StringFieldUpdateOperationsInput | string
+  entityType?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  roles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
+  jarvisDevices?: Prisma.JarvisDeviceUncheckedUpdateManyWithoutUserNestedInput
+  automationTasks?: Prisma.AutomationTaskUncheckedUpdateManyWithoutUserNestedInput
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOwnerNestedInput
+  knowledgeSources?: Prisma.KnowledgeSourceUncheckedUpdateManyWithoutOwnerNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
+  devicePairings?: Prisma.DevicePairingUncheckedUpdateManyWithoutUserNestedInput
+  tradeProposals?: Prisma.TradeProposalUncheckedUpdateManyWithoutOwnerNestedInput
+}
+
+export type UserCreateWithoutAuthSessionsInput = {
+  id?: string
+  ueid: string
+  entityType?: string
+  username: string
+  displayName: string
+  status?: $Enums.UserStatus
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  version?: number
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
+  jarvisDevices?: Prisma.JarvisDeviceCreateNestedManyWithoutUserInput
+  automationTasks?: Prisma.AutomationTaskCreateNestedManyWithoutUserInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutOwnerInput
+  knowledgeSources?: Prisma.KnowledgeSourceCreateNestedManyWithoutOwnerInput
+  credential?: Prisma.UserCredentialCreateNestedOneWithoutUserInput
+  devicePairings?: Prisma.DevicePairingCreateNestedManyWithoutUserInput
+  tradeProposals?: Prisma.TradeProposalCreateNestedManyWithoutOwnerInput
+}
+
+export type UserUncheckedCreateWithoutAuthSessionsInput = {
+  id?: string
+  ueid: string
+  entityType?: string
+  username: string
+  displayName: string
+  status?: $Enums.UserStatus
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  version?: number
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  roles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
+  jarvisDevices?: Prisma.JarvisDeviceUncheckedCreateNestedManyWithoutUserInput
+  automationTasks?: Prisma.AutomationTaskUncheckedCreateNestedManyWithoutUserInput
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOwnerInput
+  knowledgeSources?: Prisma.KnowledgeSourceUncheckedCreateNestedManyWithoutOwnerInput
+  credential?: Prisma.UserCredentialUncheckedCreateNestedOneWithoutUserInput
+  devicePairings?: Prisma.DevicePairingUncheckedCreateNestedManyWithoutUserInput
+  tradeProposals?: Prisma.TradeProposalUncheckedCreateNestedManyWithoutOwnerInput
+}
+
+export type UserCreateOrConnectWithoutAuthSessionsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAuthSessionsInput, Prisma.UserUncheckedCreateWithoutAuthSessionsInput>
+}
+
+export type UserUpsertWithoutAuthSessionsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAuthSessionsInput, Prisma.UserUncheckedUpdateWithoutAuthSessionsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAuthSessionsInput, Prisma.UserUncheckedCreateWithoutAuthSessionsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAuthSessionsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAuthSessionsInput, Prisma.UserUncheckedUpdateWithoutAuthSessionsInput>
+}
+
+export type UserUpdateWithoutAuthSessionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  ueid?: Prisma.StringFieldUpdateOperationsInput | string
+  entityType?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
+  jarvisDevices?: Prisma.JarvisDeviceUpdateManyWithoutUserNestedInput
+  automationTasks?: Prisma.AutomationTaskUpdateManyWithoutUserNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutOwnerNestedInput
+  knowledgeSources?: Prisma.KnowledgeSourceUpdateManyWithoutOwnerNestedInput
+  credential?: Prisma.UserCredentialUpdateOneWithoutUserNestedInput
+  devicePairings?: Prisma.DevicePairingUpdateManyWithoutUserNestedInput
+  tradeProposals?: Prisma.TradeProposalUpdateManyWithoutOwnerNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAuthSessionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  ueid?: Prisma.StringFieldUpdateOperationsInput | string
+  entityType?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  roles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
+  jarvisDevices?: Prisma.JarvisDeviceUncheckedUpdateManyWithoutUserNestedInput
+  automationTasks?: Prisma.AutomationTaskUncheckedUpdateManyWithoutUserNestedInput
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOwnerNestedInput
+  knowledgeSources?: Prisma.KnowledgeSourceUncheckedUpdateManyWithoutOwnerNestedInput
+  credential?: Prisma.UserCredentialUncheckedUpdateOneWithoutUserNestedInput
+  devicePairings?: Prisma.DevicePairingUncheckedUpdateManyWithoutUserNestedInput
+  tradeProposals?: Prisma.TradeProposalUncheckedUpdateManyWithoutOwnerNestedInput
+}
+
+export type UserCreateWithoutDevicePairingsInput = {
+  id?: string
+  ueid: string
+  entityType?: string
+  username: string
+  displayName: string
+  status?: $Enums.UserStatus
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  version?: number
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
+  jarvisDevices?: Prisma.JarvisDeviceCreateNestedManyWithoutUserInput
+  automationTasks?: Prisma.AutomationTaskCreateNestedManyWithoutUserInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutOwnerInput
+  knowledgeSources?: Prisma.KnowledgeSourceCreateNestedManyWithoutOwnerInput
+  credential?: Prisma.UserCredentialCreateNestedOneWithoutUserInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
+  tradeProposals?: Prisma.TradeProposalCreateNestedManyWithoutOwnerInput
+}
+
+export type UserUncheckedCreateWithoutDevicePairingsInput = {
+  id?: string
+  ueid: string
+  entityType?: string
+  username: string
+  displayName: string
+  status?: $Enums.UserStatus
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  version?: number
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  roles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
+  jarvisDevices?: Prisma.JarvisDeviceUncheckedCreateNestedManyWithoutUserInput
+  automationTasks?: Prisma.AutomationTaskUncheckedCreateNestedManyWithoutUserInput
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOwnerInput
+  knowledgeSources?: Prisma.KnowledgeSourceUncheckedCreateNestedManyWithoutOwnerInput
+  credential?: Prisma.UserCredentialUncheckedCreateNestedOneWithoutUserInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
+  tradeProposals?: Prisma.TradeProposalUncheckedCreateNestedManyWithoutOwnerInput
+}
+
+export type UserCreateOrConnectWithoutDevicePairingsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutDevicePairingsInput, Prisma.UserUncheckedCreateWithoutDevicePairingsInput>
+}
+
+export type UserUpsertWithoutDevicePairingsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutDevicePairingsInput, Prisma.UserUncheckedUpdateWithoutDevicePairingsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutDevicePairingsInput, Prisma.UserUncheckedCreateWithoutDevicePairingsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutDevicePairingsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutDevicePairingsInput, Prisma.UserUncheckedUpdateWithoutDevicePairingsInput>
+}
+
+export type UserUpdateWithoutDevicePairingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  ueid?: Prisma.StringFieldUpdateOperationsInput | string
+  entityType?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
+  jarvisDevices?: Prisma.JarvisDeviceUpdateManyWithoutUserNestedInput
+  automationTasks?: Prisma.AutomationTaskUpdateManyWithoutUserNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutOwnerNestedInput
+  knowledgeSources?: Prisma.KnowledgeSourceUpdateManyWithoutOwnerNestedInput
+  credential?: Prisma.UserCredentialUpdateOneWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
+  tradeProposals?: Prisma.TradeProposalUpdateManyWithoutOwnerNestedInput
+}
+
+export type UserUncheckedUpdateWithoutDevicePairingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  ueid?: Prisma.StringFieldUpdateOperationsInput | string
+  entityType?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  roles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
+  jarvisDevices?: Prisma.JarvisDeviceUncheckedUpdateManyWithoutUserNestedInput
+  automationTasks?: Prisma.AutomationTaskUncheckedUpdateManyWithoutUserNestedInput
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOwnerNestedInput
+  knowledgeSources?: Prisma.KnowledgeSourceUncheckedUpdateManyWithoutOwnerNestedInput
+  credential?: Prisma.UserCredentialUncheckedUpdateOneWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
+  tradeProposals?: Prisma.TradeProposalUncheckedUpdateManyWithoutOwnerNestedInput
+}
+
+export type UserCreateWithoutTradeProposalsInput = {
+  id?: string
+  ueid: string
+  entityType?: string
+  username: string
+  displayName: string
+  status?: $Enums.UserStatus
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  version?: number
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
+  jarvisDevices?: Prisma.JarvisDeviceCreateNestedManyWithoutUserInput
+  automationTasks?: Prisma.AutomationTaskCreateNestedManyWithoutUserInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutOwnerInput
+  knowledgeSources?: Prisma.KnowledgeSourceCreateNestedManyWithoutOwnerInput
+  credential?: Prisma.UserCredentialCreateNestedOneWithoutUserInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
+  devicePairings?: Prisma.DevicePairingCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutTradeProposalsInput = {
+  id?: string
+  ueid: string
+  entityType?: string
+  username: string
+  displayName: string
+  status?: $Enums.UserStatus
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  version?: number
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  roles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
+  jarvisDevices?: Prisma.JarvisDeviceUncheckedCreateNestedManyWithoutUserInput
+  automationTasks?: Prisma.AutomationTaskUncheckedCreateNestedManyWithoutUserInput
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOwnerInput
+  knowledgeSources?: Prisma.KnowledgeSourceUncheckedCreateNestedManyWithoutOwnerInput
+  credential?: Prisma.UserCredentialUncheckedCreateNestedOneWithoutUserInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
+  devicePairings?: Prisma.DevicePairingUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutTradeProposalsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutTradeProposalsInput, Prisma.UserUncheckedCreateWithoutTradeProposalsInput>
+}
+
+export type UserUpsertWithoutTradeProposalsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutTradeProposalsInput, Prisma.UserUncheckedUpdateWithoutTradeProposalsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutTradeProposalsInput, Prisma.UserUncheckedCreateWithoutTradeProposalsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutTradeProposalsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutTradeProposalsInput, Prisma.UserUncheckedUpdateWithoutTradeProposalsInput>
+}
+
+export type UserUpdateWithoutTradeProposalsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  ueid?: Prisma.StringFieldUpdateOperationsInput | string
+  entityType?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
+  jarvisDevices?: Prisma.JarvisDeviceUpdateManyWithoutUserNestedInput
+  automationTasks?: Prisma.AutomationTaskUpdateManyWithoutUserNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutOwnerNestedInput
+  knowledgeSources?: Prisma.KnowledgeSourceUpdateManyWithoutOwnerNestedInput
+  credential?: Prisma.UserCredentialUpdateOneWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
+  devicePairings?: Prisma.DevicePairingUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutTradeProposalsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  ueid?: Prisma.StringFieldUpdateOperationsInput | string
+  entityType?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  roles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
+  jarvisDevices?: Prisma.JarvisDeviceUncheckedUpdateManyWithoutUserNestedInput
+  automationTasks?: Prisma.AutomationTaskUncheckedUpdateManyWithoutUserNestedInput
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOwnerNestedInput
+  knowledgeSources?: Prisma.KnowledgeSourceUncheckedUpdateManyWithoutOwnerNestedInput
+  credential?: Prisma.UserCredentialUncheckedUpdateOneWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
+  devicePairings?: Prisma.DevicePairingUncheckedUpdateManyWithoutUserNestedInput
+}
+
 export type UserCreateWithoutJarvisDevicesInput = {
   id?: string
   ueid: string
@@ -634,6 +1134,10 @@ export type UserCreateWithoutJarvisDevicesInput = {
   automationTasks?: Prisma.AutomationTaskCreateNestedManyWithoutUserInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutOwnerInput
   knowledgeSources?: Prisma.KnowledgeSourceCreateNestedManyWithoutOwnerInput
+  credential?: Prisma.UserCredentialCreateNestedOneWithoutUserInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
+  devicePairings?: Prisma.DevicePairingCreateNestedManyWithoutUserInput
+  tradeProposals?: Prisma.TradeProposalCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutJarvisDevicesInput = {
@@ -652,6 +1156,10 @@ export type UserUncheckedCreateWithoutJarvisDevicesInput = {
   automationTasks?: Prisma.AutomationTaskUncheckedCreateNestedManyWithoutUserInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOwnerInput
   knowledgeSources?: Prisma.KnowledgeSourceUncheckedCreateNestedManyWithoutOwnerInput
+  credential?: Prisma.UserCredentialUncheckedCreateNestedOneWithoutUserInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
+  devicePairings?: Prisma.DevicePairingUncheckedCreateNestedManyWithoutUserInput
+  tradeProposals?: Prisma.TradeProposalUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutJarvisDevicesInput = {
@@ -686,6 +1194,10 @@ export type UserUpdateWithoutJarvisDevicesInput = {
   automationTasks?: Prisma.AutomationTaskUpdateManyWithoutUserNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutOwnerNestedInput
   knowledgeSources?: Prisma.KnowledgeSourceUpdateManyWithoutOwnerNestedInput
+  credential?: Prisma.UserCredentialUpdateOneWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
+  devicePairings?: Prisma.DevicePairingUpdateManyWithoutUserNestedInput
+  tradeProposals?: Prisma.TradeProposalUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutJarvisDevicesInput = {
@@ -704,6 +1216,10 @@ export type UserUncheckedUpdateWithoutJarvisDevicesInput = {
   automationTasks?: Prisma.AutomationTaskUncheckedUpdateManyWithoutUserNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOwnerNestedInput
   knowledgeSources?: Prisma.KnowledgeSourceUncheckedUpdateManyWithoutOwnerNestedInput
+  credential?: Prisma.UserCredentialUncheckedUpdateOneWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
+  devicePairings?: Prisma.DevicePairingUncheckedUpdateManyWithoutUserNestedInput
+  tradeProposals?: Prisma.TradeProposalUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutRolesInput = {
@@ -722,6 +1238,10 @@ export type UserCreateWithoutRolesInput = {
   automationTasks?: Prisma.AutomationTaskCreateNestedManyWithoutUserInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutOwnerInput
   knowledgeSources?: Prisma.KnowledgeSourceCreateNestedManyWithoutOwnerInput
+  credential?: Prisma.UserCredentialCreateNestedOneWithoutUserInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
+  devicePairings?: Prisma.DevicePairingCreateNestedManyWithoutUserInput
+  tradeProposals?: Prisma.TradeProposalCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutRolesInput = {
@@ -740,6 +1260,10 @@ export type UserUncheckedCreateWithoutRolesInput = {
   automationTasks?: Prisma.AutomationTaskUncheckedCreateNestedManyWithoutUserInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOwnerInput
   knowledgeSources?: Prisma.KnowledgeSourceUncheckedCreateNestedManyWithoutOwnerInput
+  credential?: Prisma.UserCredentialUncheckedCreateNestedOneWithoutUserInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
+  devicePairings?: Prisma.DevicePairingUncheckedCreateNestedManyWithoutUserInput
+  tradeProposals?: Prisma.TradeProposalUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutRolesInput = {
@@ -774,6 +1298,10 @@ export type UserUpdateWithoutRolesInput = {
   automationTasks?: Prisma.AutomationTaskUpdateManyWithoutUserNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutOwnerNestedInput
   knowledgeSources?: Prisma.KnowledgeSourceUpdateManyWithoutOwnerNestedInput
+  credential?: Prisma.UserCredentialUpdateOneWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
+  devicePairings?: Prisma.DevicePairingUpdateManyWithoutUserNestedInput
+  tradeProposals?: Prisma.TradeProposalUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRolesInput = {
@@ -792,6 +1320,10 @@ export type UserUncheckedUpdateWithoutRolesInput = {
   automationTasks?: Prisma.AutomationTaskUncheckedUpdateManyWithoutUserNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOwnerNestedInput
   knowledgeSources?: Prisma.KnowledgeSourceUncheckedUpdateManyWithoutOwnerNestedInput
+  credential?: Prisma.UserCredentialUncheckedUpdateOneWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
+  devicePairings?: Prisma.DevicePairingUncheckedUpdateManyWithoutUserNestedInput
+  tradeProposals?: Prisma.TradeProposalUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutConversationsInput = {
@@ -810,6 +1342,10 @@ export type UserCreateWithoutConversationsInput = {
   jarvisDevices?: Prisma.JarvisDeviceCreateNestedManyWithoutUserInput
   automationTasks?: Prisma.AutomationTaskCreateNestedManyWithoutUserInput
   knowledgeSources?: Prisma.KnowledgeSourceCreateNestedManyWithoutOwnerInput
+  credential?: Prisma.UserCredentialCreateNestedOneWithoutUserInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
+  devicePairings?: Prisma.DevicePairingCreateNestedManyWithoutUserInput
+  tradeProposals?: Prisma.TradeProposalCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutConversationsInput = {
@@ -828,6 +1364,10 @@ export type UserUncheckedCreateWithoutConversationsInput = {
   jarvisDevices?: Prisma.JarvisDeviceUncheckedCreateNestedManyWithoutUserInput
   automationTasks?: Prisma.AutomationTaskUncheckedCreateNestedManyWithoutUserInput
   knowledgeSources?: Prisma.KnowledgeSourceUncheckedCreateNestedManyWithoutOwnerInput
+  credential?: Prisma.UserCredentialUncheckedCreateNestedOneWithoutUserInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
+  devicePairings?: Prisma.DevicePairingUncheckedCreateNestedManyWithoutUserInput
+  tradeProposals?: Prisma.TradeProposalUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutConversationsInput = {
@@ -862,6 +1402,10 @@ export type UserUpdateWithoutConversationsInput = {
   jarvisDevices?: Prisma.JarvisDeviceUpdateManyWithoutUserNestedInput
   automationTasks?: Prisma.AutomationTaskUpdateManyWithoutUserNestedInput
   knowledgeSources?: Prisma.KnowledgeSourceUpdateManyWithoutOwnerNestedInput
+  credential?: Prisma.UserCredentialUpdateOneWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
+  devicePairings?: Prisma.DevicePairingUpdateManyWithoutUserNestedInput
+  tradeProposals?: Prisma.TradeProposalUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutConversationsInput = {
@@ -880,6 +1424,10 @@ export type UserUncheckedUpdateWithoutConversationsInput = {
   jarvisDevices?: Prisma.JarvisDeviceUncheckedUpdateManyWithoutUserNestedInput
   automationTasks?: Prisma.AutomationTaskUncheckedUpdateManyWithoutUserNestedInput
   knowledgeSources?: Prisma.KnowledgeSourceUncheckedUpdateManyWithoutOwnerNestedInput
+  credential?: Prisma.UserCredentialUncheckedUpdateOneWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
+  devicePairings?: Prisma.DevicePairingUncheckedUpdateManyWithoutUserNestedInput
+  tradeProposals?: Prisma.TradeProposalUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutKnowledgeSourcesInput = {
@@ -898,6 +1446,10 @@ export type UserCreateWithoutKnowledgeSourcesInput = {
   jarvisDevices?: Prisma.JarvisDeviceCreateNestedManyWithoutUserInput
   automationTasks?: Prisma.AutomationTaskCreateNestedManyWithoutUserInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutOwnerInput
+  credential?: Prisma.UserCredentialCreateNestedOneWithoutUserInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
+  devicePairings?: Prisma.DevicePairingCreateNestedManyWithoutUserInput
+  tradeProposals?: Prisma.TradeProposalCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutKnowledgeSourcesInput = {
@@ -916,6 +1468,10 @@ export type UserUncheckedCreateWithoutKnowledgeSourcesInput = {
   jarvisDevices?: Prisma.JarvisDeviceUncheckedCreateNestedManyWithoutUserInput
   automationTasks?: Prisma.AutomationTaskUncheckedCreateNestedManyWithoutUserInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOwnerInput
+  credential?: Prisma.UserCredentialUncheckedCreateNestedOneWithoutUserInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
+  devicePairings?: Prisma.DevicePairingUncheckedCreateNestedManyWithoutUserInput
+  tradeProposals?: Prisma.TradeProposalUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutKnowledgeSourcesInput = {
@@ -950,6 +1506,10 @@ export type UserUpdateWithoutKnowledgeSourcesInput = {
   jarvisDevices?: Prisma.JarvisDeviceUpdateManyWithoutUserNestedInput
   automationTasks?: Prisma.AutomationTaskUpdateManyWithoutUserNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutOwnerNestedInput
+  credential?: Prisma.UserCredentialUpdateOneWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
+  devicePairings?: Prisma.DevicePairingUpdateManyWithoutUserNestedInput
+  tradeProposals?: Prisma.TradeProposalUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutKnowledgeSourcesInput = {
@@ -968,6 +1528,10 @@ export type UserUncheckedUpdateWithoutKnowledgeSourcesInput = {
   jarvisDevices?: Prisma.JarvisDeviceUncheckedUpdateManyWithoutUserNestedInput
   automationTasks?: Prisma.AutomationTaskUncheckedUpdateManyWithoutUserNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOwnerNestedInput
+  credential?: Prisma.UserCredentialUncheckedUpdateOneWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
+  devicePairings?: Prisma.DevicePairingUncheckedUpdateManyWithoutUserNestedInput
+  tradeProposals?: Prisma.TradeProposalUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutAutomationTasksInput = {
@@ -986,6 +1550,10 @@ export type UserCreateWithoutAutomationTasksInput = {
   jarvisDevices?: Prisma.JarvisDeviceCreateNestedManyWithoutUserInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutOwnerInput
   knowledgeSources?: Prisma.KnowledgeSourceCreateNestedManyWithoutOwnerInput
+  credential?: Prisma.UserCredentialCreateNestedOneWithoutUserInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
+  devicePairings?: Prisma.DevicePairingCreateNestedManyWithoutUserInput
+  tradeProposals?: Prisma.TradeProposalCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutAutomationTasksInput = {
@@ -1004,6 +1572,10 @@ export type UserUncheckedCreateWithoutAutomationTasksInput = {
   jarvisDevices?: Prisma.JarvisDeviceUncheckedCreateNestedManyWithoutUserInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOwnerInput
   knowledgeSources?: Prisma.KnowledgeSourceUncheckedCreateNestedManyWithoutOwnerInput
+  credential?: Prisma.UserCredentialUncheckedCreateNestedOneWithoutUserInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
+  devicePairings?: Prisma.DevicePairingUncheckedCreateNestedManyWithoutUserInput
+  tradeProposals?: Prisma.TradeProposalUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutAutomationTasksInput = {
@@ -1038,6 +1610,10 @@ export type UserUpdateWithoutAutomationTasksInput = {
   jarvisDevices?: Prisma.JarvisDeviceUpdateManyWithoutUserNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutOwnerNestedInput
   knowledgeSources?: Prisma.KnowledgeSourceUpdateManyWithoutOwnerNestedInput
+  credential?: Prisma.UserCredentialUpdateOneWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
+  devicePairings?: Prisma.DevicePairingUpdateManyWithoutUserNestedInput
+  tradeProposals?: Prisma.TradeProposalUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAutomationTasksInput = {
@@ -1056,6 +1632,10 @@ export type UserUncheckedUpdateWithoutAutomationTasksInput = {
   jarvisDevices?: Prisma.JarvisDeviceUncheckedUpdateManyWithoutUserNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOwnerNestedInput
   knowledgeSources?: Prisma.KnowledgeSourceUncheckedUpdateManyWithoutOwnerNestedInput
+  credential?: Prisma.UserCredentialUncheckedUpdateOneWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
+  devicePairings?: Prisma.DevicePairingUncheckedUpdateManyWithoutUserNestedInput
+  tradeProposals?: Prisma.TradeProposalUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 
@@ -1069,6 +1649,9 @@ export type UserCountOutputType = {
   automationTasks: number
   conversations: number
   knowledgeSources: number
+  authSessions: number
+  devicePairings: number
+  tradeProposals: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1077,6 +1660,9 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   automationTasks?: boolean | UserCountOutputTypeCountAutomationTasksArgs
   conversations?: boolean | UserCountOutputTypeCountConversationsArgs
   knowledgeSources?: boolean | UserCountOutputTypeCountKnowledgeSourcesArgs
+  authSessions?: boolean | UserCountOutputTypeCountAuthSessionsArgs
+  devicePairings?: boolean | UserCountOutputTypeCountDevicePairingsArgs
+  tradeProposals?: boolean | UserCountOutputTypeCountTradeProposalsArgs
 }
 
 /**
@@ -1124,6 +1710,27 @@ export type UserCountOutputTypeCountKnowledgeSourcesArgs<ExtArgs extends runtime
   where?: Prisma.KnowledgeSourceWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountAuthSessionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AuthSessionWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountDevicePairingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DevicePairingWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountTradeProposalsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TradeProposalWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1142,6 +1749,10 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   automationTasks?: boolean | Prisma.User$automationTasksArgs<ExtArgs>
   conversations?: boolean | Prisma.User$conversationsArgs<ExtArgs>
   knowledgeSources?: boolean | Prisma.User$knowledgeSourcesArgs<ExtArgs>
+  credential?: boolean | Prisma.User$credentialArgs<ExtArgs>
+  authSessions?: boolean | Prisma.User$authSessionsArgs<ExtArgs>
+  devicePairings?: boolean | Prisma.User$devicePairingsArgs<ExtArgs>
+  tradeProposals?: boolean | Prisma.User$tradeProposalsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -1194,6 +1805,10 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   automationTasks?: boolean | Prisma.User$automationTasksArgs<ExtArgs>
   conversations?: boolean | Prisma.User$conversationsArgs<ExtArgs>
   knowledgeSources?: boolean | Prisma.User$knowledgeSourcesArgs<ExtArgs>
+  credential?: boolean | Prisma.User$credentialArgs<ExtArgs>
+  authSessions?: boolean | Prisma.User$authSessionsArgs<ExtArgs>
+  devicePairings?: boolean | Prisma.User$devicePairingsArgs<ExtArgs>
+  tradeProposals?: boolean | Prisma.User$tradeProposalsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1207,6 +1822,10 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     automationTasks: Prisma.$AutomationTaskPayload<ExtArgs>[]
     conversations: Prisma.$ConversationPayload<ExtArgs>[]
     knowledgeSources: Prisma.$KnowledgeSourcePayload<ExtArgs>[]
+    credential: Prisma.$UserCredentialPayload<ExtArgs> | null
+    authSessions: Prisma.$AuthSessionPayload<ExtArgs>[]
+    devicePairings: Prisma.$DevicePairingPayload<ExtArgs>[]
+    tradeProposals: Prisma.$TradeProposalPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1619,6 +2238,10 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   automationTasks<T extends Prisma.User$automationTasksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$automationTasksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AutomationTaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   conversations<T extends Prisma.User$conversationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$conversationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ConversationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   knowledgeSources<T extends Prisma.User$knowledgeSourcesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$knowledgeSourcesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$KnowledgeSourcePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  credential<T extends Prisma.User$credentialArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$credentialArgs<ExtArgs>>): Prisma.Prisma__UserCredentialClient<runtime.Types.Result.GetResult<Prisma.$UserCredentialPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  authSessions<T extends Prisma.User$authSessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$authSessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuthSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  devicePairings<T extends Prisma.User$devicePairingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$devicePairingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DevicePairingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  tradeProposals<T extends Prisma.User$tradeProposalsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$tradeProposalsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TradeProposalPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2169,6 +2792,97 @@ export type User$knowledgeSourcesArgs<ExtArgs extends runtime.Types.Extensions.I
   take?: number
   skip?: number
   distinct?: Prisma.KnowledgeSourceScalarFieldEnum | Prisma.KnowledgeSourceScalarFieldEnum[]
+}
+
+/**
+ * User.credential
+ */
+export type User$credentialArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the UserCredential
+   */
+  select?: Prisma.UserCredentialSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the UserCredential
+   */
+  omit?: Prisma.UserCredentialOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserCredentialInclude<ExtArgs> | null
+  where?: Prisma.UserCredentialWhereInput
+}
+
+/**
+ * User.authSessions
+ */
+export type User$authSessionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AuthSession
+   */
+  select?: Prisma.AuthSessionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AuthSession
+   */
+  omit?: Prisma.AuthSessionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AuthSessionInclude<ExtArgs> | null
+  where?: Prisma.AuthSessionWhereInput
+  orderBy?: Prisma.AuthSessionOrderByWithRelationInput | Prisma.AuthSessionOrderByWithRelationInput[]
+  cursor?: Prisma.AuthSessionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AuthSessionScalarFieldEnum | Prisma.AuthSessionScalarFieldEnum[]
+}
+
+/**
+ * User.devicePairings
+ */
+export type User$devicePairingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DevicePairing
+   */
+  select?: Prisma.DevicePairingSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DevicePairing
+   */
+  omit?: Prisma.DevicePairingOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DevicePairingInclude<ExtArgs> | null
+  where?: Prisma.DevicePairingWhereInput
+  orderBy?: Prisma.DevicePairingOrderByWithRelationInput | Prisma.DevicePairingOrderByWithRelationInput[]
+  cursor?: Prisma.DevicePairingWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DevicePairingScalarFieldEnum | Prisma.DevicePairingScalarFieldEnum[]
+}
+
+/**
+ * User.tradeProposals
+ */
+export type User$tradeProposalsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TradeProposal
+   */
+  select?: Prisma.TradeProposalSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TradeProposal
+   */
+  omit?: Prisma.TradeProposalOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TradeProposalInclude<ExtArgs> | null
+  where?: Prisma.TradeProposalWhereInput
+  orderBy?: Prisma.TradeProposalOrderByWithRelationInput | Prisma.TradeProposalOrderByWithRelationInput[]
+  cursor?: Prisma.TradeProposalWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TradeProposalScalarFieldEnum | Prisma.TradeProposalScalarFieldEnum[]
 }
 
 /**

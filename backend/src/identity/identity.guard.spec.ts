@@ -6,12 +6,18 @@ import { IdentityGuard, IdentityRequest } from './identity.guard';
 describe('IdentityGuard', () => {
   let guard: IdentityGuard;
   let identityService: any;
+  let authService: any;
   let requestContext: any;
   let reflector: any;
 
   beforeEach(() => {
     identityService = {
       resolveActiveIdentity: jest.fn(),
+    };
+
+    authService = {
+      allowHeaderIdentity: true,
+      resolveSession: jest.fn(),
     };
 
     requestContext = {
@@ -22,7 +28,12 @@ describe('IdentityGuard', () => {
       getAllAndOverride: jest.fn().mockReturnValue(false),
     };
 
-    guard = new IdentityGuard(identityService, requestContext, reflector);
+    guard = new IdentityGuard(
+      identityService,
+      authService,
+      requestContext,
+      reflector,
+    );
   });
 
   const createContext = (
@@ -81,7 +92,9 @@ describe('IdentityGuard', () => {
     };
 
     const request = {
-      header: jest.fn().mockReturnValue('  USR-001  '),
+      header: jest.fn((name: string) =>
+        name === 'x-astra-user-ueid' ? '  USR-001  ' : undefined,
+      ),
     } as unknown as IdentityRequest;
 
     identityService.resolveActiveIdentity.mockResolvedValue(identity);
@@ -97,7 +110,9 @@ describe('IdentityGuard', () => {
 
   it('propagates identity resolution failures', async () => {
     const request = {
-      header: jest.fn().mockReturnValue('USR-404'),
+      header: jest.fn((name: string) =>
+        name === 'x-astra-user-ueid' ? 'USR-404' : undefined,
+      ),
     } as unknown as IdentityRequest;
 
     const error = new Error('Invalid identity');
@@ -106,5 +121,48 @@ describe('IdentityGuard', () => {
     await expect(
       guard.canActivate(createContext(request)),
     ).rejects.toThrow('Invalid identity');
+  });
+
+  it('prefers a bearer session token over the development header', async () => {
+    const identity = {
+      ueid: 'USR-001',
+      username: 'astra',
+      displayName: 'ASTRA User',
+      permissions: [],
+    };
+    authService.resolveSession.mockResolvedValue({
+      sessionUeid: 'SES-001',
+      expiresAt: new Date(Date.now() + 60_000),
+      user: identity,
+    });
+    const request = {
+      header: jest.fn((name: string) =>
+        name === 'authorization'
+          ? 'Bearer ast_test-token'
+          : name === 'x-astra-user-ueid'
+            ? 'USR-IGNORED'
+            : undefined,
+      ),
+    } as unknown as IdentityRequest;
+
+    await expect(guard.canActivate(createContext(request))).resolves.toBe(true);
+
+    expect(authService.resolveSession).toHaveBeenCalledWith('ast_test-token');
+    expect(identityService.resolveActiveIdentity).not.toHaveBeenCalled();
+    expect(request.astraSessionUeid).toBe('SES-001');
+    expect(request.astraIdentity).toEqual(identity);
+  });
+
+  it('rejects the development header when it is disabled', async () => {
+    authService.allowHeaderIdentity = false;
+    const request = {
+      header: jest.fn((name: string) =>
+        name === 'x-astra-user-ueid' ? 'USR-001' : undefined,
+      ),
+    } as unknown as IdentityRequest;
+
+    await expect(guard.canActivate(createContext(request))).rejects.toThrow(
+      'bearer session token is required',
+    );
   });
 });

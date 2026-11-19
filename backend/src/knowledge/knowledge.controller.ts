@@ -5,6 +5,8 @@ import { RequirePermission } from '../identity/require-permission.decorator';
 import { KnowledgeService } from './knowledge.service';
 import { CreateKnowledgeDocumentDto } from './dto/create-knowledge-document.dto';
 import { CreateKnowledgeSourceDto } from './dto/create-knowledge-source.dto';
+import { IngestKnowledgeDocumentDto } from './dto/ingest-knowledge-document.dto';
+import { SearchKnowledgeDto } from './dto/search-knowledge.dto';
 
 @Controller('knowledge')
 export class KnowledgeController {
@@ -48,5 +50,38 @@ export class KnowledgeController {
     @Param('ueid') sourceUeid: string,
   ) {
     return this.knowledgeService.getDocuments(actorUeid, sourceUeid);
+  }
+
+  @Post('documents/:ueid/ingest')
+  @RequirePermission('knowledge', 'WRITE')
+  ingestDocument(
+    @RequestActor() actorUeid: string,
+    @Param('ueid') documentUeid: string,
+    @Body() body: IngestKnowledgeDocumentDto,
+  ) {
+    return this.knowledgeService.ingestDocument(
+      actorUeid,
+      documentUeid,
+      body.content,
+      body.replaceExisting ?? true,
+    );
+  }
+
+  @Get('documents/:ueid')
+  @RequirePermission('knowledge', 'READ')
+  getDocumentStatus(
+    @RequestActor() actorUeid: string,
+    @Param('ueid') documentUeid: string,
+  ) {
+    return this.knowledgeService.getDocumentStatus(actorUeid, documentUeid);
+  }
+
+  @Post('search')
+  @RequirePermission('knowledge', 'READ')
+  search(
+    @RequestActor() actorUeid: string,
+    @Body() body: SearchKnowledgeDto,
+  ) {
+    return this.knowledgeService.search(actorUeid, body.query, body.limit ?? 5);
   }
 }

@@ -19,6 +19,24 @@ function optionalString(
   return value;
 }
 
+function booleanFlag(
+  environment: Environment,
+  key: string,
+  defaultValue: boolean,
+): boolean {
+  const value = optionalString(environment, key);
+
+  if (value === undefined) {
+    return defaultValue;
+  }
+
+  if (value !== 'true' && value !== 'false') {
+    throw new Error(`${key} must be either "true" or "false".`);
+  }
+
+  return value === 'true';
+}
+
 function positiveInteger(
   environment: Environment,
   key: string,
@@ -138,10 +156,27 @@ export function validateEnvironment(environment: Environment): Environment {
     5000,
     300_000,
   );
+  const authSessionTtlMinutes = positiveInteger(
+    environment,
+    'AUTH_SESSION_TTL_MINUTES',
+    720,
+    43_200,
+  );
+  const allowHeaderIdentity = booleanFlag(
+    environment,
+    'ASTRA_ALLOW_HEADER_IDENTITY',
+    nodeEnv !== 'production',
+  );
   const storageMaxFileSizeBytes = positiveInteger(
     environment,
     'STORAGE_MAX_FILE_SIZE_BYTES',
     26_214_400,
+  );
+  const tradingMaxRiskPerTradeInr = positiveInteger(
+    environment,
+    'TRADING_MAX_RISK_PER_TRADE_INR',
+    5_000,
+    100_000_000,
   );
   const rateLimitTtlMs = positiveInteger(
     environment,
@@ -199,6 +234,9 @@ export function validateEnvironment(environment: Environment): Environment {
     MONGODB_SERVER_SELECTION_TIMEOUT_MS: String(mongoServerSelectionTimeoutMs),
     QDRANT_TIMEOUT_MS: String(qdrantTimeoutMs),
     STORAGE_MAX_FILE_SIZE_BYTES: String(storageMaxFileSizeBytes),
+    TRADING_MAX_RISK_PER_TRADE_INR: String(tradingMaxRiskPerTradeInr),
+    AUTH_SESSION_TTL_MINUTES: String(authSessionTtlMinutes),
+    ASTRA_ALLOW_HEADER_IDENTITY: String(allowHeaderIdentity),
     RATE_LIMIT_TTL_MS: String(rateLimitTtlMs),
     RATE_LIMIT_MAX: String(rateLimitMax),
     ...(jarvisGroqBaseUrl ? { JARVIS_GROQ_BASE_URL: jarvisGroqBaseUrl } : {}),

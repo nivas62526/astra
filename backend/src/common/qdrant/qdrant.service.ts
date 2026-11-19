@@ -216,8 +216,26 @@ export class QdrantService implements OnModuleInit, OnModuleDestroy {
     }));
   }
 
-  async isHealthy(): Promise<boolean> {
-    try {
+  /**
+   * Deletes every point whose payload matches one field. Used to remove
+   * superseded knowledge chunks without scanning the whole collection.
+   */
+  async deletePointsByPayload(
+    collectionName: string,
+    key: string,
+    value: string | number | boolean,
+  ): Promise<void> {
+    this.assertCollectionName(collectionName);
+
+    await this.client.delete(collectionName, {
+      wait: true,
+      filter: {
+        must: [{ key, match: { value } }],
+      },
+    });
+  }
+
+  async isHealthy(): Promise<boolean> {    try {
       await this.client.getCollections();
       return true;
     } catch {

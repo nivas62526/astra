@@ -1,0 +1,272 @@
+{
+  "generatedAt": "2026-11-19T15:00:17.630Z",
+  "runId": "mwnoftjl-47l8b4",
+  "target": "http://127.0.0.1:3000/api/v1",
+  "passed": 26,
+  "failed": 0,
+  "results": [
+    {
+      "name": "Backend readiness reports all four foundations up",
+      "status": "PASS",
+      "latencyMs": 161,
+      "detail": {
+        "services": {
+          "postgres": "up",
+          "mongodb": "up",
+          "redis": "up",
+          "qdrant": "up"
+        }
+      }
+    },
+    {
+      "name": "Owner login issues a scrypt-backed bearer session",
+      "status": "PASS",
+      "latencyMs": 135,
+      "detail": {
+        "userUeid": "USR-962b31f8-c62e-4905-b86a-cf9b23fea55b",
+        "permissions": [
+          "jarvis:WRITE",
+          "automation:AUTOMATE",
+          "conversation:READ",
+          "conversation:WRITE",
+          "knowledge:READ",
+          "knowledge:WRITE",
+          "market:READ",
+          "trade:READ",
+          "trade:WRITE"
+        ],
+        "expiresAt": "2026-11-20T03:00:16.113Z"
+      }
+    },
+    {
+      "name": "Bearer session resolves /auth/me with market and trade permissions",
+      "status": "PASS",
+      "latencyMs": 29,
+      "detail": {
+        "permissionCount": 9
+      }
+    },
+    {
+      "name": "An invalid password is rejected without identity disclosure",
+      "status": "PASS",
+      "latencyMs": 84,
+      "detail": null
+    },
+    {
+      "name": "Missing and malformed bearer credentials are denied",
+      "status": "PASS",
+      "latencyMs": 8,
+      "detail": null
+    },
+    {
+      "name": "Explicitly enabled development header identity still resolves",
+      "status": "PASS",
+      "latencyMs": 25,
+      "detail": {
+        "developmentHeaderAccepted": true
+      }
+    },
+    {
+      "name": "A revoked duplicate session can no longer authenticate",
+      "status": "PASS",
+      "latencyMs": 133,
+      "detail": {
+        "revokedSessionRejected": true
+      }
+    },
+    {
+      "name": "A second authenticated identity can read its own identity",
+      "status": "PASS",
+      "latencyMs": 13,
+      "detail": {
+        "mode": "BEARER_SESSION"
+      }
+    },
+    {
+      "name": "Owner creates a five-minute single-use pairing code",
+      "status": "PASS",
+      "latencyMs": 24,
+      "detail": {
+        "pairingUeid": "PAIR-4b3fe872-f6e5-4631-bdce-9e5ca33f1f74",
+        "ttlMinutes": 5,
+        "expiresAt": "2026-11-19T15:05:16.528Z"
+      }
+    },
+    {
+      "name": "The pairing code is claimed by a device-bound Android session",
+      "status": "PASS",
+      "latencyMs": 42,
+      "detail": {
+        "deviceUeid": "JDEV-c06f29cb-8cfa-42e1-aa93-ccb12237a268",
+        "client": "ANDROID",
+        "userUeid": "USR-962b31f8-c62e-4905-b86a-cf9b23fea55b"
+      }
+    },
+    {
+      "name": "The pairing session resolves to the owner identity",
+      "status": "PASS",
+      "latencyMs": 15,
+      "detail": null
+    },
+    {
+      "name": "A pairing code cannot be consumed twice",
+      "status": "PASS",
+      "latencyMs": 4,
+      "detail": null
+    },
+    {
+      "name": "The paired device appears in the owner device list",
+      "status": "PASS",
+      "latencyMs": 37,
+      "detail": null
+    },
+    {
+      "name": "Revoking the device invalidates its bound session",
+      "status": "PASS",
+      "latencyMs": 36,
+      "detail": null
+    },
+    {
+      "name": "Owner creates and ingests a knowledge document with local embeddings",
+      "status": "PASS",
+      "latencyMs": 235,
+      "detail": {
+        "sourceUeid": "KS-d8cb2558-f76b-4cea-80a5-a4a3322ce232",
+        "documentUeid": "KD-caef7bb0-b56f-4439-a26b-d3f3bbc07891",
+        "chunkCount": 1,
+        "embeddingProvider": "local-hash-v1"
+      }
+    },
+    {
+      "name": "Owner retrieval returns the ingested document, not another owner's data",
+      "status": "PASS",
+      "latencyMs": 89,
+      "detail": {
+        "resultCount": 3,
+        "matchedChunks": 1,
+        "topScore": 0.588489
+      }
+    },
+    {
+      "name": "A second identity cannot retrieve or inspect the owner document",
+      "status": "PASS",
+      "latencyMs": 111,
+      "detail": {
+        "crossOwnerSearchLeak": 0,
+        "documentStatus": 404,
+        "sourceVisible": false
+      }
+    },
+    {
+      "name": "Market feed status and instruments are explicitly synthetic",
+      "status": "PASS",
+      "latencyMs": 48,
+      "detail": {
+        "provider": "synthetic-fixture-v1",
+        "liveFeedConfigured": false,
+        "instrumentCount": 9
+      }
+    },
+    {
+      "name": "Snapshot returns deterministic candles with quality metadata",
+      "status": "PASS",
+      "latencyMs": 28,
+      "detail": {
+        "candles": 60,
+        "qualityScore": 100,
+        "source": "synthetic-fixture-v1"
+      }
+    },
+    {
+      "name": "Orchestrated intelligence analysis completes on the synthetic snapshot",
+      "status": "PASS",
+      "latencyMs": 36,
+      "detail": {
+        "status": "DEGRADED",
+        "stages": 20,
+        "failedStages": 0,
+        "latencyMs": 7
+      }
+    },
+    {
+      "name": "A bounded PAPER proposal is validated and never enabled for execution",
+      "status": "PASS",
+      "latencyMs": 113,
+      "detail": {
+        "proposalUeid": "TPROP-f29f1224-0bc5-428b-a3fd-4530d388e80d",
+        "symbol": "NIFTY",
+        "side": "LONG",
+        "riskScore": 11,
+        "riskLevel": "LOW",
+        "maxLoss": 119.99,
+        "rewardRiskRatio": 2,
+        "ordersPlaced": 0
+      }
+    },
+    {
+      "name": "An identical proposal is rejected by duplicate prevention",
+      "status": "PASS",
+      "latencyMs": 44,
+      "detail": {
+        "blockingReasons": [
+          "A matching proposal already exists inside the duplicate-prevention window."
+        ]
+      }
+    },
+    {
+      "name": "A LIVE execution request is rejected by the compliance gate",
+      "status": "PASS",
+      "latencyMs": 97,
+      "detail": {
+        "symbol": "BANKNIFTY",
+        "status": "REJECTED",
+        "blockingReasons": [
+          "Live broker execution is disabled pending authoritative Groww/compliance approval (Phase 12)."
+        ],
+        "ordersPlaced": 0
+      }
+    },
+    {
+      "name": "Stale source data is rejected by the freshness policy",
+      "status": "PASS",
+      "latencyMs": 90,
+      "detail": {
+        "symbol": "FINNIFTY",
+        "blockingReasons": [
+          "Source snapshot age 60 minutes exceeds the 15-minute limit."
+        ]
+      }
+    },
+    {
+      "name": "Another identity cannot list or open the owner trade proposal",
+      "status": "PASS",
+      "latencyMs": 51,
+      "detail": {
+        "crossOwnerProposalVisible": false
+      }
+    },
+    {
+      "name": "The risk policy publishes the immutable paper-only gate",
+      "status": "PASS",
+      "latencyMs": 17,
+      "detail": {
+        "version": "TRADE-RISK-1.0",
+        "maxRiskPerTradeInr": 5000,
+        "minRewardRiskRatio": 1.5,
+        "liveExecutionEnabled": false
+      }
+    }
+  ],
+  "evidence": {
+    "ownerSessionMode": "BEARER",
+    "ownerDevelopmentHeaderAccepted": true,
+    "intruderSessionMode": "BEARER",
+    "pairingSingleUse": true,
+    "pairedSessionRevoked": true,
+    "knowledgeEmbeddingProvider": "local-hash-v1",
+    "marketDataSourceMode": "SYNTHETIC_FIXTURE",
+    "liveFeedConfigured": false,
+    "liveExecutionEnabled": false,
+    "ordersPlaced": 0
+  }
+}

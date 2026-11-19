@@ -52,6 +52,10 @@ export const AnyNull = runtime.AnyNull
 
 export const ModelName = {
   User: 'User',
+  UserCredential: 'UserCredential',
+  AuthSession: 'AuthSession',
+  DevicePairing: 'DevicePairing',
+  TradeProposal: 'TradeProposal',
   JarvisDevice: 'JarvisDevice',
   Role: 'Role',
   Permission: 'Permission',
@@ -99,6 +103,88 @@ export const UserScalarFieldEnum = {
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
+
+
+export const UserCredentialScalarFieldEnum = {
+  id: 'id',
+  ueid: 'ueid',
+  entityType: 'entityType',
+  userUeid: 'userUeid',
+  algorithm: 'algorithm',
+  passwordHash: 'passwordHash',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type UserCredentialScalarFieldEnum = (typeof UserCredentialScalarFieldEnum)[keyof typeof UserCredentialScalarFieldEnum]
+
+
+export const AuthSessionScalarFieldEnum = {
+  id: 'id',
+  ueid: 'ueid',
+  entityType: 'entityType',
+  userUeid: 'userUeid',
+  tokenHash: 'tokenHash',
+  client: 'client',
+  deviceUeid: 'deviceUeid',
+  expiresAt: 'expiresAt',
+  revokedAt: 'revokedAt',
+  lastUsedAt: 'lastUsedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type AuthSessionScalarFieldEnum = (typeof AuthSessionScalarFieldEnum)[keyof typeof AuthSessionScalarFieldEnum]
+
+
+export const DevicePairingScalarFieldEnum = {
+  id: 'id',
+  ueid: 'ueid',
+  entityType: 'entityType',
+  userUeid: 'userUeid',
+  codeHash: 'codeHash',
+  client: 'client',
+  deviceId: 'deviceId',
+  displayName: 'displayName',
+  expiresAt: 'expiresAt',
+  consumedAt: 'consumedAt',
+  attemptCount: 'attemptCount',
+  createdAt: 'createdAt'
+} as const
+
+export type DevicePairingScalarFieldEnum = (typeof DevicePairingScalarFieldEnum)[keyof typeof DevicePairingScalarFieldEnum]
+
+
+export const TradeProposalScalarFieldEnum = {
+  id: 'id',
+  ueid: 'ueid',
+  entityType: 'entityType',
+  ownerUeid: 'ownerUeid',
+  instrumentSymbol: 'instrumentSymbol',
+  exchange: 'exchange',
+  assetType: 'assetType',
+  currency: 'currency',
+  interval: 'interval',
+  side: 'side',
+  entryPrice: 'entryPrice',
+  stopPrice: 'stopPrice',
+  targetPrice: 'targetPrice',
+  quantity: 'quantity',
+  rationale: 'rationale',
+  confidence: 'confidence',
+  source: 'source',
+  sourceSnapshotAt: 'sourceSnapshotAt',
+  status: 'status',
+  riskScore: 'riskScore',
+  riskLevel: 'riskLevel',
+  decisionReasons: 'decisionReasons',
+  validations: 'validations',
+  expiresAt: 'expiresAt',
+  decidedAt: 'decidedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TradeProposalScalarFieldEnum = (typeof TradeProposalScalarFieldEnum)[keyof typeof TradeProposalScalarFieldEnum]
 
 
 export const JarvisDeviceScalarFieldEnum = {

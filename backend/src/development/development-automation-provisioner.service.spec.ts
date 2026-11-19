@@ -41,6 +41,9 @@ describe('DevelopmentAutomationProvisionerService', () => {
           'conversation:WRITE',
           'knowledge:READ',
           'knowledge:WRITE',
+          'market:READ',
+          'trade:READ',
+          'trade:WRITE',
         ],
       }),
       hasPermissions: jest.fn().mockReturnValue(true),
@@ -68,7 +71,7 @@ describe('DevelopmentAutomationProvisionerService', () => {
       deviceUeid: 'JDEV-development',
     });
 
-    expect(transaction.permission.upsert).toHaveBeenCalledTimes(6);
+    expect(transaction.permission.upsert).toHaveBeenCalledTimes(9);
     expect(transaction.user.upsert).toHaveBeenCalledWith(
       expect.objectContaining({ where: { username: input.username } }),
     );

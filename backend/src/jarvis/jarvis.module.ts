@@ -4,6 +4,7 @@ import { AuditModule } from '../audit/audit.module';
 import { UeidModule } from '../common/ueid/ueid.module';
 import { ConversationModule } from '../conversation/conversation.module';
 import { EventsModule } from '../events/events.module';
+import { KnowledgeModule } from '../knowledge/knowledge.module';
 import { MessageModule } from '../message/message.module';
 import { AssistantResponseRouter } from './assistant-response-router.service';
 import { JarvisActionController } from './actions/jarvis-action.controller';
@@ -26,6 +27,7 @@ import { JarvisTranscriptionController } from './jarvis-transcription.controller
     AuditModule,
     ConversationModule,
     EventsModule,
+    KnowledgeModule,
     MessageModule,
     UeidModule,
   ],

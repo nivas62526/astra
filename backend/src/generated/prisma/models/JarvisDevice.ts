@@ -498,10 +498,6 @@ export type JarvisDeviceUncheckedUpdateManyWithoutUserNestedInput = {
   deleteMany?: Prisma.JarvisDeviceScalarWhereInput | Prisma.JarvisDeviceScalarWhereInput[]
 }
 
-export type NullableStringFieldUpdateOperationsInput = {
-  set?: string | null
-}
-
 export type EnumEntityStatusFieldUpdateOperationsInput = {
   set?: $Enums.EntityStatus
 }

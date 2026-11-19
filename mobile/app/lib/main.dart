@@ -1,5 +1,8 @@
 ﻿import 'package:flutter/material.dart';
 
+import 'auth/astra_pairing_api_client.dart';
+import 'auth/astra_session_store.dart';
+import 'auth/pairing_dialog.dart';
 import 'jarvis/jarvis_api_client.dart';
 import 'jarvis/voice/jarvis_voice_controller.dart';
 
@@ -114,6 +117,21 @@ class _AstraHomeState extends State<AstraHome> {
       return;
     }
     await _voiceController.startListening(onChanged: _refreshVoiceUi);
+  }
+
+  Future<void> _openPairingDialog() async {
+    final result = await showDialog<AstraPairingResult>(
+      context: context,
+      builder: (_) => const PairingDialog(),
+    );
+
+    if (result == null || !mounted) return;
+
+    setState(() {});
+    _showMessage(
+      'Paired ${result.session.deviceName}. '
+      'Session expires ${result.session.expiresAt.toLocal()}.',
+    );
   }
 
   void _refreshVoiceUi() {
@@ -575,6 +593,33 @@ class _AstraHomeState extends State<AstraHome> {
           icon: const Icon(Icons.refresh),
           label: Text(_checkingBackend ? 'Checking backend…' : 'Check backend connection'),
         ),
+        const SizedBox(height: 18),
+        const Text('DEVICE SECURITY',
+            style: TextStyle(color: cyan, fontSize: 10, letterSpacing: 2)),
+        const SizedBox(height: 10),
+        _settingsTile(
+          Icons.phonelink_lock_outlined,
+          'Device pairing',
+          AstraSessionStore.instance.isPaired
+              ? 'Paired as ${AstraSessionStore.instance.session!.displayName} · '
+                  '${AstraSessionStore.instance.session!.deviceName}'
+              : 'Not paired. Generate a code on the ASTRA desktop.',
+        ),
+        if (AstraSessionStore.instance.session case final session?)
+          _settingsTile(
+            Icons.schedule_outlined,
+            'Session expiry',
+            '${session.expiresAt.toLocal()} · device ${session.deviceUeid}',
+          ),
+        FilledButton.icon(
+          onPressed: _openPairingDialog,
+          icon: const Icon(Icons.qr_code_2),
+          label: Text(
+            AstraSessionStore.instance.isPaired
+                ? 'Re-pair this device'
+                : 'Pair this device',
+          ),
+        ),
         if (_backendHealth != null && _backendHealth!.services.isNotEmpty) ...[
           const SizedBox(height: 18),
           const Text('DEPENDENCY STATUS',
@@ -587,7 +632,9 @@ class _AstraHomeState extends State<AstraHome> {
               entry.value.toUpperCase(),
             ),
         ],
-        _settingsTile(Icons.security_outlined, 'Security', 'Authentication integration pending'),
+        const SizedBox(height: 4),
+        _settingsTile(Icons.security_outlined, 'Security',
+            'Bearer sessions, pairing codes and ownership checks are enforced by the backend'),
         _settingsTile(Icons.info_outline, 'About ASTRA', 'Personal AI Operating System'),
       ],
     );

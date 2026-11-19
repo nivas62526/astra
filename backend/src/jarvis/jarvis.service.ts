@@ -1,9 +1,11 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import { ConflictException, Injectable, Optional } from '@nestjs/common';
 
 import { AuditService } from '../audit/audit.service';
 import { UeidService } from '../common/ueid/ueid.service';
 import { ConversationService } from '../conversation/conversation.service';
 import { EventBusService } from '../events/event-bus.service';
+import { KnowledgeService } from '../knowledge/knowledge.service';
+import type { KnowledgeSearchResult } from '../knowledge/knowledge.service';
 import { MessageService } from '../message/message.service';
 import {
   DEFAULT_ASTRA_AGENT,
@@ -25,6 +27,8 @@ export class JarvisService {
     private readonly auditService: AuditService,
     private readonly eventBus: EventBusService,
     private readonly responseRouter: AssistantResponseRouter,
+    @Optional()
+    private readonly knowledgeService?: KnowledgeService,
   ) {}
 
   async submitTurn(actorUeid: string, input: JarvisTurnInput) {
@@ -72,11 +76,29 @@ export class JarvisService {
       userMessageUeid: userMessage.ueid,
     });
 
+    const knowledge = await this.retrieveKnowledge(actorUeid, input.message);
+    const conversationContext = await this.contextService.build(
+      actorUeid,
+      conversation.ueid,
+    );
+    const context =
+      knowledge.results.length > 0
+        ? [
+            {
+              ueid: 'KNOWLEDGE-CONTEXT',
+              role: 'user',
+              content: this.buildKnowledgeContext(knowledge.results),
+              createdAt: new Date(),
+            },
+            ...conversationContext,
+          ]
+        : conversationContext;
+
     const providerResult = await this.responseRouter.respond(agent, {
       conversationUeid: conversation.ueid,
       client: input.client,
       message: input.message,
-      context: await this.contextService.build(actorUeid, conversation.ueid),
+      context,
       persona: this.personaService.getPersona(agent),
     });
 
@@ -109,7 +131,27 @@ export class JarvisService {
           provider: providerResult.provider,
           message: assistantMessage,
         },
-        limitations: [],
+        limitations:
+          this.knowledgeService && knowledge.status === 'UNAVAILABLE'
+            ? [
+                'Knowledge retrieval was unavailable; this reply is not grounded in indexed documents.',
+              ]
+            : [],
+        ...(this.knowledgeService
+          ? {
+              grounding: {
+                status: knowledge.status,
+                resultCount: knowledge.results.length,
+              },
+              citations: knowledge.results.map((result) => ({
+                documentUeid: result.documentUeid,
+                sourceName: result.sourceName,
+                documentTitle: result.documentTitle,
+                chunkIndex: result.chunkIndex,
+                score: result.score,
+              })),
+            }
+          : {}),
       };
     }
 
@@ -127,6 +169,42 @@ export class JarvisService {
       },
       limitations: [providerResult.reason],
     };
+  }
+
+  private async retrieveKnowledge(
+    actorUeid: string,
+    message: string,
+  ): Promise<{
+    status: 'OK' | 'EMPTY_INDEX' | 'UNAVAILABLE';
+    results: KnowledgeSearchResult[];
+  }> {
+    if (!this.knowledgeService) {
+      return { status: 'OK', results: [] };
+    }
+
+    try {
+      const result = await this.knowledgeService.search(actorUeid, message, 5);
+      return { status: result.retrievalStatus, results: result.results };
+    } catch {
+      return { status: 'UNAVAILABLE', results: [] };
+    }
+  }
+
+  private buildKnowledgeContext(results: KnowledgeSearchResult[]): string {
+    const excerpts = results
+      .map(
+        (result, index) =>
+          `[${index + 1}] ${result.documentTitle} (chunk ${result.chunkIndex}, source: ${result.sourceName})\n${result.content}`,
+      )
+      .join('\n\n');
+
+    return [
+      'Owner-scoped knowledge excerpts are provided below.',
+      'Answer using these excerpts when relevant and cite them as [document title, chunk N].',
+      'If the excerpts do not contain the answer, say that the indexed knowledge does not cover it.',
+      '',
+      excerpts,
+    ].join('\n');
   }
 
   private assertConversationAgent(

@@ -27,7 +27,25 @@ describe('KnowledgeService', () => {
     auditService = { record: jest.fn() };
     eventBus = { publish: jest.fn() };
 
-    service = new KnowledgeService(prisma, auditService, eventBus);
+    service = new KnowledgeService(
+      prisma,
+      auditService,
+      eventBus,
+      {
+        collectionExists: jest.fn().mockResolvedValue(false),
+        ensureCollection: jest.fn(),
+        upsertPoint: jest.fn(),
+        searchPoints: jest.fn(),
+        deletePointsByPayload: jest.fn(),
+      } as never,
+      { embed: jest.fn().mockReturnValue([0.5, 0.5]) } as never,
+      {
+        chunk: jest.fn().mockReturnValue([
+          { index: 0, content: 'chunk', characterCount: 5, tokenCount: 1 },
+        ]),
+      } as never,
+      { get: jest.fn().mockReturnValue('astra_') } as never,
+    );
   });
 
   it('creates a knowledge source owned by the actor', async () => {

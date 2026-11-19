@@ -16,10 +16,14 @@ import { ExplanationModule } from './explanation/explanation.module';
 import { MarketReportModule } from './reporting/market-report.module';
 
 import { MarketDataAdapterRegistry } from './adapters/market-data-adapter.registry';
+import { SyntheticMarketDataAdapter } from './adapters/synthetic-market-data.adapter';
 import { MarketDataQualityService } from './data-quality/data-quality.service';
 import { MarketRegimeDetectionService } from './market-regime/market-regime-detection.service';
 import { MarketDataNormalizationService } from './normalization/market-normalization.service';
 import { MarketIntelligenceOrchestrationService } from './orchestration/market-intelligence-orchestration.service';
+import { MarketController } from './api/market.controller';
+import { TradeRiskService } from './trading/trade-risk.service';
+import { TradeProposalService } from './trading/trade-proposal.service';
 
 @Module({
   imports: [
@@ -39,12 +43,16 @@ import { MarketIntelligenceOrchestrationService } from './orchestration/market-i
     ExplanationModule,
     MarketReportModule,
   ],
+  controllers: [MarketController],
   providers: [
     MarketDataAdapterRegistry,
+    SyntheticMarketDataAdapter,
     MarketDataQualityService,
     MarketDataNormalizationService,
     MarketRegimeDetectionService,
     MarketIntelligenceOrchestrationService,
+    TradeRiskService,
+    TradeProposalService,
   ],
   exports: [
     MarketDataAdapterRegistry,
@@ -52,6 +60,7 @@ import { MarketIntelligenceOrchestrationService } from './orchestration/market-i
     MarketDataNormalizationService,
     MarketRegimeDetectionService,
     MarketIntelligenceOrchestrationService,
+    TradeProposalService,
   ],
 })
 export class MarketIntelligenceModule {}

@@ -47,6 +47,24 @@ const REQUIRED_PERMISSIONS = [
     action: PermissionAction.WRITE,
     description: 'Create knowledge sources and documents owned by the actor.',
   },
+  {
+    code: 'market:READ',
+    resource: 'market',
+    action: PermissionAction.READ,
+    description: 'Read synthetic or configured market data.',
+  },
+  {
+    code: 'trade:READ',
+    resource: 'trade',
+    action: PermissionAction.READ,
+    description: 'Read boundedly owned trade proposals and risk decisions.',
+  },
+  {
+    code: 'trade:WRITE',
+    resource: 'trade',
+    action: PermissionAction.WRITE,
+    description: 'Submit trade proposals for deterministic risk validation.',
+  },
 ] as const;
 
 export interface DevelopmentAutomationProvisioningInput {
@@ -159,6 +177,9 @@ export class DevelopmentAutomationProvisionerService {
         { resource: 'conversation', action: 'WRITE' },
         { resource: 'knowledge', action: 'READ' },
         { resource: 'knowledge', action: 'WRITE' },
+        { resource: 'market', action: 'READ' },
+        { resource: 'trade', action: 'READ' },
+        { resource: 'trade', action: 'WRITE' },
       ])
     ) {
       throw new Error('Provisioned identity is missing required permissions.');
