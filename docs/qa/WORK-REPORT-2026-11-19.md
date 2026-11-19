@@ -484,3 +484,54 @@ cd ..\..\desktop\app; flutter test
 ```
 
 The harness refuses to run without `ASTRA_E2E_OWNER_PASSWORD`, and it never prints the values it receives.
+
+## 9. Voice interaction fix (2026-11-19, follow-up)
+
+The ASTRA page loaded and entered `LISTENING`, but neither assistant produced a
+spoken reply. Both failures were at the response provider, not the microphone or
+the browser.
+
+### 9.1 Root causes and fixes
+
+| Symptom | Root cause | Fix |
+| --- | --- | --- |
+| JARVIS turn stayed `ACCEPTED` with no reply | Groq returned HTTP 404 `model_not_found` for `llama-3.3-70b-versatile`; the configured key no longer has access to that model | Default and local `.env` now use `qwen/qwen3.8-27b`, which was verified with the configured key |
+| FRIDAY turn timed out | The OpenAI-compatible `/v1/chat/completions` path on Ollama does not reliably honor `think:false` for Qwen3; hidden reasoning consumed the 90 s timeout, and a cold model load took about 48 s | FRIDAY now calls Ollama's native `/api/chat` with `think:false`, `keep_alive: '30m'`, timeout raised to 180 s; a warm reply takes about 5 s |
+| Reply text could contain `/think` | Qwen3 occasionally appends the literal control token | The provider strips `/think` and `/no_think` from replies |
+| Silent failures were easy to miss | The orb badge only showed `ONLINE`; the mic hint was tooltip-only; a blocked microphone produced no visible guidance | Added a persistent "CLICK THE CORE AND SPEAK" hint, a `MIC BLOCKED` badge, and an actionable browser-permission transcript message |
+| Bearer sessions were ignored by the voice client | `JarvisService` always sent the development header | It now prefers `Authorization: Bearer <sessionToken>`, falling back to `x-astra-user-ueid`; four unit tests cover both paths |
+
+No provider key, `.env` value, OTP, or Groww credential is recorded in this
+report or in any committed file. The local `backend/.env` change is
+intentionally uncommitted.
+
+### 9.2 Verified evidence
+
+API-level (`http://localhost:3000/api/v1`, identity `USR-DIVYA-ASTRA-001`):
+
+- JARVIS: `COMPLETED`, provider `groq:qwen/qwen3.8-27b`, 898 ms, non-empty reply.
+- FRIDAY: `COMPLETED`, provider `ollama:qwen3:8b`, 5,477 ms, non-empty reply.
+- TTS: HTTP 200, `audio/mpeg`, 21,732 bytes.
+- STT: HTTP 200, `groq:whisper-large-v3-turbo`, transcript matched the spoken probe.
+
+Live page (`http://localhost:4200/astra`, in-app browser):
+
+- JARVIS turn produced a full reply transcript and entered `SPEAKING`.
+- FRIDAY turn produced a full reply transcript and entered `SPEAKING`.
+- No console errors during either turn.
+- With browser microphone permission blocked, clicking the core showed
+  `MIC BLOCKED` and the permission instructions instead of failing silently.
+
+Regression runs after the fix:
+
+- Backend: 121 suites / 1,512 tests passed.
+- Web: 20 files / 39 tests passed.
+- Web production build succeeded.
+
+### 9.3 Remaining limitation
+
+The automated browser does not grant microphone permission, so a real
+microphone-to-speaker acceptance run on production hardware is still a Phase 5
+item. The three stages were each verified independently (browser turn path and
+TTS on the live page, STT through the API with a real audio probe), but they
+were not exercised as one continuous physical voice session.
