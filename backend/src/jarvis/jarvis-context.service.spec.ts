@@ -20,14 +20,16 @@ describe('JarvisContextService', () => {
     };
     const service = new JarvisContextService(messageService as never);
 
-    await expect(service.build('CON-001')).resolves.toEqual(
+    await expect(service.build('USR-001', 'CON-001')).resolves.toEqual(
       expect.arrayContaining([
         expect.objectContaining({ ueid: 'MSG-3', content: 'message 3' }),
         expect.objectContaining({ ueid: 'MSG-14', content: 'message 14' }),
       ]),
     );
 
-    const context = await service.build('CON-001');
+    expect(messageService.findAll).toHaveBeenCalledWith('USR-001', 'CON-001');
+
+    const context = await service.build('USR-001', 'CON-001');
     expect(context).toHaveLength(12);
     expect(context[0].ueid).toBe('MSG-3');
     expect(context[context.length - 1].ueid).toBe('MSG-14');

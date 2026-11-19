@@ -20,13 +20,16 @@ export class KnowledgeService {
     };
   }
 
-  async createSource(data: {
-    name: string;
-    type: 'FILE' | 'WEB' | 'RESEARCH' | 'MARKET' | 'USER' | 'SYSTEM';
-    uri?: string;
-    description?: string;
-    metadata?: Prisma.InputJsonValue;
-  }) {
+  async createSource(
+    actorUeid: string,
+    data: {
+      name: string;
+      type: 'FILE' | 'WEB' | 'RESEARCH' | 'MARKET' | 'USER' | 'SYSTEM';
+      uri?: string;
+      description?: string;
+      metadata?: Prisma.InputJsonValue;
+    },
+  ) {
     const source = await this.prisma.knowledgeSource.create({
       data: {
         ueid: `KS-${crypto.randomUUID()}`,
@@ -35,6 +38,7 @@ export class KnowledgeService {
         uri: data.uri,
         description: data.description,
         metadata: data.metadata,
+        ownerUeid: actorUeid,
       },
     });
 
@@ -51,8 +55,11 @@ export class KnowledgeService {
     return source;
   }
 
-  async getSources() {
+  async getSources(actorUeid: string) {
     return this.prisma.knowledgeSource.findMany({
+      where: {
+        ownerUeid: actorUeid,
+      },
       orderBy: {
         createdAt: 'desc',
       },
@@ -60,6 +67,7 @@ export class KnowledgeService {
   }
 
   async createDocument(
+    actorUeid: string,
     sourceUeid: string,
     data: {
       title: string;
@@ -72,15 +80,7 @@ export class KnowledgeService {
       metadata?: Prisma.InputJsonValue;
     },
   ) {
-    const source = await this.prisma.knowledgeSource.findFirst({
-      where: {
-        ueid: sourceUeid,
-      },
-    });
-
-    if (!source) {
-      throw new NotFoundException(`Knowledge source '${sourceUeid}' not found`);
-    }
+    const source = await this.requireOwnedSource(actorUeid, sourceUeid);
 
     const document = await this.prisma.knowledgeDocument.create({
       data: {
@@ -115,16 +115,8 @@ export class KnowledgeService {
     return document;
   }
 
-  async getDocuments(sourceUeid: string) {
-    const source = await this.prisma.knowledgeSource.findFirst({
-      where: {
-        ueid: sourceUeid,
-      },
-    });
-
-    if (!source) {
-      throw new NotFoundException(`Knowledge source '${sourceUeid}' not found`);
-    }
+  async getDocuments(actorUeid: string, sourceUeid: string) {
+    const source = await this.requireOwnedSource(actorUeid, sourceUeid);
 
     return this.prisma.knowledgeDocument.findMany({
       where: {
@@ -134,5 +126,19 @@ export class KnowledgeService {
         createdAt: 'desc',
       },
     });
+  }
+
+  private async requireOwnedSource(actorUeid: string, sourceUeid: string) {
+    const source = await this.prisma.knowledgeSource.findFirst({
+      where: {
+        ueid: sourceUeid,
+      },
+    });
+
+    if (!source || source.ownerUeid !== actorUeid) {
+      throw new NotFoundException(`Knowledge source '${sourceUeid}' not found`);
+    }
+
+    return source;
   }
 }

@@ -71,7 +71,7 @@ describe('JarvisService', () => {
     });
 
     await expect(
-      service.submitTurn({
+      service.submitTurn('USR-001', {
         conversationTitle: 'Morning briefing',
         message: 'What is on my agenda?',
         client: 'ANDROID',
@@ -92,10 +92,12 @@ describe('JarvisService', () => {
     });
 
     expect(conversationService.create).toHaveBeenCalledWith(
+      'USR-001',
       'Morning briefing',
       'ASTRA_AGENT:JARVIS',
     );
     expect(messageService.create).toHaveBeenCalledWith(
+      'USR-001',
       'CON-001',
       'user',
       'What is on my agenda?',
@@ -148,7 +150,7 @@ describe('JarvisService', () => {
     });
 
     await expect(
-      service.submitTurn({
+      service.submitTurn('USR-001', {
         conversationUeid: 'CON-001',
         agent: 'FRIDAY',
         message: 'When is my meeting?',
@@ -167,9 +169,13 @@ describe('JarvisService', () => {
     });
 
     expect(conversationService.create).not.toHaveBeenCalled();
-    expect(conversationService.findByUeid).toHaveBeenCalledWith('CON-001');
+    expect(conversationService.findByUeid).toHaveBeenCalledWith(
+      'USR-001',
+      'CON-001',
+    );
     expect(messageService.create).toHaveBeenNthCalledWith(
       1,
+      'USR-001',
       'CON-001',
       'user',
       'When is my meeting?',
@@ -177,6 +183,7 @@ describe('JarvisService', () => {
     );
     expect(messageService.create).toHaveBeenNthCalledWith(
       2,
+      'USR-001',
       'CON-001',
       'assistant',
       'Your meeting starts at 10 AM.',
@@ -198,7 +205,7 @@ describe('JarvisService', () => {
     });
 
     await expect(
-      service.submitTurn({
+      service.submitTurn('USR-001', {
         conversationUeid: 'CON-001',
         agent: 'FRIDAY',
         message: 'Hello',

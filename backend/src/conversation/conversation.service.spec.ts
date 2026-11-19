@@ -42,12 +42,13 @@ describe('ConversationService', () => {
   });
 
   describe('create', () => {
-    it('creates a conversation with the ASTRA foundation metadata', async () => {
+    it('creates a conversation owned by the authenticated actor', async () => {
       const conversation = {
         id: 1,
         ueid: 'CON-001',
         entityType: 'CONVERSATION',
         title: 'ASTRA Chat',
+        ownerUeid: 'USR-001',
         status: 'ACTIVE',
         version: 1,
       };
@@ -55,7 +56,7 @@ describe('ConversationService', () => {
       ueidService.generate.mockReturnValue('CON-001');
       prisma.conversation.create.mockResolvedValue(conversation);
 
-      await expect(service.create('ASTRA Chat')).resolves.toEqual(
+      await expect(service.create('USR-001', 'ASTRA Chat')).resolves.toEqual(
         conversation,
       );
 
@@ -66,6 +67,7 @@ describe('ConversationService', () => {
           ueid: 'CON-001',
           entityType: 'CONVERSATION',
           title: 'ASTRA Chat',
+          ownerUeid: 'USR-001',
           status: 'ACTIVE',
           version: 1,
         },
@@ -91,6 +93,7 @@ describe('ConversationService', () => {
         ueid: 'CON-002',
         entityType: 'CONVERSATION',
         title: null,
+        ownerUeid: 'USR-001',
         status: 'ACTIVE',
         version: 1,
       };
@@ -98,13 +101,14 @@ describe('ConversationService', () => {
       ueidService.generate.mockReturnValue('CON-002');
       prisma.conversation.create.mockResolvedValue(conversation);
 
-      await expect(service.create()).resolves.toEqual(conversation);
+      await expect(service.create('USR-001')).resolves.toEqual(conversation);
 
       expect(prisma.conversation.create).toHaveBeenCalledWith({
         data: {
           ueid: 'CON-002',
           entityType: 'CONVERSATION',
           title: null,
+          ownerUeid: 'USR-001',
           status: 'ACTIVE',
           version: 1,
         },
@@ -113,18 +117,19 @@ describe('ConversationService', () => {
   });
 
   describe('findAll', () => {
-    it('returns non-soft-deleted conversations ordered by newest first', async () => {
+    it('returns only the actor-owned, non-soft-deleted conversations', async () => {
       const conversations = [
-        { ueid: 'CON-002', status: 'ACTIVE' },
-        { ueid: 'CON-001', status: 'ACTIVE' },
+        { ueid: 'CON-002', status: 'ACTIVE', ownerUeid: 'USR-001' },
+        { ueid: 'CON-001', status: 'ACTIVE', ownerUeid: 'USR-001' },
       ];
 
       prisma.conversation.findMany.mockResolvedValue(conversations);
 
-      await expect(service.findAll()).resolves.toEqual(conversations);
+      await expect(service.findAll('USR-001')).resolves.toEqual(conversations);
 
       expect(prisma.conversation.findMany).toHaveBeenCalledWith({
         where: {
+          ownerUeid: 'USR-001',
           status: {
             not: 'SOFT_DELETED',
           },
@@ -137,10 +142,11 @@ describe('ConversationService', () => {
   });
 
   describe('findByUeid', () => {
-    it('returns a conversation with its active messages', async () => {
+    it('returns an actor-owned conversation with its active messages', async () => {
       const conversation = {
         id: 1,
         ueid: 'CON-001',
+        ownerUeid: 'USR-001',
         status: 'ACTIVE',
         messages: [
           {
@@ -153,9 +159,9 @@ describe('ConversationService', () => {
 
       prisma.conversation.findUnique.mockResolvedValue(conversation);
 
-      await expect(service.findByUeid('CON-001')).resolves.toEqual(
-        conversation,
-      );
+      await expect(
+        service.findByUeid('USR-001', 'CON-001'),
+      ).resolves.toEqual(conversation);
 
       expect(prisma.conversation.findUnique).toHaveBeenCalledWith({
         where: {
@@ -176,25 +182,54 @@ describe('ConversationService', () => {
       });
     });
 
+    it('rejects a conversation owned by another actor without leaking existence', async () => {
+      prisma.conversation.findUnique.mockResolvedValue({
+        id: 1,
+        ueid: 'CON-001',
+        ownerUeid: 'USR-002',
+        status: 'ACTIVE',
+        messages: [],
+      });
+
+      await expect(
+        service.findByUeid('USR-001', 'CON-001'),
+      ).rejects.toBeInstanceOf(NotFoundException);
+    });
+
+    it('rejects a conversation with no recorded owner', async () => {
+      prisma.conversation.findUnique.mockResolvedValue({
+        id: 1,
+        ueid: 'CON-001',
+        ownerUeid: null,
+        status: 'ACTIVE',
+        messages: [],
+      });
+
+      await expect(
+        service.findByUeid('USR-001', 'CON-001'),
+      ).rejects.toBeInstanceOf(NotFoundException);
+    });
+
     it('rejects a missing conversation', async () => {
       prisma.conversation.findUnique.mockResolvedValue(null);
 
-      await expect(service.findByUeid('CON-404')).rejects.toBeInstanceOf(
-        NotFoundException,
-      );
+      await expect(
+        service.findByUeid('USR-001', 'CON-404'),
+      ).rejects.toBeInstanceOf(NotFoundException);
     });
 
     it('rejects a soft-deleted conversation', async () => {
       prisma.conversation.findUnique.mockResolvedValue({
         id: 1,
         ueid: 'CON-001',
+        ownerUeid: 'USR-001',
         status: 'SOFT_DELETED',
         messages: [],
       });
 
-      await expect(service.findByUeid('CON-001')).rejects.toBeInstanceOf(
-        NotFoundException,
-      );
+      await expect(
+        service.findByUeid('USR-001', 'CON-001'),
+      ).rejects.toBeInstanceOf(NotFoundException);
     });
   });
 });

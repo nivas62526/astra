@@ -22,8 +22,10 @@ import type { AutomationTaskStatus } from './automation.types';
  *  - A valid ASTRA identity header (x-astra-user-ueid)
  *  - The 'automation:AUTOMATE' permission
  *
- * Approval endpoints (approve / reject) additionally require the approver's
- * identity and will be separated into a privileged role in a future iteration.
+ * Lifecycle mutations additionally require the authenticated actor to own the
+ * task record. Approval is therefore requester-bound in the current local
+ * single-owner deployment; a future privileged-approver role must be a
+ * deliberate, separately tested policy change.
  */
 @Controller('automation/tasks')
 export class AutomationController {

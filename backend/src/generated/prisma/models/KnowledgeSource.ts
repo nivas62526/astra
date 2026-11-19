@@ -46,6 +46,7 @@ export type KnowledgeSourceMinAggregateOutputType = {
   type: $Enums.KnowledgeSourceType | null
   uri: string | null
   description: string | null
+  ownerUeid: string | null
   status: $Enums.EntityStatus | null
   version: number | null
   confidence: runtime.Decimal | null
@@ -63,6 +64,7 @@ export type KnowledgeSourceMaxAggregateOutputType = {
   type: $Enums.KnowledgeSourceType | null
   uri: string | null
   description: string | null
+  ownerUeid: string | null
   status: $Enums.EntityStatus | null
   version: number | null
   confidence: runtime.Decimal | null
@@ -81,6 +83,7 @@ export type KnowledgeSourceCountAggregateOutputType = {
   uri: number
   description: number
   metadata: number
+  ownerUeid: number
   status: number
   version: number
   confidence: number
@@ -112,6 +115,7 @@ export type KnowledgeSourceMinAggregateInputType = {
   type?: true
   uri?: true
   description?: true
+  ownerUeid?: true
   status?: true
   version?: true
   confidence?: true
@@ -129,6 +133,7 @@ export type KnowledgeSourceMaxAggregateInputType = {
   type?: true
   uri?: true
   description?: true
+  ownerUeid?: true
   status?: true
   version?: true
   confidence?: true
@@ -147,6 +152,7 @@ export type KnowledgeSourceCountAggregateInputType = {
   uri?: true
   description?: true
   metadata?: true
+  ownerUeid?: true
   status?: true
   version?: true
   confidence?: true
@@ -252,6 +258,7 @@ export type KnowledgeSourceGroupByOutputType = {
   uri: string | null
   description: string | null
   metadata: runtime.JsonValue | null
+  ownerUeid: string | null
   status: $Enums.EntityStatus
   version: number
   confidence: runtime.Decimal | null
@@ -293,6 +300,7 @@ export type KnowledgeSourceWhereInput = {
   uri?: Prisma.StringNullableFilter<"KnowledgeSource"> | string | null
   description?: Prisma.StringNullableFilter<"KnowledgeSource"> | string | null
   metadata?: Prisma.JsonNullableFilter<"KnowledgeSource">
+  ownerUeid?: Prisma.StringNullableFilter<"KnowledgeSource"> | string | null
   status?: Prisma.EnumEntityStatusFilter<"KnowledgeSource"> | $Enums.EntityStatus
   version?: Prisma.IntFilter<"KnowledgeSource"> | number
   confidence?: Prisma.DecimalNullableFilter<"KnowledgeSource"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -300,6 +308,7 @@ export type KnowledgeSourceWhereInput = {
   deletedAt?: Prisma.DateTimeNullableFilter<"KnowledgeSource"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"KnowledgeSource"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"KnowledgeSource"> | Date | string
+  owner?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   documents?: Prisma.KnowledgeDocumentListRelationFilter
 }
 
@@ -312,6 +321,7 @@ export type KnowledgeSourceOrderByWithRelationInput = {
   uri?: Prisma.SortOrderInput | Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   metadata?: Prisma.SortOrderInput | Prisma.SortOrder
+  ownerUeid?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   version?: Prisma.SortOrder
   confidence?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -319,6 +329,7 @@ export type KnowledgeSourceOrderByWithRelationInput = {
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  owner?: Prisma.UserOrderByWithRelationInput
   documents?: Prisma.KnowledgeDocumentOrderByRelationAggregateInput
 }
 
@@ -334,6 +345,7 @@ export type KnowledgeSourceWhereUniqueInput = Prisma.AtLeast<{
   uri?: Prisma.StringNullableFilter<"KnowledgeSource"> | string | null
   description?: Prisma.StringNullableFilter<"KnowledgeSource"> | string | null
   metadata?: Prisma.JsonNullableFilter<"KnowledgeSource">
+  ownerUeid?: Prisma.StringNullableFilter<"KnowledgeSource"> | string | null
   status?: Prisma.EnumEntityStatusFilter<"KnowledgeSource"> | $Enums.EntityStatus
   version?: Prisma.IntFilter<"KnowledgeSource"> | number
   confidence?: Prisma.DecimalNullableFilter<"KnowledgeSource"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -341,6 +353,7 @@ export type KnowledgeSourceWhereUniqueInput = Prisma.AtLeast<{
   deletedAt?: Prisma.DateTimeNullableFilter<"KnowledgeSource"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"KnowledgeSource"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"KnowledgeSource"> | Date | string
+  owner?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   documents?: Prisma.KnowledgeDocumentListRelationFilter
 }, "id" | "ueid">
 
@@ -353,6 +366,7 @@ export type KnowledgeSourceOrderByWithAggregationInput = {
   uri?: Prisma.SortOrderInput | Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   metadata?: Prisma.SortOrderInput | Prisma.SortOrder
+  ownerUeid?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   version?: Prisma.SortOrder
   confidence?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -379,6 +393,7 @@ export type KnowledgeSourceScalarWhereWithAggregatesInput = {
   uri?: Prisma.StringNullableWithAggregatesFilter<"KnowledgeSource"> | string | null
   description?: Prisma.StringNullableWithAggregatesFilter<"KnowledgeSource"> | string | null
   metadata?: Prisma.JsonNullableWithAggregatesFilter<"KnowledgeSource">
+  ownerUeid?: Prisma.StringNullableWithAggregatesFilter<"KnowledgeSource"> | string | null
   status?: Prisma.EnumEntityStatusWithAggregatesFilter<"KnowledgeSource"> | $Enums.EntityStatus
   version?: Prisma.IntWithAggregatesFilter<"KnowledgeSource"> | number
   confidence?: Prisma.DecimalNullableWithAggregatesFilter<"KnowledgeSource"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -404,6 +419,7 @@ export type KnowledgeSourceCreateInput = {
   deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  owner?: Prisma.UserCreateNestedOneWithoutKnowledgeSourcesInput
   documents?: Prisma.KnowledgeDocumentCreateNestedManyWithoutSourceInput
 }
 
@@ -416,6 +432,7 @@ export type KnowledgeSourceUncheckedCreateInput = {
   uri?: string | null
   description?: string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  ownerUeid?: string | null
   status?: $Enums.EntityStatus
   version?: number
   confidence?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -442,6 +459,7 @@ export type KnowledgeSourceUpdateInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  owner?: Prisma.UserUpdateOneWithoutKnowledgeSourcesNestedInput
   documents?: Prisma.KnowledgeDocumentUpdateManyWithoutSourceNestedInput
 }
 
@@ -454,6 +472,7 @@ export type KnowledgeSourceUncheckedUpdateInput = {
   uri?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  ownerUeid?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumEntityStatusFieldUpdateOperationsInput | $Enums.EntityStatus
   version?: Prisma.IntFieldUpdateOperationsInput | number
   confidence?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -473,6 +492,7 @@ export type KnowledgeSourceCreateManyInput = {
   uri?: string | null
   description?: string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  ownerUeid?: string | null
   status?: $Enums.EntityStatus
   version?: number
   confidence?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -509,6 +529,7 @@ export type KnowledgeSourceUncheckedUpdateManyInput = {
   uri?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  ownerUeid?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumEntityStatusFieldUpdateOperationsInput | $Enums.EntityStatus
   version?: Prisma.IntFieldUpdateOperationsInput | number
   confidence?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -516,6 +537,16 @@ export type KnowledgeSourceUncheckedUpdateManyInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type KnowledgeSourceListRelationFilter = {
+  every?: Prisma.KnowledgeSourceWhereInput
+  some?: Prisma.KnowledgeSourceWhereInput
+  none?: Prisma.KnowledgeSourceWhereInput
+}
+
+export type KnowledgeSourceOrderByRelationAggregateInput = {
+  _count?: Prisma.SortOrder
 }
 
 export type KnowledgeSourceCountOrderByAggregateInput = {
@@ -527,6 +558,7 @@ export type KnowledgeSourceCountOrderByAggregateInput = {
   uri?: Prisma.SortOrder
   description?: Prisma.SortOrder
   metadata?: Prisma.SortOrder
+  ownerUeid?: Prisma.SortOrder
   status?: Prisma.SortOrder
   version?: Prisma.SortOrder
   confidence?: Prisma.SortOrder
@@ -550,6 +582,7 @@ export type KnowledgeSourceMaxOrderByAggregateInput = {
   type?: Prisma.SortOrder
   uri?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  ownerUeid?: Prisma.SortOrder
   status?: Prisma.SortOrder
   version?: Prisma.SortOrder
   confidence?: Prisma.SortOrder
@@ -567,6 +600,7 @@ export type KnowledgeSourceMinOrderByAggregateInput = {
   type?: Prisma.SortOrder
   uri?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  ownerUeid?: Prisma.SortOrder
   status?: Prisma.SortOrder
   version?: Prisma.SortOrder
   confidence?: Prisma.SortOrder
@@ -587,6 +621,48 @@ export type KnowledgeSourceScalarRelationFilter = {
   isNot?: Prisma.KnowledgeSourceWhereInput
 }
 
+export type KnowledgeSourceCreateNestedManyWithoutOwnerInput = {
+  create?: Prisma.XOR<Prisma.KnowledgeSourceCreateWithoutOwnerInput, Prisma.KnowledgeSourceUncheckedCreateWithoutOwnerInput> | Prisma.KnowledgeSourceCreateWithoutOwnerInput[] | Prisma.KnowledgeSourceUncheckedCreateWithoutOwnerInput[]
+  connectOrCreate?: Prisma.KnowledgeSourceCreateOrConnectWithoutOwnerInput | Prisma.KnowledgeSourceCreateOrConnectWithoutOwnerInput[]
+  createMany?: Prisma.KnowledgeSourceCreateManyOwnerInputEnvelope
+  connect?: Prisma.KnowledgeSourceWhereUniqueInput | Prisma.KnowledgeSourceWhereUniqueInput[]
+}
+
+export type KnowledgeSourceUncheckedCreateNestedManyWithoutOwnerInput = {
+  create?: Prisma.XOR<Prisma.KnowledgeSourceCreateWithoutOwnerInput, Prisma.KnowledgeSourceUncheckedCreateWithoutOwnerInput> | Prisma.KnowledgeSourceCreateWithoutOwnerInput[] | Prisma.KnowledgeSourceUncheckedCreateWithoutOwnerInput[]
+  connectOrCreate?: Prisma.KnowledgeSourceCreateOrConnectWithoutOwnerInput | Prisma.KnowledgeSourceCreateOrConnectWithoutOwnerInput[]
+  createMany?: Prisma.KnowledgeSourceCreateManyOwnerInputEnvelope
+  connect?: Prisma.KnowledgeSourceWhereUniqueInput | Prisma.KnowledgeSourceWhereUniqueInput[]
+}
+
+export type KnowledgeSourceUpdateManyWithoutOwnerNestedInput = {
+  create?: Prisma.XOR<Prisma.KnowledgeSourceCreateWithoutOwnerInput, Prisma.KnowledgeSourceUncheckedCreateWithoutOwnerInput> | Prisma.KnowledgeSourceCreateWithoutOwnerInput[] | Prisma.KnowledgeSourceUncheckedCreateWithoutOwnerInput[]
+  connectOrCreate?: Prisma.KnowledgeSourceCreateOrConnectWithoutOwnerInput | Prisma.KnowledgeSourceCreateOrConnectWithoutOwnerInput[]
+  upsert?: Prisma.KnowledgeSourceUpsertWithWhereUniqueWithoutOwnerInput | Prisma.KnowledgeSourceUpsertWithWhereUniqueWithoutOwnerInput[]
+  createMany?: Prisma.KnowledgeSourceCreateManyOwnerInputEnvelope
+  set?: Prisma.KnowledgeSourceWhereUniqueInput | Prisma.KnowledgeSourceWhereUniqueInput[]
+  disconnect?: Prisma.KnowledgeSourceWhereUniqueInput | Prisma.KnowledgeSourceWhereUniqueInput[]
+  delete?: Prisma.KnowledgeSourceWhereUniqueInput | Prisma.KnowledgeSourceWhereUniqueInput[]
+  connect?: Prisma.KnowledgeSourceWhereUniqueInput | Prisma.KnowledgeSourceWhereUniqueInput[]
+  update?: Prisma.KnowledgeSourceUpdateWithWhereUniqueWithoutOwnerInput | Prisma.KnowledgeSourceUpdateWithWhereUniqueWithoutOwnerInput[]
+  updateMany?: Prisma.KnowledgeSourceUpdateManyWithWhereWithoutOwnerInput | Prisma.KnowledgeSourceUpdateManyWithWhereWithoutOwnerInput[]
+  deleteMany?: Prisma.KnowledgeSourceScalarWhereInput | Prisma.KnowledgeSourceScalarWhereInput[]
+}
+
+export type KnowledgeSourceUncheckedUpdateManyWithoutOwnerNestedInput = {
+  create?: Prisma.XOR<Prisma.KnowledgeSourceCreateWithoutOwnerInput, Prisma.KnowledgeSourceUncheckedCreateWithoutOwnerInput> | Prisma.KnowledgeSourceCreateWithoutOwnerInput[] | Prisma.KnowledgeSourceUncheckedCreateWithoutOwnerInput[]
+  connectOrCreate?: Prisma.KnowledgeSourceCreateOrConnectWithoutOwnerInput | Prisma.KnowledgeSourceCreateOrConnectWithoutOwnerInput[]
+  upsert?: Prisma.KnowledgeSourceUpsertWithWhereUniqueWithoutOwnerInput | Prisma.KnowledgeSourceUpsertWithWhereUniqueWithoutOwnerInput[]
+  createMany?: Prisma.KnowledgeSourceCreateManyOwnerInputEnvelope
+  set?: Prisma.KnowledgeSourceWhereUniqueInput | Prisma.KnowledgeSourceWhereUniqueInput[]
+  disconnect?: Prisma.KnowledgeSourceWhereUniqueInput | Prisma.KnowledgeSourceWhereUniqueInput[]
+  delete?: Prisma.KnowledgeSourceWhereUniqueInput | Prisma.KnowledgeSourceWhereUniqueInput[]
+  connect?: Prisma.KnowledgeSourceWhereUniqueInput | Prisma.KnowledgeSourceWhereUniqueInput[]
+  update?: Prisma.KnowledgeSourceUpdateWithWhereUniqueWithoutOwnerInput | Prisma.KnowledgeSourceUpdateWithWhereUniqueWithoutOwnerInput[]
+  updateMany?: Prisma.KnowledgeSourceUpdateManyWithWhereWithoutOwnerInput | Prisma.KnowledgeSourceUpdateManyWithWhereWithoutOwnerInput[]
+  deleteMany?: Prisma.KnowledgeSourceScalarWhereInput | Prisma.KnowledgeSourceScalarWhereInput[]
+}
+
 export type EnumKnowledgeSourceTypeFieldUpdateOperationsInput = {
   set?: $Enums.KnowledgeSourceType
 }
@@ -605,6 +681,92 @@ export type KnowledgeSourceUpdateOneRequiredWithoutDocumentsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.KnowledgeSourceUpdateToOneWithWhereWithoutDocumentsInput, Prisma.KnowledgeSourceUpdateWithoutDocumentsInput>, Prisma.KnowledgeSourceUncheckedUpdateWithoutDocumentsInput>
 }
 
+export type KnowledgeSourceCreateWithoutOwnerInput = {
+  id?: string
+  ueid: string
+  entityType?: string
+  name: string
+  type: $Enums.KnowledgeSourceType
+  uri?: string | null
+  description?: string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  status?: $Enums.EntityStatus
+  version?: number
+  confidence?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  dataQuality?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  documents?: Prisma.KnowledgeDocumentCreateNestedManyWithoutSourceInput
+}
+
+export type KnowledgeSourceUncheckedCreateWithoutOwnerInput = {
+  id?: string
+  ueid: string
+  entityType?: string
+  name: string
+  type: $Enums.KnowledgeSourceType
+  uri?: string | null
+  description?: string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  status?: $Enums.EntityStatus
+  version?: number
+  confidence?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  dataQuality?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  documents?: Prisma.KnowledgeDocumentUncheckedCreateNestedManyWithoutSourceInput
+}
+
+export type KnowledgeSourceCreateOrConnectWithoutOwnerInput = {
+  where: Prisma.KnowledgeSourceWhereUniqueInput
+  create: Prisma.XOR<Prisma.KnowledgeSourceCreateWithoutOwnerInput, Prisma.KnowledgeSourceUncheckedCreateWithoutOwnerInput>
+}
+
+export type KnowledgeSourceCreateManyOwnerInputEnvelope = {
+  data: Prisma.KnowledgeSourceCreateManyOwnerInput | Prisma.KnowledgeSourceCreateManyOwnerInput[]
+  skipDuplicates?: boolean
+}
+
+export type KnowledgeSourceUpsertWithWhereUniqueWithoutOwnerInput = {
+  where: Prisma.KnowledgeSourceWhereUniqueInput
+  update: Prisma.XOR<Prisma.KnowledgeSourceUpdateWithoutOwnerInput, Prisma.KnowledgeSourceUncheckedUpdateWithoutOwnerInput>
+  create: Prisma.XOR<Prisma.KnowledgeSourceCreateWithoutOwnerInput, Prisma.KnowledgeSourceUncheckedCreateWithoutOwnerInput>
+}
+
+export type KnowledgeSourceUpdateWithWhereUniqueWithoutOwnerInput = {
+  where: Prisma.KnowledgeSourceWhereUniqueInput
+  data: Prisma.XOR<Prisma.KnowledgeSourceUpdateWithoutOwnerInput, Prisma.KnowledgeSourceUncheckedUpdateWithoutOwnerInput>
+}
+
+export type KnowledgeSourceUpdateManyWithWhereWithoutOwnerInput = {
+  where: Prisma.KnowledgeSourceScalarWhereInput
+  data: Prisma.XOR<Prisma.KnowledgeSourceUpdateManyMutationInput, Prisma.KnowledgeSourceUncheckedUpdateManyWithoutOwnerInput>
+}
+
+export type KnowledgeSourceScalarWhereInput = {
+  AND?: Prisma.KnowledgeSourceScalarWhereInput | Prisma.KnowledgeSourceScalarWhereInput[]
+  OR?: Prisma.KnowledgeSourceScalarWhereInput[]
+  NOT?: Prisma.KnowledgeSourceScalarWhereInput | Prisma.KnowledgeSourceScalarWhereInput[]
+  id?: Prisma.UuidFilter<"KnowledgeSource"> | string
+  ueid?: Prisma.StringFilter<"KnowledgeSource"> | string
+  entityType?: Prisma.StringFilter<"KnowledgeSource"> | string
+  name?: Prisma.StringFilter<"KnowledgeSource"> | string
+  type?: Prisma.EnumKnowledgeSourceTypeFilter<"KnowledgeSource"> | $Enums.KnowledgeSourceType
+  uri?: Prisma.StringNullableFilter<"KnowledgeSource"> | string | null
+  description?: Prisma.StringNullableFilter<"KnowledgeSource"> | string | null
+  metadata?: Prisma.JsonNullableFilter<"KnowledgeSource">
+  ownerUeid?: Prisma.StringNullableFilter<"KnowledgeSource"> | string | null
+  status?: Prisma.EnumEntityStatusFilter<"KnowledgeSource"> | $Enums.EntityStatus
+  version?: Prisma.IntFilter<"KnowledgeSource"> | number
+  confidence?: Prisma.DecimalNullableFilter<"KnowledgeSource"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  dataQuality?: Prisma.DecimalNullableFilter<"KnowledgeSource"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deletedAt?: Prisma.DateTimeNullableFilter<"KnowledgeSource"> | Date | string | null
+  createdAt?: Prisma.DateTimeFilter<"KnowledgeSource"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"KnowledgeSource"> | Date | string
+}
+
 export type KnowledgeSourceCreateWithoutDocumentsInput = {
   id?: string
   ueid: string
@@ -621,6 +783,7 @@ export type KnowledgeSourceCreateWithoutDocumentsInput = {
   deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  owner?: Prisma.UserCreateNestedOneWithoutKnowledgeSourcesInput
 }
 
 export type KnowledgeSourceUncheckedCreateWithoutDocumentsInput = {
@@ -632,6 +795,7 @@ export type KnowledgeSourceUncheckedCreateWithoutDocumentsInput = {
   uri?: string | null
   description?: string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  ownerUeid?: string | null
   status?: $Enums.EntityStatus
   version?: number
   confidence?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -673,9 +837,85 @@ export type KnowledgeSourceUpdateWithoutDocumentsInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  owner?: Prisma.UserUpdateOneWithoutKnowledgeSourcesNestedInput
 }
 
 export type KnowledgeSourceUncheckedUpdateWithoutDocumentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  ueid?: Prisma.StringFieldUpdateOperationsInput | string
+  entityType?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumKnowledgeSourceTypeFieldUpdateOperationsInput | $Enums.KnowledgeSourceType
+  uri?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  ownerUeid?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumEntityStatusFieldUpdateOperationsInput | $Enums.EntityStatus
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  confidence?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  dataQuality?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type KnowledgeSourceCreateManyOwnerInput = {
+  id?: string
+  ueid: string
+  entityType?: string
+  name: string
+  type: $Enums.KnowledgeSourceType
+  uri?: string | null
+  description?: string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  status?: $Enums.EntityStatus
+  version?: number
+  confidence?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  dataQuality?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type KnowledgeSourceUpdateWithoutOwnerInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  ueid?: Prisma.StringFieldUpdateOperationsInput | string
+  entityType?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumKnowledgeSourceTypeFieldUpdateOperationsInput | $Enums.KnowledgeSourceType
+  uri?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  status?: Prisma.EnumEntityStatusFieldUpdateOperationsInput | $Enums.EntityStatus
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  confidence?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  dataQuality?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  documents?: Prisma.KnowledgeDocumentUpdateManyWithoutSourceNestedInput
+}
+
+export type KnowledgeSourceUncheckedUpdateWithoutOwnerInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  ueid?: Prisma.StringFieldUpdateOperationsInput | string
+  entityType?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumKnowledgeSourceTypeFieldUpdateOperationsInput | $Enums.KnowledgeSourceType
+  uri?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  status?: Prisma.EnumEntityStatusFieldUpdateOperationsInput | $Enums.EntityStatus
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  confidence?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  dataQuality?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  documents?: Prisma.KnowledgeDocumentUncheckedUpdateManyWithoutSourceNestedInput
+}
+
+export type KnowledgeSourceUncheckedUpdateManyWithoutOwnerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ueid?: Prisma.StringFieldUpdateOperationsInput | string
   entityType?: Prisma.StringFieldUpdateOperationsInput | string
@@ -733,6 +973,7 @@ export type KnowledgeSourceSelect<ExtArgs extends runtime.Types.Extensions.Inter
   uri?: boolean
   description?: boolean
   metadata?: boolean
+  ownerUeid?: boolean
   status?: boolean
   version?: boolean
   confidence?: boolean
@@ -740,6 +981,7 @@ export type KnowledgeSourceSelect<ExtArgs extends runtime.Types.Extensions.Inter
   deletedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  owner?: boolean | Prisma.KnowledgeSource$ownerArgs<ExtArgs>
   documents?: boolean | Prisma.KnowledgeSource$documentsArgs<ExtArgs>
   _count?: boolean | Prisma.KnowledgeSourceCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["knowledgeSource"]>
@@ -753,6 +995,7 @@ export type KnowledgeSourceSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   uri?: boolean
   description?: boolean
   metadata?: boolean
+  ownerUeid?: boolean
   status?: boolean
   version?: boolean
   confidence?: boolean
@@ -760,6 +1003,7 @@ export type KnowledgeSourceSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   deletedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  owner?: boolean | Prisma.KnowledgeSource$ownerArgs<ExtArgs>
 }, ExtArgs["result"]["knowledgeSource"]>
 
 export type KnowledgeSourceSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -771,6 +1015,7 @@ export type KnowledgeSourceSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   uri?: boolean
   description?: boolean
   metadata?: boolean
+  ownerUeid?: boolean
   status?: boolean
   version?: boolean
   confidence?: boolean
@@ -778,6 +1023,7 @@ export type KnowledgeSourceSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   deletedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  owner?: boolean | Prisma.KnowledgeSource$ownerArgs<ExtArgs>
 }, ExtArgs["result"]["knowledgeSource"]>
 
 export type KnowledgeSourceSelectScalar = {
@@ -789,6 +1035,7 @@ export type KnowledgeSourceSelectScalar = {
   uri?: boolean
   description?: boolean
   metadata?: boolean
+  ownerUeid?: boolean
   status?: boolean
   version?: boolean
   confidence?: boolean
@@ -798,17 +1045,23 @@ export type KnowledgeSourceSelectScalar = {
   updatedAt?: boolean
 }
 
-export type KnowledgeSourceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "ueid" | "entityType" | "name" | "type" | "uri" | "description" | "metadata" | "status" | "version" | "confidence" | "dataQuality" | "deletedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["knowledgeSource"]>
+export type KnowledgeSourceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "ueid" | "entityType" | "name" | "type" | "uri" | "description" | "metadata" | "ownerUeid" | "status" | "version" | "confidence" | "dataQuality" | "deletedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["knowledgeSource"]>
 export type KnowledgeSourceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  owner?: boolean | Prisma.KnowledgeSource$ownerArgs<ExtArgs>
   documents?: boolean | Prisma.KnowledgeSource$documentsArgs<ExtArgs>
   _count?: boolean | Prisma.KnowledgeSourceCountOutputTypeDefaultArgs<ExtArgs>
 }
-export type KnowledgeSourceIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
-export type KnowledgeSourceIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
+export type KnowledgeSourceIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  owner?: boolean | Prisma.KnowledgeSource$ownerArgs<ExtArgs>
+}
+export type KnowledgeSourceIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  owner?: boolean | Prisma.KnowledgeSource$ownerArgs<ExtArgs>
+}
 
 export type $KnowledgeSourcePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "KnowledgeSource"
   objects: {
+    owner: Prisma.$UserPayload<ExtArgs> | null
     documents: Prisma.$KnowledgeDocumentPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -820,6 +1073,7 @@ export type $KnowledgeSourcePayload<ExtArgs extends runtime.Types.Extensions.Int
     uri: string | null
     description: string | null
     metadata: runtime.JsonValue | null
+    ownerUeid: string | null
     status: $Enums.EntityStatus
     version: number
     confidence: runtime.Decimal | null
@@ -1221,6 +1475,7 @@ readonly fields: KnowledgeSourceFieldRefs;
  */
 export interface Prisma__KnowledgeSourceClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  owner<T extends Prisma.KnowledgeSource$ownerArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.KnowledgeSource$ownerArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   documents<T extends Prisma.KnowledgeSource$documentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.KnowledgeSource$documentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$KnowledgeDocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1259,6 +1514,7 @@ export interface KnowledgeSourceFieldRefs {
   readonly uri: Prisma.FieldRef<"KnowledgeSource", 'String'>
   readonly description: Prisma.FieldRef<"KnowledgeSource", 'String'>
   readonly metadata: Prisma.FieldRef<"KnowledgeSource", 'Json'>
+  readonly ownerUeid: Prisma.FieldRef<"KnowledgeSource", 'String'>
   readonly status: Prisma.FieldRef<"KnowledgeSource", 'EntityStatus'>
   readonly version: Prisma.FieldRef<"KnowledgeSource", 'Int'>
   readonly confidence: Prisma.FieldRef<"KnowledgeSource", 'Decimal'>
@@ -1520,6 +1776,10 @@ export type KnowledgeSourceCreateManyAndReturnArgs<ExtArgs extends runtime.Types
    */
   data: Prisma.KnowledgeSourceCreateManyInput | Prisma.KnowledgeSourceCreateManyInput[]
   skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.KnowledgeSourceIncludeCreateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1590,6 +1850,10 @@ export type KnowledgeSourceUpdateManyAndReturnArgs<ExtArgs extends runtime.Types
    * Limit how many KnowledgeSources to update.
    */
   limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.KnowledgeSourceIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1656,6 +1920,25 @@ export type KnowledgeSourceDeleteManyArgs<ExtArgs extends runtime.Types.Extensio
    * Limit how many KnowledgeSources to delete.
    */
   limit?: number
+}
+
+/**
+ * KnowledgeSource.owner
+ */
+export type KnowledgeSource$ownerArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
 }
 
 /**

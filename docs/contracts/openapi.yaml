@@ -1,0 +1,448 @@
+openapi: 3.0.0
+info:
+  title: ASTRA AI API
+  version: '1.0'
+  description: >-
+    Phase 1 contract baseline reconciled against the running backend on
+    2026-11-19. Runtime route discovery is captured in
+    `openapi.runtime-2026-11-19.json`; this file adds the implemented security,
+    ownership, and request-validation policy. Response bodies are wrapped by the
+    global ApiResponseInterceptor as `{ success, data, meta }`; errors use the
+    global exception envelope.
+servers:
+  - url: /api/v1
+security:
+  - astraIdentity: []
+paths:
+  /health:
+    get:
+      operationId: healthReadiness
+      tags: [Health]
+      security: []
+      x-astra-public: true
+      responses:
+        '200': { description: Readiness envelope }
+  /health/live:
+    get:
+      operationId: healthLiveness
+      tags: [Health]
+      security: []
+      x-astra-public: true
+      responses:
+        '200': { description: Liveness envelope }
+  /health/ready:
+    get:
+      operationId: healthReadinessDetails
+      tags: [Health]
+      security: []
+      x-astra-public: true
+      responses:
+        '200': { description: Readiness envelope }
+  /system/metrics:
+    get:
+      operationId: getOperationalMetrics
+      tags: [Observability]
+      security: []
+      x-astra-public: true
+      description: >-
+        Read-only operational request counters. Public by documented policy so
+        local process probes can scrape it without a user identity. Exposes no
+        credentials, request bodies, or user records.
+      responses:
+        '200': { description: Metrics envelope }
+  /conversations:
+    post:
+      operationId: createConversation
+      tags: [Conversation]
+      x-astra-permission: conversation:WRITE
+      x-astra-ownership: ownerUeid is set from the authenticated actor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateConversationDto' }
+      responses:
+        '201': { description: Created conversation }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    get:
+      operationId: listConversations
+      tags: [Conversation]
+      x-astra-permission: conversation:READ
+      x-astra-ownership: returns only conversations owned by the authenticated actor
+      responses:
+        '200': { description: Owner-scoped conversation list }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /conversations/{ueid}:
+    parameters:
+      - { name: ueid, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getConversation
+      tags: [Conversation]
+      x-astra-permission: conversation:READ
+      x-astra-ownership: non-owner requests return 404 to avoid existence disclosure
+      responses:
+        '200': { description: Owner conversation with active messages }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /conversations/{ueid}/messages:
+    parameters:
+      - { name: ueid, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: createMessage
+      tags: [Message]
+      x-astra-permission: conversation:WRITE
+      x-astra-ownership: the parent conversation must be owned by the authenticated actor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateMessageDto' }
+      responses:
+        '201': { description: Created message }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    get:
+      operationId: listMessages
+      tags: [Message]
+      x-astra-permission: conversation:READ
+      x-astra-ownership: the parent conversation must be owned by the authenticated actor
+      responses:
+        '200': { description: Owner-scoped message list }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /knowledge/status:
+    get:
+      operationId: getKnowledgeStatus
+      tags: [Knowledge]
+      x-astra-permission: knowledge:READ
+      responses:
+        '200': { description: Knowledge engine status }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /knowledge/sources:
+    post:
+      operationId: createKnowledgeSource
+      tags: [Knowledge]
+      x-astra-permission: knowledge:WRITE
+      x-astra-ownership: ownerUeid is set from the authenticated actor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateKnowledgeSourceDto' }
+      responses:
+        '201': { description: Created knowledge source }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    get:
+      operationId: listKnowledgeSources
+      tags: [Knowledge]
+      x-astra-permission: knowledge:READ
+      x-astra-ownership: returns only sources owned by the authenticated actor
+      responses:
+        '200': { description: Owner-scoped source list }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /knowledge/sources/{ueid}/documents:
+    parameters:
+      - { name: ueid, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: createKnowledgeDocument
+      tags: [Knowledge]
+      x-astra-permission: knowledge:WRITE
+      x-astra-ownership: the parent source must be owned by the authenticated actor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateKnowledgeDocumentDto' }
+      responses:
+        '201': { description: Created knowledge document }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    get:
+      operationId: listKnowledgeDocuments
+      tags: [Knowledge]
+      x-astra-permission: knowledge:READ
+      x-astra-ownership: the parent source must be owned by the authenticated actor
+      responses:
+        '200': { description: Owner-scoped document list }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /jarvis/turns:
+    post:
+      operationId: submitJarvisTurn
+      tags: [JARVIS]
+      x-astra-permission: jarvis:WRITE
+      x-astra-ownership: conversation creation and message writes are bound to the authenticated actor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SubmitJarvisTurnDto' }
+      responses:
+        '201': { description: Assistant turn accepted or completed }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /jarvis/actions/preview:
+    post:
+      operationId: previewJarvisAction
+      tags: [JARVIS]
+      x-astra-permission: jarvis:WRITE
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PreviewJarvisActionDto' }
+      responses:
+        '201': { description: Action preview }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /jarvis/devices/register:
+    post:
+      operationId: registerJarvisDevice
+      tags: [JARVIS]
+      x-astra-permission: jarvis:WRITE
+      x-astra-ownership: the device is registered to the authenticated actor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RegisterJarvisDeviceDto' }
+      responses:
+        '201': { description: Registered device }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /jarvis/tts:
+    post:
+      operationId: synthesizeSpeech
+      tags: [JARVIS]
+      x-astra-permission: jarvis:WRITE
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SynthesizeSpeechDto' }
+      responses:
+        '200': { description: MP3 audio stream (not JSON-wrapped) }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '503': { description: TTS provider not configured or unavailable }
+  /jarvis/transcriptions:
+    post:
+      operationId: transcribeSpeech
+      tags: [JARVIS]
+      x-astra-permission: jarvis:WRITE
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [audio]
+              properties:
+                audio: { type: string, format: binary }
+                language: { type: string }
+      responses:
+        '200': { description: Transcription envelope }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /automation/tasks:
+    post:
+      operationId: createAutomationTask
+      tags: [Automation]
+      x-astra-permission: automation:AUTOMATE
+      x-astra-ownership: actorUeid is set from the authenticated actor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateAutomationTaskDto' }
+      responses:
+        '201': { description: Task created in PENDING_APPROVAL }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    get:
+      operationId: listAutomationTasks
+      tags: [Automation]
+      x-astra-permission: automation:AUTOMATE
+      x-astra-ownership: returns only tasks requested by the authenticated actor
+      parameters:
+        - { name: status, in: query, required: false, schema: { type: string } }
+      responses:
+        '200': { description: Owner-scoped task list }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /automation/tasks/{ueid}:
+    parameters:
+      - { name: ueid, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getAutomationTask
+      tags: [Automation]
+      x-astra-permission: automation:AUTOMATE
+      x-astra-ownership: non-owner requests are forbidden
+      responses:
+        '200': { description: Task with execution history }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /automation/tasks/{ueid}/approve:
+    parameters:
+      - { name: ueid, in: path, required: true, schema: { type: string } }
+    patch:
+      operationId: approveAutomationTask
+      tags: [Automation]
+      x-astra-permission: automation:AUTOMATE
+      x-astra-ownership: only the requesting actor can approve the task
+      responses:
+        '200': { description: Approval result }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /automation/tasks/{ueid}/reject:
+    parameters:
+      - { name: ueid, in: path, required: true, schema: { type: string } }
+    patch:
+      operationId: rejectAutomationTask
+      tags: [Automation]
+      x-astra-permission: automation:AUTOMATE
+      x-astra-ownership: only the requesting actor can reject the task
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RejectAutomationTaskDto' }
+      responses:
+        '200': { description: Rejection result }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /automation/tasks/{ueid}/cancel:
+    parameters:
+      - { name: ueid, in: path, required: true, schema: { type: string } }
+    delete:
+      operationId: cancelAutomationTask
+      tags: [Automation]
+      x-astra-permission: automation:AUTOMATE
+      x-astra-ownership: only the requesting actor can cancel the task
+      responses:
+        '200': { description: Cancellation result }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+components:
+  securitySchemes:
+    astraIdentity:
+      type: apiKey
+      in: header
+      name: x-astra-user-ueid
+      description: >-
+        Identifies the active local ASTRA user. The header is an identity
+        selector, not by itself proof of an authenticated remote session.
+  responses:
+    BadRequest:
+      description: Validation or malformed request
+    Unauthorized:
+      description: Missing or invalid authenticated identity
+    Forbidden:
+      description: Authenticated actor lacks the required permission or ownership
+    NotFound:
+      description: Resource not found or not visible to the authenticated actor
+    Conflict:
+      description: Task lifecycle transition is not valid in the current state
+  schemas:
+    CreateConversationDto:
+      type: object
+      properties:
+        title: { type: string, minLength: 1, maxLength: 250 }
+    CreateMessageDto:
+      type: object
+      required: [role, content]
+      properties:
+        role: { type: string, enum: [user, assistant, system] }
+        content: { type: string, minLength: 1, maxLength: 10000 }
+    CreateKnowledgeSourceDto:
+      type: object
+      required: [name, type]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 250 }
+        type: { type: string, enum: [FILE, WEB, RESEARCH, MARKET, USER, SYSTEM] }
+        uri: { type: string, maxLength: 2000 }
+        description: { type: string, maxLength: 10000 }
+        metadata: { type: object, additionalProperties: true }
+    CreateKnowledgeDocumentDto:
+      type: object
+      required: [title]
+      properties:
+        title: { type: string, minLength: 1, maxLength: 500 }
+        fileName: { type: string, maxLength: 500 }
+        mimeType: { type: string, maxLength: 150 }
+        fileSize: { type: integer, minimum: 0 }
+        checksum: { type: string, maxLength: 128 }
+        language: { type: string, maxLength: 20 }
+        description: { type: string, maxLength: 10000 }
+        metadata: { type: object, additionalProperties: true }
+    SubmitJarvisTurnDto:
+      type: object
+      required: [message, client]
+      properties:
+        agent: { type: string, enum: [JARVIS, FRIDAY] }
+        conversationUeid: { type: string, minLength: 1, maxLength: 250 }
+        conversationTitle: { type: string, minLength: 1, maxLength: 250 }
+        message: { type: string, minLength: 1, maxLength: 10000 }
+        client: { type: string, enum: [ANDROID, WINDOWS, WEB] }
+    PreviewJarvisActionDto:
+      type: object
+      required: [type, summary]
+      properties:
+        type: { type: string }
+        summary: { type: string, minLength: 1, maxLength: 500 }
+        parameters: { type: object, additionalProperties: true }
+    RegisterJarvisDeviceDto:
+      type: object
+      required: [client, deviceId]
+      properties:
+        client: { type: string, enum: [ANDROID, WINDOWS, WEB] }
+        deviceId: { type: string, minLength: 10, maxLength: 200 }
+        displayName: { type: string, minLength: 1, maxLength: 150 }
+    SynthesizeSpeechDto:
+      type: object
+      required: [text]
+      properties:
+        text: { type: string, minLength: 1, maxLength: 5000 }
+    CreateAutomationTaskDto:
+      type: object
+      required: [actionType, summary]
+      properties:
+        actionType:
+          type: string
+          enum: [OPEN_APPLICATION, CREATE_REMINDER, LOCK_SCREEN, TAKE_SCREENSHOT]
+        summary: { type: string, minLength: 1, maxLength: 500 }
+        parameters: { type: object, additionalProperties: true }
+        targetDeviceUeid: { type: string, maxLength: 100 }
+        scheduledAt: { type: string, description: ISO 8601 date-time }
+        recurring: { type: boolean }
+        cronExpr: { type: string, maxLength: 100, description: Five-field cron expression }
+    RejectAutomationTaskDto:
+      type: object
+      properties:
+        reason: { type: string, maxLength: 500 }

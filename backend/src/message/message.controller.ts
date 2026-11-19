@@ -1,5 +1,7 @@
 import { Body, Controller, Get, Param, Post, Version } from '@nestjs/common';
 
+import { RequirePermission } from '../identity/require-permission.decorator';
+import { RequestActor } from '../identity/decorators/request-actor.decorator';
 import { MessageService } from './message.service';
 import { CreateMessageDto } from './dto/create-message.dto';
 
@@ -9,13 +11,27 @@ export class MessageController {
 
   @Post()
   @Version('1')
-  create(@Param('ueid') ueid: string, @Body() dto: CreateMessageDto) {
-    return this.messageService.create(ueid, dto.role, dto.content);
+  @RequirePermission('conversation', 'WRITE')
+  create(
+    @RequestActor() actorUeid: string,
+    @Param('ueid') ueid: string,
+    @Body() dto: CreateMessageDto,
+  ) {
+    return this.messageService.create(
+      actorUeid,
+      ueid,
+      dto.role,
+      dto.content,
+    );
   }
 
   @Get()
   @Version('1')
-  findAll(@Param('ueid') ueid: string) {
-    return this.messageService.findAll(ueid);
+  @RequirePermission('conversation', 'READ')
+  findAll(
+    @RequestActor() actorUeid: string,
+    @Param('ueid') ueid: string,
+  ) {
+    return this.messageService.findAll(actorUeid, ueid);
   }
 }

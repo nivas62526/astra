@@ -1,0 +1,45 @@
+﻿{
+    "suite":  "phase1-consolidated-readiness",
+    "capturedAt":  "2026-11-19T11:22:29.6374364Z",
+    "baseUrl":  "http://127.0.0.1:3100/api/v1",
+    "backendPid":  34268,
+    "liveness":  {
+                     "status":  "alive",
+                     "service":  "ASTRA AI Backend"
+                 },
+    "readiness":  {
+                      "status":  "ready",
+                      "services":  {
+                                       "postgres":  "up",
+                                       "mongodb":  "up",
+                                       "redis":  "up",
+                                       "qdrant":  "up"
+                                   },
+                      "service":  "ASTRA AI Backend"
+                  },
+    "metricsReachable":  true,
+    "containers":  [
+                       {
+                           "name":  "astra-postgres-1",
+                           "status":  "Up 2 minutes (healthy)",
+                           "ports":  "0.0.0.0:5433-\u003e5432/tcp, [::]:5433-\u003e5432/tcp"
+                       },
+                       {
+                           "name":  "astra-redis-1",
+                           "status":  "Up 2 minutes (healthy)",
+                           "ports":  "0.0.0.0:6379-\u003e6379/tcp, [::]:6379-\u003e6379/tcp"
+                       },
+                       {
+                           "name":  "astra-qdrant-1",
+                           "status":  "Up 2 minutes",
+                           "ports":  "0.0.0.0:6333-6334-\u003e6333-6334/tcp, [::]:6333-6334-\u003e6333-6334/tcp"
+                       },
+                       {
+                           "name":  "astra-mongodb-1",
+                           "status":  "Up 2 minutes (healthy)",
+                           "ports":  "0.0.0.0:27017-\u003e27017/tcp, [::]:27017-\u003e27017/tcp"
+                       }
+                   ],
+    "desktopAgentRegistered":  true,
+    "lockScreenExercised":  false
+}

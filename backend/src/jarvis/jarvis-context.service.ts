@@ -9,8 +9,14 @@ export class JarvisContextService {
 
   constructor(private readonly messageService: MessageService) {}
 
-  async build(conversationUeid: string): Promise<JarvisContextMessage[]> {
-    const messages = await this.messageService.findAll(conversationUeid);
+  async build(
+    actorUeid: string,
+    conversationUeid: string,
+  ): Promise<JarvisContextMessage[]> {
+    const messages = await this.messageService.findAll(
+      actorUeid,
+      conversationUeid,
+    );
 
     return messages.slice(-JarvisContextService.maxMessages).map((message) => ({
       ueid: message.ueid,

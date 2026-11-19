@@ -1,0 +1,179 @@
+{
+  "harness": "phase1-live-acceptance",
+  "startedAt": "2026-11-18T08:55:35.349Z",
+  "finishedAt": "2026-11-18T08:55:39.373Z",
+  "durationMs": 4024,
+  "backend": "http://127.0.0.1:3100/api/v1",
+  "websocket": "ws://127.0.0.1:3100/ws/automation",
+  "actorUeid": "USR-DIVYA-ASTRA-001",
+  "deviceUeid": "JDEV-680ba494-7e95-45c2-ab06-90efe8c76318",
+  "desktopActionsIncluded": true,
+  "lockScreenTested": false,
+  "totals": {
+    "passed": 12,
+    "failed": 0,
+    "total": 12
+  },
+  "results": [
+    {
+      "name": "health endpoint is ready and all services are up",
+      "status": "PASS",
+      "durationMs": 106,
+      "details": {
+        "status": "ready",
+        "services": {
+          "postgres": "up",
+          "mongodb": "up",
+          "redis": "up",
+          "qdrant": "up"
+        }
+      }
+    },
+    {
+      "name": "unauthenticated protected endpoints return 401",
+      "status": "PASS",
+      "durationMs": 51,
+      "details": [
+        {
+          "method": "POST",
+          "route": "/jarvis/turns",
+          "status": 401
+        },
+        {
+          "method": "POST",
+          "route": "/jarvis/tts",
+          "status": 401
+        },
+        {
+          "method": "POST",
+          "route": "/jarvis/actions/preview",
+          "status": 401
+        },
+        {
+          "method": "POST",
+          "route": "/automation/tasks",
+          "status": 401
+        },
+        {
+          "method": "GET",
+          "route": "/automation/tasks",
+          "status": 401
+        },
+        {
+          "method": "POST",
+          "route": "/jarvis/transcriptions",
+          "status": 401
+        }
+      ]
+    },
+    {
+      "name": "unsupported automation actions are rejected",
+      "status": "PASS",
+      "durationMs": 41,
+      "details": [
+        {
+          "actionType": "CUSTOM",
+          "status": 400
+        },
+        {
+          "actionType": "SEND_MESSAGE",
+          "status": 400
+        }
+      ]
+    },
+    {
+      "name": "JARVIS action preview stays non-executing and allowlisted",
+      "status": "PASS",
+      "durationMs": 32,
+      "details": {
+        "invalidStatus": 400,
+        "actionUeid": "JACT-96d0a75d-e418-484c-9dd6-f7bf410f7025",
+        "status": "CONFIRMATION_REQUIRED",
+        "executionAvailable": false
+      }
+    },
+    {
+      "name": "CREATE_REMINDER executes on the real desktop and persists COMPLETED",
+      "status": "PASS",
+      "durationMs": 628,
+      "details": {
+        "taskUeid": "ATASK-73b65960-5db3-4395-b753-92596d42021f",
+        "executionUeid": "AEXEC-f1128f04-3c4d-4f2e-a140-05b8b660aa96",
+        "reminderFile": "C:\\Users\\DIVYAT~1\\AppData\\Local\\Temp\\astra_reminder_1794992135668.txt",
+        "size": 59,
+        "content": "[2026-11-18T09:00:35.583Z] phase1-acceptance-1794992135583\n"
+      }
+    },
+    {
+      "name": "a completed task cannot be approved twice",
+      "status": "PASS",
+      "durationMs": 26,
+      "details": {
+        "taskUeid": "ATASK-73b65960-5db3-4395-b753-92596d42021f",
+        "status": 409
+      }
+    },
+    {
+      "name": "reject terminates a pending task as REJECTED",
+      "status": "PASS",
+      "durationMs": 83,
+      "details": {
+        "taskUeid": "ATASK-2876a29d-d9cb-44bd-81c0-8ee53e14965b",
+        "status": "REJECTED"
+      }
+    },
+    {
+      "name": "cancel terminates a pending task as CANCELLED",
+      "status": "PASS",
+      "durationMs": 96,
+      "details": {
+        "taskUeid": "ATASK-67553fea-6c0f-468f-81ad-8801dd5b867e",
+        "status": "CANCELLED"
+      }
+    },
+    {
+      "name": "an unavailable target device fails honestly",
+      "status": "PASS",
+      "durationMs": 94,
+      "details": {
+        "taskUeid": "ATASK-3a5cc89f-49e5-4a91-b3fb-c7ba9f74f686",
+        "status": "FAILED",
+        "failureReason": "Target device 'JDEV-does-not-exist' is not connected or does not support 'CREATE_REMINDER'."
+      }
+    },
+    {
+      "name": "WebSocket rejects an unknown device, unknown actor, and unregistered report",
+      "status": "PASS",
+      "durationMs": 28,
+      "details": {
+        "unknownDevice": "DEVICE_NOT_FOUND",
+        "unknownActor": "UNAUTHORIZED",
+        "unregisteredReport": "REPORT_REJECTED"
+      }
+    },
+    {
+      "name": "OPEN_APPLICATION launches an allowlisted application on the real desktop",
+      "status": "PASS",
+      "durationMs": 622,
+      "details": {
+        "taskUeid": "ATASK-13e9e0be-2067-4157-b9bc-95ebaa412d34",
+        "executionUeid": "AEXEC-ef6309a3-014e-49b4-96f0-4a52852dcf4c",
+        "launched": "notepad",
+        "processId": 36692
+      }
+    },
+    {
+      "name": "TAKE_SCREENSHOT produces a readable PNG on the real desktop",
+      "status": "PASS",
+      "durationMs": 2214,
+      "details": {
+        "taskUeid": "ATASK-d058d661-6d8c-486e-85a6-38933a10d385",
+        "executionUeid": "AEXEC-21a95c2f-a2eb-4540-ba03-86a907869510",
+        "screenshotPath": "C:\\Users\\DIVYAT~1\\AppData\\Local\\Temp\\astra_screenshot_1794992137215.png",
+        "bytes": 262527,
+        "width": 1536,
+        "height": 960
+      }
+    }
+  ]
+}

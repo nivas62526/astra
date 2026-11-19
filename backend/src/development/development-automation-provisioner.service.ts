@@ -23,6 +23,30 @@ const REQUIRED_PERMISSIONS = [
     action: PermissionAction.AUTOMATE,
     description: 'Submit and receive local desktop automation tasks.',
   },
+  {
+    code: 'conversation:READ',
+    resource: 'conversation',
+    action: PermissionAction.READ,
+    description: 'Read conversations and messages owned by the actor.',
+  },
+  {
+    code: 'conversation:WRITE',
+    resource: 'conversation',
+    action: PermissionAction.WRITE,
+    description: 'Create conversations and messages owned by the actor.',
+  },
+  {
+    code: 'knowledge:READ',
+    resource: 'knowledge',
+    action: PermissionAction.READ,
+    description: 'Read knowledge sources and documents owned by the actor.',
+  },
+  {
+    code: 'knowledge:WRITE',
+    resource: 'knowledge',
+    action: PermissionAction.WRITE,
+    description: 'Create knowledge sources and documents owned by the actor.',
+  },
 ] as const;
 
 export interface DevelopmentAutomationProvisioningInput {
@@ -131,6 +155,10 @@ export class DevelopmentAutomationProvisionerService {
       !this.identityService.hasPermissions(identity, [
         { resource: 'jarvis', action: 'WRITE' },
         { resource: 'automation', action: 'AUTOMATE' },
+        { resource: 'conversation', action: 'READ' },
+        { resource: 'conversation', action: 'WRITE' },
+        { resource: 'knowledge', action: 'READ' },
+        { resource: 'knowledge', action: 'WRITE' },
       ])
     ) {
       throw new Error('Provisioned identity is missing required permissions.');

@@ -68,6 +68,8 @@ model User {
   roles UserRole[]
   jarvisDevices JarvisDevice[]
   automationTasks AutomationTask[]
+  conversations Conversation[]
+  knowledgeSources KnowledgeSource[]
 
   @@index([status])
   @@map("astra_user")
@@ -158,6 +160,7 @@ model Conversation {
   status      EntityStatus @default(CREATED)
   version     Int          @default(1)
   source      String?      @db.VarChar(150)
+  ownerUeid   String?      @db.VarChar(100)
   confidence  Decimal?     @db.Decimal(5, 4)
   dataQuality Decimal?     @db.Decimal(5, 4)
   deletedAt   DateTime?    @db.Timestamptz(6)
@@ -165,11 +168,13 @@ model Conversation {
   createdAt DateTime @default(now()) @db.Timestamptz(6)
   updatedAt DateTime @updatedAt @db.Timestamptz(6)
 
+  owner    User?     @relation(fields: [ownerUeid], references: [ueid], onDelete: SetNull)
   messages Message[]
 
   @@index([status])
   @@index([createdAt])
   @@index([entityType])
+  @@index([ownerUeid])
   @@map("conversation")
 }
 
@@ -253,6 +258,7 @@ model KnowledgeSource {
   uri         String?
   description String?
   metadata    Json?
+  ownerUeid   String?             @db.VarChar(100)
 
   status      EntityStatus @default(CREATED)
   version     Int          @default(1)
@@ -263,11 +269,13 @@ model KnowledgeSource {
   createdAt DateTime @default(now()) @db.Timestamptz(6)
   updatedAt DateTime @updatedAt @db.Timestamptz(6)
 
+  owner     User?             @relation(fields: [ownerUeid], references: [ueid], onDelete: SetNull)
   documents KnowledgeDocument[]
 
   @@index([type])
   @@index([status])
   @@index([createdAt])
+  @@index([ownerUeid])
   @@map("knowledge_source")
 }
 

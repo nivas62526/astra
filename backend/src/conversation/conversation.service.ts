@@ -14,7 +14,7 @@ export class ConversationService {
     private readonly eventBus: EventBusService,
   ) {}
 
-  async create(title?: string, source?: string) {
+  async create(actorUeid: string, title?: string, source?: string) {
     const ueid = this.ueidService.generate('CON');
 
     const conversation = await this.prisma.conversation.create({
@@ -22,6 +22,7 @@ export class ConversationService {
         ueid,
         entityType: 'CONVERSATION',
         title: title ?? null,
+        ownerUeid: actorUeid,
         ...(source ? { source } : {}),
         status: 'ACTIVE',
         version: 1,
@@ -42,9 +43,10 @@ export class ConversationService {
     return conversation;
   }
 
-  async findAll() {
+  async findAll(actorUeid: string) {
     return this.prisma.conversation.findMany({
       where: {
+        ownerUeid: actorUeid,
         status: {
           not: 'SOFT_DELETED',
         },
@@ -55,7 +57,7 @@ export class ConversationService {
     });
   }
 
-  async findByUeid(ueid: string) {
+  async findByUeid(actorUeid: string, ueid: string) {
     const conversation = await this.prisma.conversation.findUnique({
       where: {
         ueid,
@@ -74,7 +76,11 @@ export class ConversationService {
       },
     });
 
-    if (!conversation || conversation.status === 'SOFT_DELETED') {
+    if (
+      !conversation ||
+      conversation.status === 'SOFT_DELETED' ||
+      conversation.ownerUeid !== actorUeid
+    ) {
       throw new NotFoundException(`Conversation ${ueid} not found`);
     }
 

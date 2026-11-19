@@ -263,6 +263,8 @@ export type UserWhereInput = {
   roles?: Prisma.UserRoleListRelationFilter
   jarvisDevices?: Prisma.JarvisDeviceListRelationFilter
   automationTasks?: Prisma.AutomationTaskListRelationFilter
+  conversations?: Prisma.ConversationListRelationFilter
+  knowledgeSources?: Prisma.KnowledgeSourceListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -280,6 +282,8 @@ export type UserOrderByWithRelationInput = {
   roles?: Prisma.UserRoleOrderByRelationAggregateInput
   jarvisDevices?: Prisma.JarvisDeviceOrderByRelationAggregateInput
   automationTasks?: Prisma.AutomationTaskOrderByRelationAggregateInput
+  conversations?: Prisma.ConversationOrderByRelationAggregateInput
+  knowledgeSources?: Prisma.KnowledgeSourceOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -300,6 +304,8 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   roles?: Prisma.UserRoleListRelationFilter
   jarvisDevices?: Prisma.JarvisDeviceListRelationFilter
   automationTasks?: Prisma.AutomationTaskListRelationFilter
+  conversations?: Prisma.ConversationListRelationFilter
+  knowledgeSources?: Prisma.KnowledgeSourceListRelationFilter
 }, "id" | "ueid" | "username">
 
 export type UserOrderByWithAggregationInput = {
@@ -353,6 +359,8 @@ export type UserCreateInput = {
   roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
   jarvisDevices?: Prisma.JarvisDeviceCreateNestedManyWithoutUserInput
   automationTasks?: Prisma.AutomationTaskCreateNestedManyWithoutUserInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutOwnerInput
+  knowledgeSources?: Prisma.KnowledgeSourceCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -370,6 +378,8 @@ export type UserUncheckedCreateInput = {
   roles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
   jarvisDevices?: Prisma.JarvisDeviceUncheckedCreateNestedManyWithoutUserInput
   automationTasks?: Prisma.AutomationTaskUncheckedCreateNestedManyWithoutUserInput
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOwnerInput
+  knowledgeSources?: Prisma.KnowledgeSourceUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUpdateInput = {
@@ -387,6 +397,8 @@ export type UserUpdateInput = {
   roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
   jarvisDevices?: Prisma.JarvisDeviceUpdateManyWithoutUserNestedInput
   automationTasks?: Prisma.AutomationTaskUpdateManyWithoutUserNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutOwnerNestedInput
+  knowledgeSources?: Prisma.KnowledgeSourceUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -404,6 +416,8 @@ export type UserUncheckedUpdateInput = {
   roles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
   jarvisDevices?: Prisma.JarvisDeviceUncheckedUpdateManyWithoutUserNestedInput
   automationTasks?: Prisma.AutomationTaskUncheckedUpdateManyWithoutUserNestedInput
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOwnerNestedInput
+  knowledgeSources?: Prisma.KnowledgeSourceUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -501,6 +515,11 @@ export type UserScalarRelationFilter = {
   isNot?: Prisma.UserWhereInput
 }
 
+export type UserNullableScalarRelationFilter = {
+  is?: Prisma.UserWhereInput | null
+  isNot?: Prisma.UserWhereInput | null
+}
+
 export type StringFieldUpdateOperationsInput = {
   set?: string
 }
@@ -553,6 +572,38 @@ export type UserUpdateOneRequiredWithoutRolesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutRolesInput, Prisma.UserUpdateWithoutRolesInput>, Prisma.UserUncheckedUpdateWithoutRolesInput>
 }
 
+export type UserCreateNestedOneWithoutConversationsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutConversationsInput, Prisma.UserUncheckedCreateWithoutConversationsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutConversationsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutConversationsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutConversationsInput, Prisma.UserUncheckedCreateWithoutConversationsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutConversationsInput
+  upsert?: Prisma.UserUpsertWithoutConversationsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutConversationsInput, Prisma.UserUpdateWithoutConversationsInput>, Prisma.UserUncheckedUpdateWithoutConversationsInput>
+}
+
+export type UserCreateNestedOneWithoutKnowledgeSourcesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutKnowledgeSourcesInput, Prisma.UserUncheckedCreateWithoutKnowledgeSourcesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutKnowledgeSourcesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutKnowledgeSourcesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutKnowledgeSourcesInput, Prisma.UserUncheckedCreateWithoutKnowledgeSourcesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutKnowledgeSourcesInput
+  upsert?: Prisma.UserUpsertWithoutKnowledgeSourcesInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutKnowledgeSourcesInput, Prisma.UserUpdateWithoutKnowledgeSourcesInput>, Prisma.UserUncheckedUpdateWithoutKnowledgeSourcesInput>
+}
+
 export type UserCreateNestedOneWithoutAutomationTasksInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutAutomationTasksInput, Prisma.UserUncheckedCreateWithoutAutomationTasksInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutAutomationTasksInput
@@ -581,6 +632,8 @@ export type UserCreateWithoutJarvisDevicesInput = {
   updatedAt?: Date | string
   roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
   automationTasks?: Prisma.AutomationTaskCreateNestedManyWithoutUserInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutOwnerInput
+  knowledgeSources?: Prisma.KnowledgeSourceCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutJarvisDevicesInput = {
@@ -597,6 +650,8 @@ export type UserUncheckedCreateWithoutJarvisDevicesInput = {
   updatedAt?: Date | string
   roles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
   automationTasks?: Prisma.AutomationTaskUncheckedCreateNestedManyWithoutUserInput
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOwnerInput
+  knowledgeSources?: Prisma.KnowledgeSourceUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutJarvisDevicesInput = {
@@ -629,6 +684,8 @@ export type UserUpdateWithoutJarvisDevicesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
   automationTasks?: Prisma.AutomationTaskUpdateManyWithoutUserNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutOwnerNestedInput
+  knowledgeSources?: Prisma.KnowledgeSourceUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutJarvisDevicesInput = {
@@ -645,6 +702,8 @@ export type UserUncheckedUpdateWithoutJarvisDevicesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   roles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
   automationTasks?: Prisma.AutomationTaskUncheckedUpdateManyWithoutUserNestedInput
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOwnerNestedInput
+  knowledgeSources?: Prisma.KnowledgeSourceUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutRolesInput = {
@@ -661,6 +720,8 @@ export type UserCreateWithoutRolesInput = {
   updatedAt?: Date | string
   jarvisDevices?: Prisma.JarvisDeviceCreateNestedManyWithoutUserInput
   automationTasks?: Prisma.AutomationTaskCreateNestedManyWithoutUserInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutOwnerInput
+  knowledgeSources?: Prisma.KnowledgeSourceCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutRolesInput = {
@@ -677,6 +738,8 @@ export type UserUncheckedCreateWithoutRolesInput = {
   updatedAt?: Date | string
   jarvisDevices?: Prisma.JarvisDeviceUncheckedCreateNestedManyWithoutUserInput
   automationTasks?: Prisma.AutomationTaskUncheckedCreateNestedManyWithoutUserInput
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOwnerInput
+  knowledgeSources?: Prisma.KnowledgeSourceUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutRolesInput = {
@@ -709,6 +772,8 @@ export type UserUpdateWithoutRolesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   jarvisDevices?: Prisma.JarvisDeviceUpdateManyWithoutUserNestedInput
   automationTasks?: Prisma.AutomationTaskUpdateManyWithoutUserNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutOwnerNestedInput
+  knowledgeSources?: Prisma.KnowledgeSourceUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRolesInput = {
@@ -725,6 +790,184 @@ export type UserUncheckedUpdateWithoutRolesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   jarvisDevices?: Prisma.JarvisDeviceUncheckedUpdateManyWithoutUserNestedInput
   automationTasks?: Prisma.AutomationTaskUncheckedUpdateManyWithoutUserNestedInput
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOwnerNestedInput
+  knowledgeSources?: Prisma.KnowledgeSourceUncheckedUpdateManyWithoutOwnerNestedInput
+}
+
+export type UserCreateWithoutConversationsInput = {
+  id?: string
+  ueid: string
+  entityType?: string
+  username: string
+  displayName: string
+  status?: $Enums.UserStatus
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  version?: number
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
+  jarvisDevices?: Prisma.JarvisDeviceCreateNestedManyWithoutUserInput
+  automationTasks?: Prisma.AutomationTaskCreateNestedManyWithoutUserInput
+  knowledgeSources?: Prisma.KnowledgeSourceCreateNestedManyWithoutOwnerInput
+}
+
+export type UserUncheckedCreateWithoutConversationsInput = {
+  id?: string
+  ueid: string
+  entityType?: string
+  username: string
+  displayName: string
+  status?: $Enums.UserStatus
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  version?: number
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  roles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
+  jarvisDevices?: Prisma.JarvisDeviceUncheckedCreateNestedManyWithoutUserInput
+  automationTasks?: Prisma.AutomationTaskUncheckedCreateNestedManyWithoutUserInput
+  knowledgeSources?: Prisma.KnowledgeSourceUncheckedCreateNestedManyWithoutOwnerInput
+}
+
+export type UserCreateOrConnectWithoutConversationsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutConversationsInput, Prisma.UserUncheckedCreateWithoutConversationsInput>
+}
+
+export type UserUpsertWithoutConversationsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutConversationsInput, Prisma.UserUncheckedUpdateWithoutConversationsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutConversationsInput, Prisma.UserUncheckedCreateWithoutConversationsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutConversationsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutConversationsInput, Prisma.UserUncheckedUpdateWithoutConversationsInput>
+}
+
+export type UserUpdateWithoutConversationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  ueid?: Prisma.StringFieldUpdateOperationsInput | string
+  entityType?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
+  jarvisDevices?: Prisma.JarvisDeviceUpdateManyWithoutUserNestedInput
+  automationTasks?: Prisma.AutomationTaskUpdateManyWithoutUserNestedInput
+  knowledgeSources?: Prisma.KnowledgeSourceUpdateManyWithoutOwnerNestedInput
+}
+
+export type UserUncheckedUpdateWithoutConversationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  ueid?: Prisma.StringFieldUpdateOperationsInput | string
+  entityType?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  roles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
+  jarvisDevices?: Prisma.JarvisDeviceUncheckedUpdateManyWithoutUserNestedInput
+  automationTasks?: Prisma.AutomationTaskUncheckedUpdateManyWithoutUserNestedInput
+  knowledgeSources?: Prisma.KnowledgeSourceUncheckedUpdateManyWithoutOwnerNestedInput
+}
+
+export type UserCreateWithoutKnowledgeSourcesInput = {
+  id?: string
+  ueid: string
+  entityType?: string
+  username: string
+  displayName: string
+  status?: $Enums.UserStatus
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  version?: number
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
+  jarvisDevices?: Prisma.JarvisDeviceCreateNestedManyWithoutUserInput
+  automationTasks?: Prisma.AutomationTaskCreateNestedManyWithoutUserInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutOwnerInput
+}
+
+export type UserUncheckedCreateWithoutKnowledgeSourcesInput = {
+  id?: string
+  ueid: string
+  entityType?: string
+  username: string
+  displayName: string
+  status?: $Enums.UserStatus
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  version?: number
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  roles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
+  jarvisDevices?: Prisma.JarvisDeviceUncheckedCreateNestedManyWithoutUserInput
+  automationTasks?: Prisma.AutomationTaskUncheckedCreateNestedManyWithoutUserInput
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOwnerInput
+}
+
+export type UserCreateOrConnectWithoutKnowledgeSourcesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutKnowledgeSourcesInput, Prisma.UserUncheckedCreateWithoutKnowledgeSourcesInput>
+}
+
+export type UserUpsertWithoutKnowledgeSourcesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutKnowledgeSourcesInput, Prisma.UserUncheckedUpdateWithoutKnowledgeSourcesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutKnowledgeSourcesInput, Prisma.UserUncheckedCreateWithoutKnowledgeSourcesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutKnowledgeSourcesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutKnowledgeSourcesInput, Prisma.UserUncheckedUpdateWithoutKnowledgeSourcesInput>
+}
+
+export type UserUpdateWithoutKnowledgeSourcesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  ueid?: Prisma.StringFieldUpdateOperationsInput | string
+  entityType?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
+  jarvisDevices?: Prisma.JarvisDeviceUpdateManyWithoutUserNestedInput
+  automationTasks?: Prisma.AutomationTaskUpdateManyWithoutUserNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutOwnerNestedInput
+}
+
+export type UserUncheckedUpdateWithoutKnowledgeSourcesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  ueid?: Prisma.StringFieldUpdateOperationsInput | string
+  entityType?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  roles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
+  jarvisDevices?: Prisma.JarvisDeviceUncheckedUpdateManyWithoutUserNestedInput
+  automationTasks?: Prisma.AutomationTaskUncheckedUpdateManyWithoutUserNestedInput
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutAutomationTasksInput = {
@@ -741,6 +984,8 @@ export type UserCreateWithoutAutomationTasksInput = {
   updatedAt?: Date | string
   roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
   jarvisDevices?: Prisma.JarvisDeviceCreateNestedManyWithoutUserInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutOwnerInput
+  knowledgeSources?: Prisma.KnowledgeSourceCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutAutomationTasksInput = {
@@ -757,6 +1002,8 @@ export type UserUncheckedCreateWithoutAutomationTasksInput = {
   updatedAt?: Date | string
   roles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
   jarvisDevices?: Prisma.JarvisDeviceUncheckedCreateNestedManyWithoutUserInput
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOwnerInput
+  knowledgeSources?: Prisma.KnowledgeSourceUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutAutomationTasksInput = {
@@ -789,6 +1036,8 @@ export type UserUpdateWithoutAutomationTasksInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
   jarvisDevices?: Prisma.JarvisDeviceUpdateManyWithoutUserNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutOwnerNestedInput
+  knowledgeSources?: Prisma.KnowledgeSourceUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAutomationTasksInput = {
@@ -805,6 +1054,8 @@ export type UserUncheckedUpdateWithoutAutomationTasksInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   roles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
   jarvisDevices?: Prisma.JarvisDeviceUncheckedUpdateManyWithoutUserNestedInput
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOwnerNestedInput
+  knowledgeSources?: Prisma.KnowledgeSourceUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 
@@ -816,12 +1067,16 @@ export type UserCountOutputType = {
   roles: number
   jarvisDevices: number
   automationTasks: number
+  conversations: number
+  knowledgeSources: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   roles?: boolean | UserCountOutputTypeCountRolesArgs
   jarvisDevices?: boolean | UserCountOutputTypeCountJarvisDevicesArgs
   automationTasks?: boolean | UserCountOutputTypeCountAutomationTasksArgs
+  conversations?: boolean | UserCountOutputTypeCountConversationsArgs
+  knowledgeSources?: boolean | UserCountOutputTypeCountKnowledgeSourcesArgs
 }
 
 /**
@@ -855,6 +1110,20 @@ export type UserCountOutputTypeCountAutomationTasksArgs<ExtArgs extends runtime.
   where?: Prisma.AutomationTaskWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountConversationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ConversationWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountKnowledgeSourcesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.KnowledgeSourceWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -871,6 +1140,8 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   roles?: boolean | Prisma.User$rolesArgs<ExtArgs>
   jarvisDevices?: boolean | Prisma.User$jarvisDevicesArgs<ExtArgs>
   automationTasks?: boolean | Prisma.User$automationTasksArgs<ExtArgs>
+  conversations?: boolean | Prisma.User$conversationsArgs<ExtArgs>
+  knowledgeSources?: boolean | Prisma.User$knowledgeSourcesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -921,6 +1192,8 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   roles?: boolean | Prisma.User$rolesArgs<ExtArgs>
   jarvisDevices?: boolean | Prisma.User$jarvisDevicesArgs<ExtArgs>
   automationTasks?: boolean | Prisma.User$automationTasksArgs<ExtArgs>
+  conversations?: boolean | Prisma.User$conversationsArgs<ExtArgs>
+  knowledgeSources?: boolean | Prisma.User$knowledgeSourcesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -932,6 +1205,8 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     roles: Prisma.$UserRolePayload<ExtArgs>[]
     jarvisDevices: Prisma.$JarvisDevicePayload<ExtArgs>[]
     automationTasks: Prisma.$AutomationTaskPayload<ExtArgs>[]
+    conversations: Prisma.$ConversationPayload<ExtArgs>[]
+    knowledgeSources: Prisma.$KnowledgeSourcePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1342,6 +1617,8 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   roles<T extends Prisma.User$rolesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$rolesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserRolePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   jarvisDevices<T extends Prisma.User$jarvisDevicesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$jarvisDevicesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$JarvisDevicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   automationTasks<T extends Prisma.User$automationTasksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$automationTasksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AutomationTaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  conversations<T extends Prisma.User$conversationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$conversationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ConversationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  knowledgeSources<T extends Prisma.User$knowledgeSourcesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$knowledgeSourcesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$KnowledgeSourcePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1844,6 +2121,54 @@ export type User$automationTasksArgs<ExtArgs extends runtime.Types.Extensions.In
   take?: number
   skip?: number
   distinct?: Prisma.AutomationTaskScalarFieldEnum | Prisma.AutomationTaskScalarFieldEnum[]
+}
+
+/**
+ * User.conversations
+ */
+export type User$conversationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Conversation
+   */
+  select?: Prisma.ConversationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Conversation
+   */
+  omit?: Prisma.ConversationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ConversationInclude<ExtArgs> | null
+  where?: Prisma.ConversationWhereInput
+  orderBy?: Prisma.ConversationOrderByWithRelationInput | Prisma.ConversationOrderByWithRelationInput[]
+  cursor?: Prisma.ConversationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ConversationScalarFieldEnum | Prisma.ConversationScalarFieldEnum[]
+}
+
+/**
+ * User.knowledgeSources
+ */
+export type User$knowledgeSourcesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the KnowledgeSource
+   */
+  select?: Prisma.KnowledgeSourceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the KnowledgeSource
+   */
+  omit?: Prisma.KnowledgeSourceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.KnowledgeSourceInclude<ExtArgs> | null
+  where?: Prisma.KnowledgeSourceWhereInput
+  orderBy?: Prisma.KnowledgeSourceOrderByWithRelationInput | Prisma.KnowledgeSourceOrderByWithRelationInput[]
+  cursor?: Prisma.KnowledgeSourceWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.KnowledgeSourceScalarFieldEnum | Prisma.KnowledgeSourceScalarFieldEnum[]
 }
 
 /**

@@ -18,10 +18,7 @@ describe('DevelopmentAutomationProvisionerService', () => {
     const transaction = {
       role: { upsert: jest.fn().mockResolvedValue({ id: 'role-id' }) },
       permission: {
-        upsert: jest
-          .fn()
-          .mockResolvedValueOnce({ id: 'jarvis-permission-id' })
-          .mockResolvedValueOnce({ id: 'automation-permission-id' }),
+        upsert: jest.fn().mockResolvedValue({ id: 'permission-id' }),
       },
       rolePermission: { upsert: jest.fn().mockResolvedValue({}) },
       user: {
@@ -36,7 +33,16 @@ describe('DevelopmentAutomationProvisionerService', () => {
       $transaction: jest.fn((callback) => callback(transaction)),
     };
     const identity = {
-      resolveActiveIdentity: jest.fn().mockResolvedValue({ permissions: ['jarvis:WRITE', 'automation:AUTOMATE'] }),
+      resolveActiveIdentity: jest.fn().mockResolvedValue({
+        permissions: [
+          'jarvis:WRITE',
+          'automation:AUTOMATE',
+          'conversation:READ',
+          'conversation:WRITE',
+          'knowledge:READ',
+          'knowledge:WRITE',
+        ],
+      }),
       hasPermissions: jest.fn().mockReturnValue(true),
     };
     const device = {
@@ -62,7 +68,7 @@ describe('DevelopmentAutomationProvisionerService', () => {
       deviceUeid: 'JDEV-development',
     });
 
-    expect(transaction.permission.upsert).toHaveBeenCalledTimes(2);
+    expect(transaction.permission.upsert).toHaveBeenCalledTimes(6);
     expect(transaction.user.upsert).toHaveBeenCalledWith(
       expect.objectContaining({ where: { username: input.username } }),
     );

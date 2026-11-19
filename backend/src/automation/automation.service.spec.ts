@@ -237,7 +237,7 @@ describe('AutomationTaskService', () => {
       });
       mockExecutor.execute.mockResolvedValue({ success: true });
       mockPrisma.automationTaskExecution.update.mockResolvedValue({});
-      await service.approve('ATASK-001', 'USR-approver');
+      await service.approve('ATASK-001', 'USR-abc');
       expect(mockAudit.record).toHaveBeenCalledWith(
         expect.objectContaining({ action: 'AUTOMATION_TASK_APPROVED' }),
       );
@@ -256,7 +256,7 @@ describe('AutomationTaskService', () => {
       mockPrisma.automationTask.update.mockResolvedValue(
         makeTask({ status: 'REJECTED', rejectReason: 'Not safe' }),
       );
-      const result = await service.reject('ATASK-001', 'USR-approver', {
+      const result = await service.reject('ATASK-001', 'USR-abc', {
         reason: 'Not safe',
       });
       expect(result.status).toBe('REJECTED');
@@ -276,7 +276,7 @@ describe('AutomationTaskService', () => {
       mockPrisma.automationTask.findUnique.mockResolvedValue(
         makeTask({ status: 'APPROVED' }),
       );
-      await expect(service.approve('ATASK-001', 'USR-x')).rejects.toThrow(
+      await expect(service.approve('ATASK-001', 'USR-abc')).rejects.toThrow(
         ConflictException,
       );
       expect(mockExecutor.execute).not.toHaveBeenCalled();
@@ -286,7 +286,7 @@ describe('AutomationTaskService', () => {
         makeTask({ status: 'APPROVED' }),
       );
       await expect(
-        service.reject('ATASK-001', 'USR-x', { reason: 'late' }),
+        service.reject('ATASK-001', 'USR-abc', { reason: 'late' }),
       ).rejects.toThrow(ConflictException);
     });
     it('A12a — cancel COMPLETED → ConflictException', async () => {
@@ -325,7 +325,7 @@ describe('AutomationTaskService', () => {
       mockPrisma.automationTask.findUnique.mockResolvedValue(
         makeTask({ status: 'CANCELLED' }),
       );
-      await expect(service.approve('ATASK-001', 'USR-x')).rejects.toThrow(
+      await expect(service.approve('ATASK-001', 'USR-abc')).rejects.toThrow(
         ConflictException,
       );
     });
@@ -333,7 +333,7 @@ describe('AutomationTaskService', () => {
       mockPrisma.automationTask.findUnique.mockResolvedValue(
         makeTask({ status: 'FAILED' }),
       );
-      await expect(service.approve('ATASK-001', 'USR-x')).rejects.toThrow(
+      await expect(service.approve('ATASK-001', 'USR-abc')).rejects.toThrow(
         ConflictException,
       );
     });
@@ -527,7 +527,7 @@ describe('AutomationTaskService', () => {
       mockPrisma.automationTask.update.mockResolvedValue(
         makeTask({ status: 'APPROVED', scheduledAt: future }),
       );
-      await service.approve('ATASK-001', 'USR-approver');
+      await service.approve('ATASK-001', 'USR-abc');
       expect(mockExecutor.execute).not.toHaveBeenCalled();
     });
     it('past scheduledAt → approve DOES immediately execute', async () => {
@@ -544,7 +544,7 @@ describe('AutomationTaskService', () => {
       });
       mockExecutor.execute.mockResolvedValue({ success: true });
       mockPrisma.automationTaskExecution.update.mockResolvedValue({});
-      await service.approve('ATASK-001', 'USR-approver');
+      await service.approve('ATASK-001', 'USR-abc');
       expect(mockExecutor.execute).toHaveBeenCalled();
     });
   });
@@ -586,6 +586,27 @@ describe('AutomationTaskService', () => {
         service.findByUeid('ATASK-001', 'USR-intruder'),
       ).rejects.toThrow(ForbiddenException);
     });
+
+    it('approve: non-owner → ForbiddenException and no state change', async () => {
+      mockPrisma.automationTask.findUnique.mockResolvedValue(
+        makeTask({ actorUeid: 'USR-owner' }),
+      );
+      await expect(
+        service.approve('ATASK-001', 'USR-intruder'),
+      ).rejects.toThrow(ForbiddenException);
+      expect(mockPrisma.automationTask.update).not.toHaveBeenCalled();
+      expect(mockExecutor.execute).not.toHaveBeenCalled();
+    });
+
+    it('reject: non-owner → ForbiddenException and no state change', async () => {
+      mockPrisma.automationTask.findUnique.mockResolvedValue(
+        makeTask({ actorUeid: 'USR-owner' }),
+      );
+      await expect(
+        service.reject('ATASK-001', 'USR-intruder', { reason: 'not mine' }),
+      ).rejects.toThrow(ForbiddenException);
+      expect(mockPrisma.automationTask.update).not.toHaveBeenCalled();
+    });
   });
 
   // A21 — Concurrency guard
@@ -595,7 +616,7 @@ describe('AutomationTaskService', () => {
         makeTask({ status: 'APPROVED' }),
       );
       await expect(
-        service.approve('ATASK-001', 'USR-approver'),
+        service.approve('ATASK-001', 'USR-abc'),
       ).rejects.toThrow(ConflictException);
       expect(mockPrisma.automationTask.update).not.toHaveBeenCalled();
     });

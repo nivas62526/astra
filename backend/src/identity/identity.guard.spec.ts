@@ -1,4 +1,4 @@
-import { ExecutionContext } from '@nestjs/common';
+import { ExecutionContext, UnauthorizedException } from '@nestjs/common';
 import { RequestContextService } from '../common/request-context/request-context.service';
 import { IdentityService } from './identity.service';
 import { IdentityGuard, IdentityRequest } from './identity.guard';
@@ -7,6 +7,7 @@ describe('IdentityGuard', () => {
   let guard: IdentityGuard;
   let identityService: any;
   let requestContext: any;
+  let reflector: any;
 
   beforeEach(() => {
     identityService = {
@@ -17,17 +18,28 @@ describe('IdentityGuard', () => {
       setActor: jest.fn(),
     };
 
-    guard = new IdentityGuard(identityService, requestContext);
+    reflector = {
+      getAllAndOverride: jest.fn().mockReturnValue(false),
+    };
+
+    guard = new IdentityGuard(identityService, requestContext, reflector);
   });
 
-  const createContext = (request: IdentityRequest): ExecutionContext =>
+  const createContext = (
+    request: Partial<IdentityRequest>,
+    type: string = 'http',
+  ): ExecutionContext =>
     ({
+      getType: () => type,
       switchToHttp: () => ({
         getRequest: () => request,
       }),
-    }) as ExecutionContext;
+      getHandler: () => undefined,
+      getClass: () => undefined,
+    }) as unknown as ExecutionContext;
 
-  it('allows requests without an ASTRA identity header', async () => {
+  it('allows an explicitly public route without an identity header', async () => {
+    reflector.getAllAndOverride.mockReturnValue(true);
     const request = {
       header: jest.fn().mockReturnValue(undefined),
     } as unknown as IdentityRequest;
@@ -36,6 +48,28 @@ describe('IdentityGuard', () => {
 
     expect(identityService.resolveActiveIdentity).not.toHaveBeenCalled();
     expect(requestContext.setActor).not.toHaveBeenCalled();
+  });
+
+  it('denies a protected route when the identity header is missing', async () => {
+    const request = {
+      header: jest.fn().mockReturnValue(undefined),
+    } as unknown as IdentityRequest;
+
+    await expect(guard.canActivate(createContext(request))).rejects.toBeInstanceOf(
+      UnauthorizedException,
+    );
+
+    expect(identityService.resolveActiveIdentity).not.toHaveBeenCalled();
+  });
+
+  it('does not read HTTP headers from a non-HTTP context', async () => {
+    const request = {} as IdentityRequest;
+
+    await expect(
+      guard.canActivate(createContext(request, 'ws')),
+    ).resolves.toBe(true);
+
+    expect(identityService.resolveActiveIdentity).not.toHaveBeenCalled();
   });
 
   it('resolves and attaches an active identity', async () => {

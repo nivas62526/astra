@@ -27,12 +27,16 @@ export class JarvisService {
     private readonly responseRouter: AssistantResponseRouter,
   ) {}
 
-  async submitTurn(input: JarvisTurnInput) {
+  async submitTurn(actorUeid: string, input: JarvisTurnInput) {
     const agent = input.agent ?? DEFAULT_ASTRA_AGENT;
     const conversationSource = `ASTRA_AGENT:${agent}`;
     const conversation = input.conversationUeid
-      ? await this.conversationService.findByUeid(input.conversationUeid)
+      ? await this.conversationService.findByUeid(
+          actorUeid,
+          input.conversationUeid,
+        )
       : await this.conversationService.create(
+          actorUeid,
           input.conversationTitle,
           conversationSource,
         );
@@ -40,6 +44,7 @@ export class JarvisService {
     this.assertConversationAgent(conversation.source, agent);
 
     const userMessage = await this.messageService.create(
+      actorUeid,
       conversation.ueid,
       'user',
       input.message,
@@ -71,12 +76,13 @@ export class JarvisService {
       conversationUeid: conversation.ueid,
       client: input.client,
       message: input.message,
-      context: await this.contextService.build(conversation.ueid),
+      context: await this.contextService.build(actorUeid, conversation.ueid),
       persona: this.personaService.getPersona(agent),
     });
 
     if (providerResult.status === 'COMPLETED') {
       const assistantMessage = await this.messageService.create(
+        actorUeid,
         conversation.ueid,
         'assistant',
         providerResult.content,

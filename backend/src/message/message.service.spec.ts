@@ -43,10 +43,11 @@ describe('MessageService', () => {
   });
 
   describe('create', () => {
-    it('creates a message for an active conversation', async () => {
+    it('creates a message for an actor-owned active conversation', async () => {
       const conversation = {
         id: 10,
         ueid: 'CON-001',
+        ownerUeid: 'USR-001',
         status: 'ACTIVE',
       };
 
@@ -66,7 +67,7 @@ describe('MessageService', () => {
       prisma.message.create.mockResolvedValue(message);
 
       await expect(
-        service.create('CON-001', 'user', 'Hello ASTRA'),
+        service.create('USR-001', 'CON-001', 'user', 'Hello ASTRA'),
       ).resolves.toEqual(message);
 
       expect(prisma.conversation.findUnique).toHaveBeenCalledWith({
@@ -107,11 +108,27 @@ describe('MessageService', () => {
       );
     });
 
+    it('rejects a message for another actor’s conversation', async () => {
+      prisma.conversation.findUnique.mockResolvedValue({
+        id: 10,
+        ueid: 'CON-001',
+        ownerUeid: 'USR-002',
+        status: 'ACTIVE',
+      });
+
+      await expect(
+        service.create('USR-001', 'CON-001', 'user', 'Hello'),
+      ).rejects.toBeInstanceOf(NotFoundException);
+
+      expect(ueidService.generate).not.toHaveBeenCalled();
+      expect(prisma.message.create).not.toHaveBeenCalled();
+    });
+
     it('rejects a message for a missing conversation', async () => {
       prisma.conversation.findUnique.mockResolvedValue(null);
 
       await expect(
-        service.create('CON-404', 'user', 'Hello'),
+        service.create('USR-001', 'CON-404', 'user', 'Hello'),
       ).rejects.toBeInstanceOf(NotFoundException);
 
       expect(ueidService.generate).not.toHaveBeenCalled();
@@ -122,11 +139,12 @@ describe('MessageService', () => {
       prisma.conversation.findUnique.mockResolvedValue({
         id: 10,
         ueid: 'CON-001',
+        ownerUeid: 'USR-001',
         status: 'SOFT_DELETED',
       });
 
       await expect(
-        service.create('CON-001', 'user', 'Hello'),
+        service.create('USR-001', 'CON-001', 'user', 'Hello'),
       ).rejects.toBeInstanceOf(NotFoundException);
 
       expect(ueidService.generate).not.toHaveBeenCalled();
@@ -139,6 +157,7 @@ describe('MessageService', () => {
       const conversation = {
         id: 10,
         ueid: 'CON-001',
+        ownerUeid: 'USR-001',
         status: 'ACTIVE',
       };
 
@@ -158,7 +177,9 @@ describe('MessageService', () => {
       prisma.conversation.findUnique.mockResolvedValue(conversation);
       prisma.message.findMany.mockResolvedValue(messages);
 
-      await expect(service.findAll('CON-001')).resolves.toEqual(messages);
+      await expect(
+        service.findAll('USR-001', 'CON-001'),
+      ).resolves.toEqual(messages);
 
       expect(prisma.message.findMany).toHaveBeenCalledWith({
         where: {
@@ -173,12 +194,27 @@ describe('MessageService', () => {
       });
     });
 
+    it('rejects reading another actor’s conversation messages', async () => {
+      prisma.conversation.findUnique.mockResolvedValue({
+        id: 10,
+        ueid: 'CON-001',
+        ownerUeid: 'USR-002',
+        status: 'ACTIVE',
+      });
+
+      await expect(
+        service.findAll('USR-001', 'CON-001'),
+      ).rejects.toBeInstanceOf(NotFoundException);
+
+      expect(prisma.message.findMany).not.toHaveBeenCalled();
+    });
+
     it('rejects reading messages from a missing conversation', async () => {
       prisma.conversation.findUnique.mockResolvedValue(null);
 
-      await expect(service.findAll('CON-404')).rejects.toBeInstanceOf(
-        NotFoundException,
-      );
+      await expect(
+        service.findAll('USR-001', 'CON-404'),
+      ).rejects.toBeInstanceOf(NotFoundException);
 
       expect(prisma.message.findMany).not.toHaveBeenCalled();
     });
@@ -187,12 +223,13 @@ describe('MessageService', () => {
       prisma.conversation.findUnique.mockResolvedValue({
         id: 10,
         ueid: 'CON-001',
+        ownerUeid: 'USR-001',
         status: 'SOFT_DELETED',
       });
 
-      await expect(service.findAll('CON-001')).rejects.toBeInstanceOf(
-        NotFoundException,
-      );
+      await expect(
+        service.findAll('USR-001', 'CON-001'),
+      ).rejects.toBeInstanceOf(NotFoundException);
 
       expect(prisma.message.findMany).not.toHaveBeenCalled();
     });

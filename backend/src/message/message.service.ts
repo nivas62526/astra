@@ -15,20 +15,16 @@ export class MessageService {
   ) {}
 
   async create(
+    actorUeid: string,
     conversationUeid: string,
     role: string,
     content: string,
     source?: string,
   ) {
-    const conversation = await this.prisma.conversation.findUnique({
-      where: {
-        ueid: conversationUeid,
-      },
-    });
-
-    if (!conversation || conversation.status === 'SOFT_DELETED') {
-      throw new NotFoundException(`Conversation ${conversationUeid} not found`);
-    }
+    const conversation = await this.requireOwnedConversation(
+      actorUeid,
+      conversationUeid,
+    );
 
     const ueid = this.ueidService.generate('MSG');
 
@@ -60,16 +56,11 @@ export class MessageService {
     return message;
   }
 
-  async findAll(conversationUeid: string) {
-    const conversation = await this.prisma.conversation.findUnique({
-      where: {
-        ueid: conversationUeid,
-      },
-    });
-
-    if (!conversation || conversation.status === 'SOFT_DELETED') {
-      throw new NotFoundException(`Conversation ${conversationUeid} not found`);
-    }
+  async findAll(actorUeid: string, conversationUeid: string) {
+    const conversation = await this.requireOwnedConversation(
+      actorUeid,
+      conversationUeid,
+    );
 
     return this.prisma.message.findMany({
       where: {
@@ -82,5 +73,26 @@ export class MessageService {
         createdAt: 'asc',
       },
     });
+  }
+
+  private async requireOwnedConversation(
+    actorUeid: string,
+    conversationUeid: string,
+  ) {
+    const conversation = await this.prisma.conversation.findUnique({
+      where: {
+        ueid: conversationUeid,
+      },
+    });
+
+    if (
+      !conversation ||
+      conversation.status === 'SOFT_DELETED' ||
+      conversation.ownerUeid !== actorUeid
+    ) {
+      throw new NotFoundException(`Conversation ${conversationUeid} not found`);
+    }
+
+    return conversation;
   }
 }

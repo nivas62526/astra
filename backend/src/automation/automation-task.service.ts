@@ -107,6 +107,9 @@ export class AutomationTaskService {
 
   async approve(ueid: string, approverUeid: string) {
     const task = await this.requireTask(ueid);
+    if (task.actorUeid !== approverUeid) {
+      throw new ForbiddenException('Only the task requester can approve a task.');
+    }
     this.requireStatus(task, 'PENDING_APPROVAL', 'approve');
 
     const approved = await this.prisma.automationTask.update({
@@ -136,6 +139,9 @@ export class AutomationTaskService {
 
   async reject(ueid: string, rejectorUeid: string, dto: RejectAutomationTaskDto) {
     const task = await this.requireTask(ueid);
+    if (task.actorUeid !== rejectorUeid) {
+      throw new ForbiddenException('Only the task requester can reject a task.');
+    }
     this.requireStatus(task, 'PENDING_APPROVAL', 'reject');
 
     const rejected = await this.prisma.automationTask.update({
