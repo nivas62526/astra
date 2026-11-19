@@ -874,9 +874,16 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
       this.appendDebug(`STT error: ${e.error}`);
       console.warn('Speech error:', e.error);
       if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
-        this.debugMic = 'BLOCKED — click page';
+        this.debugMic = 'BLOCKED — allow microphone';
         this.needClickToStart = true;
         this.disableMic();
+        this.currentModeText = 'MIC BLOCKED';
+        this.showTranscriptMsg(
+          'ASTRA',
+          'Microphone access is blocked. Click the microphone or lock icon in the browser address bar, allow microphone access for localhost, then click the ASTRA core and try again.',
+          false,
+        );
+        this.cdr.detectChanges();
       } else if (!this.isFallbackRecording()) {
         this.appendDebug('Browser speech recognition failed; switching to recording fallback.');
         this.recognizing = false;
@@ -903,6 +910,7 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
       return;
     }
     if (this.recognizing) return;
+    this.showTranscript = false;
     this.appendDebug('Browser SpeechRecognition API found.');
     if (!this.recognition) this.recognition = this.buildRecognition();
     try {
@@ -1007,9 +1015,12 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
       this.debugStt = 'UNAVAILABLE';
       this.needClickToStart = true;
       this.appendDebug('Recording fallback failed: ' + (e?.message ?? e));
+      this.setMode('idle');
+      this.currentModeText = 'MIC BLOCKED';
       this.showTranscriptMsg(
         'ASTRA',
         'Microphone access was blocked. Allow it in your browser and try again.',
+        false,
       );
     } finally {
       this.fallbackStarting = false;
@@ -1082,6 +1093,7 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
       try {
         this.recognition.stop();
       } catch (e) {}
+      this.recognition = null;
     }
     this.setMode('idle');
   }

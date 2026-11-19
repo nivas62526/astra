@@ -52,6 +52,10 @@
     </div>
   }
 
+  @if (!brandListening && !brandSpeaking && !showTranscript) {
+    <div class="hud voice-hint" aria-hidden="true">CLICK THE CORE AND SPEAK · JARVIS OR FRIDAY</div>
+  }
+
   @if (showGestureTagFlag) {
     <div class="hud gesture-tag show">⚡ GESTURE: {{ gestureTagText }}</div>
   }

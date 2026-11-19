@@ -307,6 +307,24 @@
   backdrop-filter: blur(10px);
 }
 
+.voice-hint {
+  left: 50%;
+  bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  color: rgba(220, 232, 255, 0.72);
+  background: rgba(4, 10, 22, 0.55);
+  border: 1px solid rgba(120, 170, 255, 0.2);
+  padding: 8px 18px;
+  border-radius: 20px;
+  backdrop-filter: blur(10px);
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+
 .transcript {
   left: 50%;
   top: 15%;
@@ -458,6 +476,7 @@
 @media (max-width: 600px) {
   .cam-preview { width: 110px; height: 82px; right: 14px; bottom: 268px; }
   .transcript { font-size: 14px; top: 12%; width: 92vw; }
+  .voice-hint { font-size: 9px; letter-spacing: 2px; bottom: 82px; padding: 7px 12px; }
   .topbar { left: 14px; right: 14px; }
   .topbar-right { gap: 8px; }
 }

@@ -46,20 +46,24 @@ export class JarvisService {
     return getAstraWebRuntimeConfig();
   }
 
-  private get identityHeaders(): HttpHeaders {
-    const { userUeid } = this.runtimeConfig;
-    if (!userUeid) {
-      throw new Error(
-        'ASTRA web identity is not configured. Set userUeid in public/astra-runtime-config.js.',
-      );
+  private get authHeaders(): HttpHeaders {
+    const { sessionToken, userUeid } = this.runtimeConfig;
+
+    if (sessionToken) {
+      return new HttpHeaders({ Authorization: `Bearer ${sessionToken}` });
     }
-    return new HttpHeaders({
-      'x-astra-user-ueid': userUeid,
-    });
+
+    if (userUeid) {
+      return new HttpHeaders({ 'x-astra-user-ueid': userUeid });
+    }
+
+    throw new Error(
+      'ASTRA web identity is not configured. Sign in or set userUeid in public/astra-runtime-config.js.',
+    );
   }
 
   private get authenticatedHeaders(): HttpHeaders {
-    return this.identityHeaders.set('Content-Type', 'application/json');
+    return this.authHeaders.set('Content-Type', 'application/json');
   }
 
   submitTurn(req: SubmitTurnRequest): Observable<JarvisTurnResponse> {
@@ -140,7 +144,7 @@ export class JarvisService {
         success: boolean;
         data?: { text?: string };
       }>(`${apiBaseUrl}/jarvis/transcriptions`, body, {
-        headers: this.identityHeaders,
+        headers: this.authHeaders,
       }),
     );
     const text = response.success ? response.data?.text?.trim() : '';

@@ -15,7 +15,7 @@ import {
  *
  * Configuration (backend/.env):
  *   JARVIS_GROQ_API_KEY=gsk_your_groq_api_key
- *   JARVIS_GROQ_MODEL=llama-3.3-70b-versatile
+ *   JARVIS_GROQ_MODEL=qwen/qwen3.8-27b
  *   JARVIS_GROQ_BASE_URL=https://api.groq.com/openai/v1   (optional override)
  *   JARVIS_GROQ_TIMEOUT_MS=30000                         (optional)
  */

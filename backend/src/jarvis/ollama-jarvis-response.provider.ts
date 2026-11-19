@@ -9,36 +9,32 @@ import {
 /**
  * Ollama-backed FRIDAY response provider.
  *
- * Uses Ollama's OpenAI-compatible chat completions endpoint
- * (http://localhost:11434/v1/chat/completions) to run local models
- * for 100% offline, zero-cost inference.
+ * Uses Ollama's native chat endpoint (/api/chat) so Qwen3 thinking can be
+ * disabled reliably. The OpenAI-compatible /v1/chat/completions endpoint
+ * ignores `think:false` on current Ollama builds and can leave Qwen3
+ * generating hidden reasoning tokens for a minute or more. Native chat with
+ * `think:false` returns a direct reply in a few seconds on the same hardware.
  *
  * Configuration (backend/.env):
  *   FRIDAY_OLLAMA_MODEL=qwen3:8b                    (or llama3.2, mistral, etc.)
  *   FRIDAY_OLLAMA_BASE_URL=http://127.0.0.1:11434/v1 (optional override)
- *   FRIDAY_OLLAMA_TIMEOUT_MS=90000                  (longer for local inference)
- *
- * Qwen3 note: Qwen3 models run in extended-thinking mode by default.
- * When thinking is active, Ollama puts the chain-of-thought in `reasoning`
- * and leaves `content` empty. We disable thinking via think:false in the
- * request body so FRIDAY responses are direct and fast.
+ *   FRIDAY_OLLAMA_TIMEOUT_MS=180000                 (longer for local inference)
  */
 
-interface OllamaChatChoice {
-  index: number;
-  message?: {
-    role?: string;
-    /** Final reply. Empty when Qwen3 thinking mode is active (think:true). */
-    content?: string;
-    /** Qwen3 chain-of-thought — only populated when think:true. */
-    reasoning?: string;
-  };
-  finish_reason?: string;
+interface OllamaChatMessage {
+  role?: string;
+  /** Final reply. */
+  content?: string;
+  /** Qwen3 chain-of-thought, only populated when think:true. */
+  thinking?: string;
+  reasoning?: string;
 }
 
 interface OllamaChatResponse {
-  choices?: OllamaChatChoice[];
-  error?: { message?: string };
+  message?: OllamaChatMessage;
+  done?: boolean;
+  done_reason?: string;
+  error?: string;
 }
 
 @Injectable()
@@ -69,6 +65,8 @@ export class OllamaJarvisResponseProvider implements JarvisResponseProvider {
       this.configService.get<number>('ai.agents.friday.requestTimeoutMs') ??
       90_000;
 
+    const chatUrl = OllamaJarvisResponseProvider.resolveChatUrl(baseUrl);
+
     const messages = [
       {
         role: 'system' as const,
@@ -81,7 +79,7 @@ export class OllamaJarvisResponseProvider implements JarvisResponseProvider {
     ];
 
     try {
-      const response = await fetch(`${baseUrl}/chat/completions`, {
+      const response = await fetch(chatUrl, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -97,11 +95,18 @@ export class OllamaJarvisResponseProvider implements JarvisResponseProvider {
         body: JSON.stringify({
           model,
           messages,
-          temperature: 0.7,
-          max_tokens: 1024,
-          // Disable Qwen3 extended-thinking so content field is populated.
-          // Non-Qwen3 models silently ignore this field.
+          stream: false,
+          // Native Ollama respects think:false; the OpenAI-compatible
+          // endpoint does not reliably do so on current builds.
           think: false,
+          // Keep the local model resident between turns. Without this, the
+          // first FRIDAY request after an idle period can spend the entire
+          // timeout loading a multi-gigabyte model from disk.
+          keep_alive: '30m',
+          options: {
+            temperature: 0.7,
+            num_predict: 1024,
+          },
         }),
         signal: AbortSignal.timeout(timeoutMs),
       });
@@ -120,12 +125,22 @@ export class OllamaJarvisResponseProvider implements JarvisResponseProvider {
         return {
           status: 'UNAVAILABLE',
           provider: null,
-          reason: `Ollama error: ${payload.error.message ?? 'Unknown error'}`,
+          reason: `Ollama error: ${payload.error}`,
         };
       }
 
-      const choiceMessage = payload.choices?.[0]?.message;
-      const content = (choiceMessage?.content || choiceMessage?.reasoning)?.trim();
+      const choiceMessage = payload.message;
+      // Qwen3 can append the literal control token "/think" or "/no_think"
+      // even when thinking is disabled. Strip it so the spoken reply stays
+      // clean; the token is an implementation artifact, not user content.
+      const content = (
+        choiceMessage?.content ||
+        choiceMessage?.thinking ||
+        choiceMessage?.reasoning
+      )
+        ?.replace(/\/no_think\b/gi, '')
+        .replace(/\/think\b/gi, '')
+        .trim();
 
       if (!content) {
         return {
@@ -177,5 +192,19 @@ export class OllamaJarvisResponseProvider implements JarvisResponseProvider {
       'Respond clearly and concisely. State uncertainty when information is unavailable.',
       'Keep responses under 200 words unless the user asks for detail.',
     ].join('\n');
+  }
+
+  /**
+   * Normalize a configured Ollama base URL to the native chat endpoint.
+   * Accepts http://host:11434, .../v1, .../v1/, or .../api and returns
+   * http://host:11434/api/chat.
+   */
+  static resolveChatUrl(baseUrl: string): string {
+    const root = baseUrl
+      .trim()
+      .replace(/\/+$/, '')
+      .replace(/\/v1$/i, '')
+      .replace(/\/api$/i, '');
+    return `${root}/api/chat`;
   }
 }
