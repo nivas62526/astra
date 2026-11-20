@@ -535,3 +535,52 @@ microphone-to-speaker acceptance run on production hardware is still a Phase 5
 item. The three stages were each verified independently (browser turn path and
 TTS on the live page, STT through the API with a real audio probe), but they
 were not exercised as one continuous physical voice session.
+
+## 10. Hands-free listening (2026-11-20, follow-up)
+
+Speaking previously required clicking the ASTRA core before every single turn:
+recognition was stopped when a final transcript arrived and was not re-armed
+after the reply.
+
+### 10.1 What changed
+
+- Listening now starts automatically when the page loads (after the one-time
+  browser microphone permission) and re-arms automatically after every reply,
+  including Fish Audio, browser TTS, and watchdog-released turns.
+- The former click-to-record fallback is no longer entered for transient
+  speech-recognition errors (`no-speech`, `aborted`, `network`). The mic stays
+  armed and retries, instead of switching to a 15-second clip that needed a
+  second click.
+- The mode badge is now a mute control. Clicking `LISTENING` mutes continuous
+  listening (`MIC OFF`) and clicking `MIC OFF` re-arms it. The preference is
+  remembered in `localStorage`.
+- The "CLICK THE CORE AND SPEAK" hint was removed. The hint now appears only
+  when action is needed: one-time mic permission, or voice is muted.
+- The per-frame background transform no longer runs through an Angular binding,
+  removing a dev-mode `ExpressionChangedAfterItHasBeenCheckedError` and a
+  change-detection pass on every animation frame.
+- Clicking the core remains available to interrupt a reply; it is no longer
+  required to start one.
+
+### 10.2 Verified evidence
+
+- Web tests: 20 files / 45 tests passed (six new hands-free tests).
+- Web production build succeeded.
+- Live page (`http://localhost:4200/astra`): listening started automatically on
+  load with no click. In the automated browser, which denies microphone access,
+  the page reported `MIC BLOCKED` with one-time permission instructions.
+- Mute round-trip on the live page: `MIC BLOCKED` → click → `MIC OFF` → click →
+  listening re-armed (`MIC BLOCKED` again only because the automated browser
+  denies the microphone).
+- Simulated reply cycle on the live page: `SPEAKING` → automatic re-arm attempt,
+  with zero console errors.
+- The market page's 5-second test timeout was raised to 20 seconds; its three
+  tests passed in the full parallel suite after previously timing out only
+  under load.
+
+### 10.3 Remaining limitation
+
+The automated browser cannot grant microphone permission, so the continuous
+`LISTENING → reply → LISTENING` cycle with a real microphone is still a Phase 5
+acceptance item. In a normal browser, allow the microphone once; no further core
+taps are needed.
