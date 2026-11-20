@@ -1,8 +1,8 @@
 <div class="stage" (click)="onUserClick()">
   <img
+    #bgImg
     class="bgimg"
     [style.filter]="bgFilter"
-    [style.transform]="bgTransform"
     src="assets/astra-core.jpg"
     alt="ASTRA core"
   />
@@ -38,9 +38,16 @@
     </div>
 
     <div class="topbar-right" (click)="$event.stopPropagation()">
-      <div class="mode-badge" role="status" title="Voice status. Click the ASTRA core to speak.">
+      <button
+        type="button"
+        class="mode-badge"
+        [class.muted]="voiceMuted"
+        [attr.aria-pressed]="!voiceMuted"
+        (click)="toggleVoiceMute()"
+        title="Voice status. Click to mute or unmute hands-free listening."
+      >
         {{ currentModeText }}
-      </div>
+      </button>
       <div class="clock">{{ clockText }}</div>
     </div>
   </div>
@@ -53,7 +60,15 @@
   }
 
   @if (!brandListening && !brandSpeaking && !showTranscript) {
-    <div class="hud voice-hint" aria-hidden="true">CLICK THE CORE AND SPEAK · JARVIS OR FRIDAY</div>
+    <div class="hud voice-hint" aria-hidden="true">
+      @if (voiceMuted) {
+        VOICE MUTED · CLICK THE STATUS TO RESUME
+      } @else if (needClickToStart) {
+        TAP ONCE TO ALLOW THE MICROPHONE
+      } @else {
+        STARTING HANDS-FREE VOICE…
+      }
+    </div>
   }
 
   @if (showGestureTagFlag) {

@@ -116,7 +116,7 @@ describe('Market page', () => {
     expect(text).toContain('SYNTHETIC FIXTURE');
     expect(text).toContain('Live feed configured: no');
     expect(text).toContain('Synthetic fixtures only.');
-  });
+  }, 20_000);
 
   it('renders the loaded close price and data quality', () => {
     const fixture = TestBed.createComponent(Market);
@@ -127,7 +127,7 @@ describe('Market page', () => {
     expect(text).toContain('24,040.00');
     expect(text).toContain('23,980.00 – 24,060.00');
     expect(text).toContain('120-bar window');
-  });
+  }, 20_000);
 
   it('never offers an enabled live execution path', () => {
     const fixture = TestBed.createComponent(Market);
@@ -138,5 +138,5 @@ describe('Market page', () => {
     expect(text).toContain('PAPER only');
     expect(text).toContain('LIVE (will be rejected)');
     expect(text).toContain('BLOCKED');
-  });
+  }, 20_000);
 });

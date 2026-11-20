@@ -291,8 +291,21 @@
   border-radius: 20px;
   backdrop-filter: blur(10px);
   text-transform: uppercase;
-  cursor: default;
+  cursor: pointer;
   user-select: none;
+  appearance: none;
+  font-family: inherit;
+  line-height: normal;
+
+  &:focus-visible {
+    outline: 2px solid rgba(63, 169, 255, 0.8);
+    outline-offset: 2px;
+  }
+
+  &.muted {
+    color: #ff9c9c;
+    border-color: rgba(255, 120, 120, 0.4);
+  }
 }
 
 .clock {

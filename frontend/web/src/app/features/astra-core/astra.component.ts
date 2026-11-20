@@ -33,6 +33,7 @@ type VisionVoiceAction = 'camera-on' | 'camera-off' | 'gestures-on' | 'gestures-
 })
 export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('halo', { static: true }) haloRef!: ElementRef<HTMLCanvasElement>;
+  @ViewChild('bgImg', { static: true }) bgImgRef!: ElementRef<HTMLImageElement>;
   @ViewChild('camVideo', { static: false }) camVideoRef?: ElementRef<HTMLVideoElement>;
   @ViewChild('camOverlay', { static: false }) camOverlayRef?: ElementRef<HTMLCanvasElement>;
 
@@ -49,9 +50,9 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
   showGestureTagFlag = false;
   gestureScanEnabled = false;
   needClickToStart = false;
+  voiceMuted = false;
   showNavMenu = false;
   bgFilter = 'saturate(1.05) brightness(0.92)';
-  bgTransform = 'scale(1.02)';
 
   private hctx!: CanvasRenderingContext2D;
   private W = 0;
@@ -79,6 +80,9 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
 
   private recognition: any = null;
   private recognizing = false;
+  private recognitionRestartTimer: number | null = null;
+  private autoListenTimer: number | null = null;
+  private readonly voiceMutedStorageKey = 'astra.voice.muted';
 
   private camStream: MediaStream | null = null;
   private camRAF: number | null = null;
@@ -177,6 +181,14 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
+    try {
+      this.voiceMuted = window.localStorage.getItem(this.voiceMutedStorageKey) === 'true';
+    } catch {
+      this.voiceMuted = false;
+    }
+    if (this.voiceMuted) {
+      this.currentModeText = 'MIC OFF';
+    }
     this.tickClock();
     this.clockInterval = setInterval(() => {
       this.tickClock();
@@ -200,13 +212,25 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
       this.rafId = requestAnimationFrame(this.frame);
     });
 
-    this.debugMic = 'CLICK TO START';
+    this.debugMic = this.voiceMuted ? 'MUTED' : 'STARTING';
     this.debugStt = this.getSpeechRecognitionConstructor() ? 'READY' : 'RECORDING FALLBACK READY';
     this.appendDebug(
       this.getSpeechRecognitionConstructor()
-        ? 'Browser speech recognition is ready. Click the ASTRA surface to speak.'
+        ? 'Hands-free listening is enabled. Speak at any time; no click is needed between turns.'
         : 'Browser speech recognition is unavailable. Click the ASTRA surface to record for secure server transcription.',
     );
+
+    // Start listening as soon as the page is ready. If the browser has not yet
+    // granted microphone permission, this surfaces the one-time permission
+    // prompt instead of waiting for a core tap on every turn.
+    document.addEventListener('visibilitychange', this.onVisibilityChange);
+    if (!this.voiceMuted) {
+      if (this.getSpeechRecognitionConstructor()) {
+        this.autoListenTimer = window.setTimeout(() => this.resumeListening(), 500);
+      } else {
+        this.currentModeText = 'TAP TO RECORD';
+      }
+    }
 
     // Auto-resume AudioContext on first user interaction anywhere
     const unlockAudio = () => {
@@ -222,6 +246,9 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnDestroy(): void {
     window.removeEventListener('resize', this.onResize);
+    document.removeEventListener('visibilitychange', this.onVisibilityChange);
+    if (this.autoListenTimer !== null) clearTimeout(this.autoListenTimer);
+    if (this.recognitionRestartTimer !== null) clearTimeout(this.recognitionRestartTimer);
     if (this.rafId) cancelAnimationFrame(this.rafId);
     if (this.clockInterval) clearInterval(this.clockInterval);
     clearTimeout(this.transcriptTimer);
@@ -259,14 +286,73 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
       this.setMode('idle');
       this.appendDebug('Interrupted the current reply and opened the microphone.');
     }
+    if (this.voiceMuted) {
+      this.setMode('idle');
+      this.currentModeText = 'MIC OFF';
+      this.appendDebug('Microphone is muted. Click the status badge to resume hands-free listening.');
+      return;
+    }
     if (this.isFallbackRecording()) {
       this.stopFallbackRecording(true);
       return;
     }
     if (!this.recognizing) {
-      this.enableMic();
+      // SpeechRecognition can resume without another gesture once permission
+      // has been granted. The recording fallback still needs an explicit click.
+      if (this.getSpeechRecognitionConstructor()) {
+        this.resumeListening();
+      } else {
+        this.enableMic();
+      }
     }
     void this.attachVolumeMeter();
+  }
+
+  /**
+   * Turn continuous listening on or off. The preference survives reloads so a
+   * muted microphone stays muted, while the default is hands-free listening.
+   */
+  toggleVoiceMute(): void {
+    this.voiceMuted = !this.voiceMuted;
+    try {
+      window.localStorage.setItem(this.voiceMutedStorageKey, String(this.voiceMuted));
+    } catch {
+      // The in-memory preference still applies when storage is unavailable.
+    }
+
+    if (this.voiceMuted) {
+      this.disableMic();
+      this.currentModeText = 'MIC OFF';
+      this.showTranscriptMsg(
+        'ASTRA',
+        'Hands-free listening is off. Click the status badge to turn it back on.',
+        false,
+      );
+    } else {
+      this.needClickToStart = false;
+      this.showTranscriptMsg('ASTRA', 'Hands-free listening is on. Just speak.', false);
+      // Resume after the current reply instead of opening the mic into TTS.
+      if (this.engine.mode !== 'speaking') this.enableMic();
+    }
+    this.cdr.detectChanges();
+  }
+
+  private onVisibilityChange = (): void => {
+    if (document.visibilityState === 'visible') this.resumeListening();
+  };
+
+  /**
+   * Keep the microphone armed between turns. Called after a reply finishes and
+   * when the page becomes visible again; never while ASTRA is thinking/speaking.
+   */
+  private resumeListening(): void {
+    if (this.voiceMuted) return;
+    if (this.respondingToJarvis) return;
+    if (this.engine.mode === 'speaking') return;
+    if (this.recognizing || this.isFallbackRecording()) return;
+    if (document.visibilityState === 'hidden') return;
+    if (!this.getSpeechRecognitionConstructor()) return;
+    this.enableMic();
   }
 
   get cameraActive(): boolean {
@@ -350,9 +436,13 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
     const scale = 1.02 + e.energy * 0.04 + breathe * 0.008;
     const transX = (this.handPos.currentX * 18).toFixed(1);
     const transY = (this.handPos.currentY * 18).toFixed(1);
-    this.zone.run(() => {
-      this.bgTransform = `scale(${scale.toFixed(3)}) translate(${transX}px, ${transY}px)`;
-    });
+    // Update the background directly. Routing a per-frame transform through an
+    // Angular binding triggered dev-mode change-detection errors and forced a
+    // change-detection pass on every animation frame.
+    const bg = this.bgImgRef?.nativeElement;
+    if (bg) {
+      bg.style.transform = `scale(${scale.toFixed(3)}) translate(${transX}px, ${transY}px)`;
+    }
 
     // Determine JARVIS core color
     let col = '95,208,255'; // Cyan (Listening / Idle)
@@ -724,7 +814,7 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
       this.currentAudio = null;
       this.clearSpeakingWatchdog();
       URL.revokeObjectURL(url);
-      this.setMode(this.recognizing ? 'listening' : 'idle');
+      this.onSpeechComplete();
     };
     audio.onplay = () => {
       if (generation !== this.speakGeneration) return;
@@ -758,7 +848,7 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
         if (generation !== this.speakGeneration || this.engine.mode !== 'speaking') return;
         this.appendDebug('Released a voice turn whose playback did not finish.');
         this.stopSpeaking();
-        this.setMode(this.recognizing ? 'listening' : 'idle');
+        this.onSpeechComplete();
       },
       Math.min(90_000, Math.max(8_000, delayMs)),
     );
@@ -775,9 +865,10 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
     if (!('speechSynthesis' in window)) {
       this.debugTts = 'BROWSER TTS UNAVAILABLE';
       this.clearSpeakingWatchdog();
-      this.setMode('idle');
+      this.onSpeechComplete();
       return;
     }
+    const generation = this.speakGeneration;
     try {
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
@@ -793,19 +884,26 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
         voices.find((v) => /en/i.test(v.lang));
       if (preferred) u.voice = preferred;
 
-      u.onstart = () => this.setMode('speaking');
+      u.onstart = () => {
+        if (generation !== this.speakGeneration) return;
+        this.setMode('speaking');
+      };
       u.onend = () => {
+        if (generation !== this.speakGeneration) return;
         this.clearSpeakingWatchdog();
-        this.setMode(this.recognizing ? 'listening' : 'idle');
+        this.onSpeechComplete();
       };
       u.onerror = () => {
+        if (generation !== this.speakGeneration) return;
         this.clearSpeakingWatchdog();
-        this.setMode(this.recognizing ? 'listening' : 'idle');
+        this.onSpeechComplete();
       };
       this.armSpeakingWatchdog(Math.min(90_000, Math.max(12_000, text.length * 80)));
       window.speechSynthesis.speak(u);
     } catch (e) {
       console.warn('Speech synthesis warning:', e);
+      this.clearSpeakingWatchdog();
+      this.onSpeechComplete();
     }
   }
 
@@ -820,6 +918,21 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
     if ('speechSynthesis' in window && window.speechSynthesis.speaking) {
       window.speechSynthesis.cancel();
     }
+  }
+
+  /**
+   * A reply is over: return the orb to a listening state and re-arm the mic so
+   * the user can simply speak the next turn. This is what removes the per-turn
+   * core tap from the conversation loop.
+   */
+  private onSpeechComplete(): void {
+    if (this.voiceMuted) {
+      this.setMode('idle');
+      this.currentModeText = 'MIC OFF';
+      return;
+    }
+    this.setMode('idle');
+    this.resumeListening();
   }
 
   // ===================== Speech recognition and recording fallback =====================
@@ -880,42 +993,72 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
         this.currentModeText = 'MIC BLOCKED';
         this.showTranscriptMsg(
           'ASTRA',
-          'Microphone access is blocked. Click the microphone or lock icon in the browser address bar, allow microphone access for localhost, then click the ASTRA core and try again.',
+          'Microphone access is blocked. Allow it once in the browser address bar; ASTRA will then listen continuously without more taps.',
           false,
         );
         this.cdr.detectChanges();
-      } else if (!this.isFallbackRecording()) {
-        this.appendDebug('Browser speech recognition failed; switching to recording fallback.');
-        this.recognizing = false;
-        this.recognition = null;
-        void this.startFallbackRecording();
+      } else if (e.error === 'audio-capture') {
+        this.debugMic = 'NO MICROPHONE';
+        this.needClickToStart = true;
+        this.disableMic();
+        this.currentModeText = 'MIC BLOCKED';
+        this.showTranscriptMsg(
+          'ASTRA',
+          'No microphone was found. Connect one, allow access in the browser, then click the status badge to retry.',
+          false,
+        );
+      } else {
+        // no-speech, aborted, network, and transient browser failures are part
+        // of a long-running session. Keep the mic armed instead of dropping
+        // into the click-to-record fallback.
+        this.appendDebug(`STT ${e.error}; keeping hands-free listening armed.`);
+        this.scheduleRecognitionRestart(r);
       }
     };
     r.onend = () => {
       if (this.recognition !== r) return;
-      this.appendDebug('STT session ended — restarting...');
-      if (this.recognizing) {
-        try {
-          r.start();
-        } catch (e) {}
-      }
+      this.appendDebug('STT session ended — keeping hands-free listening armed.');
+      if (this.recognizing) this.scheduleRecognitionRestart(r);
     };
     return r;
   }
 
+  private scheduleRecognitionRestart(expected: any): void {
+    if (this.voiceMuted || this.respondingToJarvis) return;
+    if (document.visibilityState === 'hidden') return;
+    if (this.recognitionRestartTimer !== null) return;
+    this.recognitionRestartTimer = window.setTimeout(() => {
+      this.recognitionRestartTimer = null;
+      if (this.recognition !== expected || !this.recognizing) return;
+      if (this.voiceMuted || this.respondingToJarvis) return;
+      if (document.visibilityState === 'hidden') return;
+      try {
+        expected.start();
+      } catch {
+        // A late onend will schedule the next attempt once the browser is ready.
+      }
+    }, 400);
+  }
+
   private enableMic(): void {
+    if (this.voiceMuted) return;
     const SR = this.getSpeechRecognitionConstructor();
     if (!SR) {
       void this.startFallbackRecording();
       return;
     }
     if (this.recognizing) return;
+    if (this.recognitionRestartTimer !== null) {
+      clearTimeout(this.recognitionRestartTimer);
+      this.recognitionRestartTimer = null;
+    }
     this.showTranscript = false;
     this.appendDebug('Browser SpeechRecognition API found.');
     if (!this.recognition) this.recognition = this.buildRecognition();
     try {
       this.recognition.start();
       this.recognizing = true;
+      this.needClickToStart = false;
       this.debugMic = 'ACTIVE';
       this.debugStt = 'RECOGNIZING';
       this.appendDebug('Mic started — listening for speech');
@@ -1088,6 +1231,10 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
 
   private disableMic(): void {
     this.cancelFallbackRecording();
+    if (this.recognitionRestartTimer !== null) {
+      clearTimeout(this.recognitionRestartTimer);
+      this.recognitionRestartTimer = null;
+    }
     this.recognizing = false;
     if (this.recognition) {
       try {

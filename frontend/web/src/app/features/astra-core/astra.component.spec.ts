@@ -100,3 +100,106 @@ describe('AstraComponent camera and gesture guardrails', () => {
     });
   });
 });
+
+describe('AstraComponent hands-free listening', () => {
+  let component: AstraComponent;
+  let enableMic: any;
+
+  beforeEach(() => {
+    window.localStorage.removeItem('astra.voice.muted');
+    component = new AstraComponent(
+      { runOutsideAngular: (fn: () => void) => fn() } as unknown as NgZone,
+      { detectChanges: () => undefined } as ChangeDetectorRef,
+      { navigate: vi.fn().mockResolvedValue(true) } as unknown as Router,
+      {} as JarvisService,
+    );
+    enableMic = vi.spyOn(component as any, 'enableMic').mockImplementation(function (
+      this: any,
+    ) {
+      this.recognizing = true;
+      this.engine.mode = 'listening';
+    });
+    vi.spyOn(component as any, 'getSpeechRecognitionConstructor').mockReturnValue(
+      function FakeSpeechRecognition() {},
+    );
+  });
+
+  afterEach(() => {
+    (component as any).disableMic();
+    window.localStorage.removeItem('astra.voice.muted');
+    vi.restoreAllMocks();
+  });
+
+  it('resumes listening automatically after a spoken reply', () => {
+    (component as any).engine.mode = 'speaking';
+
+    (component as any).onSpeechComplete();
+
+    expect(enableMic).toHaveBeenCalledOnce();
+    expect((component as any).engine.mode).toBe('listening');
+  });
+
+  it('does not resume while the microphone is muted', () => {
+    component.voiceMuted = true;
+
+    (component as any).onSpeechComplete();
+
+    expect(enableMic).not.toHaveBeenCalled();
+    expect(component.currentModeText).toBe('MIC OFF');
+  });
+
+  it('does not open the microphone while a reply is in flight', () => {
+    (component as any).respondingToJarvis = true;
+
+    (component as any).resumeListening();
+
+    expect(enableMic).not.toHaveBeenCalled();
+  });
+
+  it('does not open the microphone while a reply is playing', () => {
+    (component as any).engine.mode = 'speaking';
+
+    (component as any).resumeListening();
+
+    expect(enableMic).not.toHaveBeenCalled();
+  });
+
+  it('toggles continuous listening and persists the preference', () => {
+    const disableMic = vi
+      .spyOn(component as any, 'disableMic')
+      .mockImplementation(() => undefined);
+
+    component.toggleVoiceMute();
+    expect(component.voiceMuted).toBe(true);
+    expect(window.localStorage.getItem('astra.voice.muted')).toBe('true');
+    expect(disableMic).toHaveBeenCalledOnce();
+
+    component.toggleVoiceMute();
+    expect(component.voiceMuted).toBe(false);
+    expect(window.localStorage.getItem('astra.voice.muted')).toBe('false');
+    expect(enableMic).toHaveBeenCalledOnce();
+  });
+
+  it('keeps listening armed on a transient no-speech error instead of click-to-record', () => {
+    let recognition: any;
+    const FakeSpeechRecognition = function (this: any) {
+      recognition = this;
+      this.start = vi.fn();
+      this.stop = vi.fn();
+    };
+    vi.spyOn(component as any, 'getSpeechRecognitionConstructor').mockReturnValue(
+      FakeSpeechRecognition,
+    );
+    const startFallback = vi
+      .spyOn(component as any, 'startFallbackRecording')
+      .mockResolvedValue(undefined);
+
+    (component as any).recognition = (component as any).buildRecognition();
+    (component as any).recognizing = true;
+
+    recognition.onerror({ error: 'no-speech' });
+
+    expect(startFallback).not.toHaveBeenCalled();
+    expect((component as any).recognizing).toBe(true);
+  });
+});
