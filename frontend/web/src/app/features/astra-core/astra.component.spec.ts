@@ -1,6 +1,10 @@
+import '@angular/compiler';
 import { ChangeDetectorRef, NgZone } from '@angular/core';
 import { Router } from '@angular/router';
+import { of } from 'rxjs';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { JarvisService } from '../../core/services/jarvis.service';
+import { AutomationService } from '../../core/services/automation.service';
 import { AstraComponent } from './astra.component';
 
 describe('AstraComponent camera and gesture guardrails', () => {
@@ -14,6 +18,7 @@ describe('AstraComponent camera and gesture guardrails', () => {
       { detectChanges: () => undefined } as ChangeDetectorRef,
       { navigate } as unknown as Router,
       {} as JarvisService,
+      {} as AutomationService,
     );
   });
 
@@ -83,6 +88,31 @@ describe('AstraComponent camera and gesture guardrails', () => {
     );
   });
 
+  it('does not substitute browser speech when the selected Fish Audio voice is unavailable', async () => {
+    const browserSpeak = vi.fn();
+    Object.defineProperty(window, 'speechSynthesis', {
+      configurable: true,
+      value: { cancel: vi.fn(), speak: browserSpeak, speaking: false },
+    });
+    (component as any).jarvisService = {
+      fetchSpeechAudio: vi.fn().mockResolvedValue({
+        url: null,
+        failure: 'Fish Audio endpoint could not be reached.',
+      }),
+    };
+    const onSpeechComplete = vi
+      .spyOn(component as any, 'onSpeechComplete')
+      .mockImplementation(() => undefined);
+
+    (component as any).speak('The selected voice is unavailable.', 'FRIDAY');
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(browserSpeak).not.toHaveBeenCalled();
+    expect(onSpeechComplete).toHaveBeenCalledOnce();
+    expect((component as any).debugTts).toContain('FISH AUDIO UNAVAILABLE');
+  });
+
   it('selects a named assistant only when its name is spoken', () => {
     expect((component as any).parseAgentInvocation('JARVIS, summarize the market')).toEqual({
       agent: 'JARVIS',
@@ -99,6 +129,55 @@ describe('AstraComponent camera and gesture guardrails', () => {
       message: 'what is next?',
     });
   });
+
+  it('maps only supported voice phrases into explicit automation tasks', () => {
+    expect((component as any).parseVoiceAutomationCommand('open chrome')).toEqual({
+      actionType: 'OPEN_APPLICATION',
+      summary: 'Open Google Chrome',
+      parameters: { app: 'chrome' },
+    });
+    expect((component as any).parseVoiceAutomationCommand('launch whatsapp')).toEqual({
+      actionType: 'OPEN_APPLICATION',
+      summary: 'Open WhatsApp',
+      parameters: { app: 'whatsapp' },
+    });
+    expect((component as any).parseVoiceAutomationCommand('take a screenshot')).toEqual({
+      actionType: 'TAKE_SCREENSHOT',
+      summary: 'Take a screenshot',
+    });
+    expect((component as any).parseVoiceAutomationCommand('run any command')).toBeNull();
+  });
+
+  it('creates a pending task and requires a separate confirmation before launching an app', () => {
+    const createTask = vi.fn().mockReturnValue(
+      of({ taskUeid: 'ATASK-VOICE-1', status: 'PENDING_APPROVAL' }),
+    );
+    (component as any).automationService = { createTask };
+    const speak = vi.spyOn(component as any, 'speak').mockImplementation(() => undefined);
+
+    (component as any).createVoiceAutomationTask(
+      {
+        actionType: 'OPEN_APPLICATION',
+        summary: 'Open Google Chrome',
+        parameters: { app: 'chrome' },
+      },
+      'JARVIS',
+    );
+
+    expect(createTask).toHaveBeenCalledWith({
+      actionType: 'OPEN_APPLICATION',
+      summary: 'Open Google Chrome',
+      parameters: { app: 'chrome' },
+    });
+    expect((component as any).pendingVoiceTask).toMatchObject({
+      ueid: 'ATASK-VOICE-1',
+      summary: 'Open Google Chrome',
+    });
+    expect(speak).toHaveBeenCalledWith(
+      'Open Google Chrome is ready. Say confirm to run it, or cancel to discard it.',
+      'JARVIS',
+    );
+  });
 });
 
 describe('AstraComponent hands-free listening', () => {
@@ -112,6 +191,7 @@ describe('AstraComponent hands-free listening', () => {
       { detectChanges: () => undefined } as ChangeDetectorRef,
       { navigate: vi.fn().mockResolvedValue(true) } as unknown as Router,
       {} as JarvisService,
+      {} as AutomationService,
     );
     enableMic = vi.spyOn(component as any, 'enableMic').mockImplementation(function (
       this: any,

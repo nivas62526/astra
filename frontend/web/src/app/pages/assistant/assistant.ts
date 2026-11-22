@@ -390,7 +390,7 @@ export class Assistant implements OnInit, OnDestroy {
   }
 
   private async fetchFishAudioTts(text: string): Promise<string | null> {
-    return this.jarvisService.fetchSpeechAudio(text);
+    return (await this.jarvisService.fetchSpeechAudio(text)).url;
   }
 
   private playAudioUrl(url: string, fallbackText: string): void {

@@ -89,22 +89,6 @@ export class FishAudioTtsService {
         voiceId,
       });
 
-      // A saved reference voice can be temporarily unavailable at the
-      // provider. Preserve conversational audio by retrying once with the
-      // provider default voice, but never mask client or authentication errors.
-      if (!response.ok && voiceId && response.status >= 500) {
-        this.logger.warn(
-          `Fish Audio reference voice returned HTTP ${response.status}; retrying once with the default voice.`,
-        );
-        response = await this.requestSpeech({
-          apiKey,
-          baseUrl,
-          model,
-          format,
-          text: text.trim(),
-        });
-      }
-
       if (!response.ok) {
         const errorText = await response.text().catch(() => '');
         this.logger.warn(

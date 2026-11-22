@@ -11,6 +11,10 @@ import {
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { AstraAgent, JarvisService } from '../../core/services/jarvis.service';
+import {
+  AutomationActionType,
+  AutomationService,
+} from '../../core/services/automation.service';
 
 interface GesturePoint {
   x: number;
@@ -23,6 +27,12 @@ interface GesturePoint {
 }
 
 type VisionVoiceAction = 'camera-on' | 'camera-off' | 'gestures-on' | 'gestures-off';
+
+interface VoiceAutomationCommand {
+  actionType: AutomationActionType;
+  summary: string;
+  parameters?: Record<string, unknown>;
+}
 
 @Component({
   selector: 'app-astra',
@@ -125,6 +135,7 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
   private fallbackStopTimer: number | null = null;
   private submitFallbackRecording = false;
   private fallbackStarting = false;
+  private pendingVoiceTask: { ueid: string; summary: string; agent: AstraAgent } | null = null;
 
   // ---- Internal diagnostics (never rendered or persisted) ----
   debugMic = 'NOT STARTED';
@@ -178,6 +189,7 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
     private cdr: ChangeDetectorRef,
     private router: Router,
     private jarvisService: JarvisService,
+    private automationService: AutomationService,
   ) {}
 
   ngOnInit(): void {
@@ -584,6 +596,27 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     const t = message.toLowerCase();
+    if (this.pendingVoiceTask && /^(?:yes|confirm|approve|open it|go ahead)\b/.test(t)) {
+      this.approvePendingVoiceTask();
+      return;
+    }
+    if (this.pendingVoiceTask && /^(?:no|cancel|stop|reject)\b/.test(t)) {
+      this.rejectPendingVoiceTask();
+      return;
+    }
+
+    const automationCommand = this.parseVoiceAutomationCommand(t);
+    if (automationCommand) {
+      this.createVoiceAutomationTask(automationCommand, agent);
+      return;
+    }
+    if (/\b(?:send|message|text)\b/.test(t) && /\bwhatsapp\b/.test(t)) {
+      this.speak(
+        'I can open WhatsApp, but I will not send a message from voice alone. Ask me to open WhatsApp, then review the recipient and message before sending it yourself.',
+        agent,
+      );
+      return;
+    }
     const visionAction = this.parseVisionVoiceAction(t);
     if (visionAction) {
       void this.runVisionVoiceAction(visionAction, agent);
@@ -687,6 +720,93 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
     return { agent, message: trimmed.slice(match[0].length).trim() };
   }
 
+  private parseVoiceAutomationCommand(text: string): VoiceAutomationCommand | null {
+    const apps: Array<[RegExp, string, string]> = [
+      [/\b(?:open|launch|start)\s+(?:google\s+)?chrome\b/, 'chrome', 'Open Google Chrome'],
+      [/\b(?:open|launch|start)\s+whatsapp\b/, 'whatsapp', 'Open WhatsApp'],
+      [/\b(?:open|launch|start)\s+notepad\b/, 'notepad', 'Open Notepad'],
+      [/\b(?:open|launch|start)\s+(?:the\s+)?calculator\b/, 'calculator', 'Open Calculator'],
+      [/\b(?:open|launch|start)\s+(?:paint|mspaint)\b/, 'mspaint', 'Open Paint'],
+    ];
+    for (const [pattern, app, summary] of apps) {
+      if (pattern.test(text)) {
+        return { actionType: 'OPEN_APPLICATION', summary, parameters: { app } };
+      }
+    }
+    if (/\b(?:take|capture)\s+(?:a\s+)?screenshot\b/.test(text)) {
+      return { actionType: 'TAKE_SCREENSHOT', summary: 'Take a screenshot' };
+    }
+    const reminder = text.match(/\b(?:remind me to|create (?:a )?reminder to)\s+(.+)/i);
+    if (reminder?.[1]?.trim()) {
+      return {
+        actionType: 'CREATE_REMINDER',
+        summary: `Create a five-minute reminder: ${reminder[1].trim()}`,
+        parameters: { message: reminder[1].trim() },
+      };
+    }
+    return null;
+  }
+
+  private createVoiceAutomationTask(command: VoiceAutomationCommand, agent: AstraAgent): void {
+    if (this.pendingVoiceTask) {
+      this.speak(
+        `A task to ${this.pendingVoiceTask.summary.toLowerCase()} is already waiting. Say confirm or cancel it first.`,
+        agent,
+      );
+      return;
+    }
+    this.automationService
+      .createTask({
+        actionType: command.actionType,
+        summary: command.summary,
+        parameters: command.parameters,
+      })
+      .subscribe({
+        next: (task) => {
+          this.pendingVoiceTask = { ueid: task.taskUeid, summary: command.summary, agent };
+          this.appendDebug(`Voice automation task ${task.taskUeid} created for ${command.actionType}.`);
+          this.speak(
+            `${command.summary} is ready. Say confirm to run it, or cancel to discard it.`,
+            agent,
+          );
+        },
+        error: () => {
+          this.speak(
+            `I could not create the task to ${command.summary.toLowerCase()}. Check that the desktop agent is connected and that your ASTRA session is active.`,
+            agent,
+          );
+        },
+      });
+  }
+
+  private approvePendingVoiceTask(): void {
+    const pending = this.pendingVoiceTask;
+    if (!pending) return;
+    this.pendingVoiceTask = null;
+    this.automationService.approveTask(pending.ueid).subscribe({
+      next: () =>
+        this.speak(
+          `${pending.summary}. I sent the approved task to your connected desktop.`,
+          pending.agent,
+        ),
+      error: () =>
+        this.speak(
+          `I could not approve ${pending.summary.toLowerCase()}. The task was not executed.`,
+          pending.agent,
+        ),
+    });
+  }
+
+  private rejectPendingVoiceTask(): void {
+    const pending = this.pendingVoiceTask;
+    if (!pending) return;
+    this.pendingVoiceTask = null;
+    this.automationService.rejectTask(pending.ueid, 'Voice confirmation declined').subscribe({
+      next: () => this.speak(`${pending.summary} was cancelled.`, pending.agent),
+      error: () => this.speak(`I could not cancel the pending task.`, pending.agent),
+    });
+  }
+
   private parseVisionVoiceAction(text: string): VisionVoiceAction | null {
     const mentionsCamera = /\b(camera|vision)\b/.test(text);
     const mentionsGestures = /\bgestures?\b/.test(text);
@@ -761,7 +881,7 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  // ===================== TTS: Fish Audio (primary) + Browser fallback =====================
+  // ===================== TTS: selected Fish Audio voice =====================
   private speak(text: string, speaker: AstraAgent = this.activeAgent): void {
     this.stopSpeaking();
     const generation = ++this.speakGeneration;
@@ -773,16 +893,16 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
     this.debugTts = 'TRYING FISH AUDIO...';
     this.appendDebug(`speak() called: "${text.substring(0, 60)}..."`);
 
-    // A hung Fish Audio request must not leave the voice turn locked.
+    // A hung Fish Audio request must not leave the voice turn locked. Do not
+    // silently replace the selected Fish Audio voice with a browser default:
+    // that is how a configured voice can unexpectedly become a different one.
     let settled = false;
     const fallbackTimer = window.setTimeout(() => {
       if (settled || generation !== this.speakGeneration) return;
       settled = true;
-      this.debugTts = 'FISH FAILED → BROWSER TTS';
-      this.appendDebug('Fish Audio TTS timed out — falling back to browser');
-      this.speakWithBrowser(text);
+      this.completeWithoutSelectedVoice(text, speaker, 'timed out');
     }, 12_000);
-    this.fetchFishAudioTts(text).then((audioUrl) => {
+    this.fetchFishAudioTts(text).then(({ url: audioUrl, failure }) => {
       if (settled || generation !== this.speakGeneration) {
         if (audioUrl) URL.revokeObjectURL(audioUrl);
         return;
@@ -792,20 +912,18 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
       if (audioUrl) {
         this.debugTts = 'PLAYING FISH AUDIO ✅';
         this.appendDebug('Fish Audio TTS success — playing audio');
-        this.playAudioUrl(audioUrl, text);
+        this.playAudioUrl(audioUrl, text, speaker);
       } else {
-        this.debugTts = 'FISH FAILED → BROWSER TTS';
-        this.appendDebug('Fish Audio TTS failed — falling back to browser');
-        this.speakWithBrowser(text);
+        this.completeWithoutSelectedVoice(text, speaker, failure ?? 'was unavailable');
       }
     });
   }
 
-  private fetchFishAudioTts(text: string): Promise<string | null> {
+  private fetchFishAudioTts(text: string): Promise<{ url: string | null; failure?: string }> {
     return this.jarvisService.fetchSpeechAudio(text);
   }
 
-  private playAudioUrl(url: string, fallbackText: string): void {
+  private playAudioUrl(url: string, fallbackText: string, speaker: AstraAgent): void {
     const audio = new Audio(url);
     const generation = this.speakGeneration;
     this.currentAudio = audio;
@@ -830,14 +948,32 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
       if (generation !== this.speakGeneration) return;
       this.currentAudio = null;
       URL.revokeObjectURL(url);
-      this.speakWithBrowser(fallbackText);
+      this.completeWithoutSelectedVoice(fallbackText, speaker, 'could not be played');
     };
     audio.play().catch(() => {
       if (generation !== this.speakGeneration) return;
       this.currentAudio = null;
       URL.revokeObjectURL(url);
-      this.speakWithBrowser(fallbackText);
+      this.completeWithoutSelectedVoice(fallbackText, speaker, 'could not be played');
     });
+  }
+
+  private completeWithoutSelectedVoice(
+    text: string,
+    speaker: AstraAgent,
+    reason: string,
+  ): void {
+    this.debugTts = `FISH AUDIO UNAVAILABLE: ${reason}`;
+    this.appendDebug(
+      `Fish Audio ${reason}; selected voice was not replaced with a browser default.`,
+    );
+    this.showTranscriptMsg(
+      speaker,
+      `${text}\n\nVoice output is unavailable: ${reason} The selected Fish Audio voice was not substituted.`,
+      false,
+    );
+    this.clearSpeakingWatchdog();
+    this.onSpeechComplete();
   }
 
   private armSpeakingWatchdog(delayMs: number): void {
@@ -858,52 +994,6 @@ export class AstraComponent implements OnInit, AfterViewInit, OnDestroy {
     if (this.speakingWatchdog !== null) {
       clearTimeout(this.speakingWatchdog);
       this.speakingWatchdog = null;
-    }
-  }
-
-  private speakWithBrowser(text: string): void {
-    if (!('speechSynthesis' in window)) {
-      this.debugTts = 'BROWSER TTS UNAVAILABLE';
-      this.clearSpeakingWatchdog();
-      this.onSpeechComplete();
-      return;
-    }
-    const generation = this.speakGeneration;
-    try {
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.rate = 1.0;
-      u.pitch = 1.0;
-      u.volume = 1.0;
-      const voices = window.speechSynthesis.getVoices();
-      const preferred =
-        voices.find((v) => /en/i.test(v.lang) && /natural|neural|online/i.test(v.name)) ||
-        voices.find((v) => /en-us/i.test(v.lang) && /google/i.test(v.name)) ||
-        voices.find((v) => /en-gb/i.test(v.lang) && /google/i.test(v.name)) ||
-        voices.find((v) => /en/i.test(v.lang) && /male|daniel/i.test(v.name)) ||
-        voices.find((v) => /en/i.test(v.lang));
-      if (preferred) u.voice = preferred;
-
-      u.onstart = () => {
-        if (generation !== this.speakGeneration) return;
-        this.setMode('speaking');
-      };
-      u.onend = () => {
-        if (generation !== this.speakGeneration) return;
-        this.clearSpeakingWatchdog();
-        this.onSpeechComplete();
-      };
-      u.onerror = () => {
-        if (generation !== this.speakGeneration) return;
-        this.clearSpeakingWatchdog();
-        this.onSpeechComplete();
-      };
-      this.armSpeakingWatchdog(Math.min(90_000, Math.max(12_000, text.length * 80)));
-      window.speechSynthesis.speak(u);
-    } catch (e) {
-      console.warn('Speech synthesis warning:', e);
-      this.clearSpeakingWatchdog();
-      this.onSpeechComplete();
     }
   }
 

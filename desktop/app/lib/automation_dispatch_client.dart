@@ -453,13 +453,6 @@ class AutomationDispatchClient {
       'mspaint': 'mspaint.exe',
       'wordpad': 'write.exe',
     };
-    final executable = executables[requestedApp];
-    if (executable == null) {
-      return _ActionResult.failure(
-        '"$requestedApp" is not in the allowed application list.',
-        'APP_NOT_ALLOWED',
-      );
-    }
     if (!Platform.isWindows) {
       return _ActionResult.failure(
         'OPEN_APPLICATION only supported on Windows.',
@@ -467,6 +460,15 @@ class AutomationDispatchClient {
       );
     }
     try {
+      if (requestedApp == 'chrome') return _openChrome();
+      if (requestedApp == 'whatsapp') return _openWhatsApp();
+      final executable = executables[requestedApp];
+      if (executable == null) {
+        return _ActionResult.failure(
+          '"$requestedApp" is not in the allowed application list.',
+          'APP_NOT_ALLOWED',
+        );
+      }
       final process = await Process.start(executable, const []);
       return _ActionResult.success({
         'launched': requestedApp,
@@ -477,6 +479,78 @@ class AutomationDispatchClient {
       return _ActionResult.failure(
         'Failed to launch application: $error',
         'LAUNCH_FAILED',
+      );
+    }
+  }
+
+  Future<_ActionResult> _openChrome() async {
+    final candidates = <String>[
+      if (Platform.environment['PROGRAMFILES'] != null)
+        '${Platform.environment['PROGRAMFILES']}\\Google\\Chrome\\Application\\chrome.exe',
+      if (Platform.environment['PROGRAMFILES(X86)'] != null)
+        '${Platform.environment['PROGRAMFILES(X86)']}\\Google\\Chrome\\Application\\chrome.exe',
+      if (Platform.environment['LOCALAPPDATA'] != null)
+        '${Platform.environment['LOCALAPPDATA']}\\Google\\Chrome\\Application\\chrome.exe',
+    ];
+    String? executable;
+    for (final candidate in candidates) {
+      if (File(candidate).existsSync()) {
+        executable = candidate;
+        break;
+      }
+    }
+    if (executable == null) {
+      return _ActionResult.failure(
+        'Google Chrome is not installed in a supported Windows location.',
+        'APP_NOT_INSTALLED',
+      );
+    }
+    final process = await Process.start(executable, const []);
+    return _ActionResult.success({
+      'launched': 'chrome',
+      'processId': process.pid,
+      'timestamp': DateTime.now().toIso8601String(),
+    });
+  }
+
+  Future<_ActionResult> _openWhatsApp() async {
+    try {
+      // Store-installed WhatsApp builds do not reliably expose a WhatsApp.exe
+      // execution alias. Resolve the installed Start-menu registration instead.
+      // The script has no user-controlled input and only accepts app IDs in the
+      // Windows package form before asking Explorer to activate the app.
+      final result = await Process.run('powershell.exe', [
+        '-NoProfile',
+        '-NonInteractive',
+        '-Command',
+        r'''$ErrorActionPreference = 'Stop'
+$app = Get-StartApps |
+  Where-Object {
+    $_.Name -like 'WhatsApp*' -and
+    $_.AppID -match '^[A-Za-z0-9._-]+![A-Za-z0-9._-]+$'
+  } |
+  Select-Object -First 1
+if ($null -eq $app) {
+  throw 'WhatsApp is not registered in the Windows Start menu.'
+}
+Start-Process "shell:AppsFolder/$($app.AppID)"
+''',
+      ]);
+      if (result.exitCode != 0) {
+        return _ActionResult.failure(
+          'WhatsApp launch failed: ${result.stderr}'.trim(),
+          'APP_LAUNCH_FAILED',
+        );
+      }
+      return _ActionResult.success({
+        'launched': 'whatsapp',
+        'launchMethod': 'windows-start-menu-registration',
+        'timestamp': DateTime.now().toIso8601String(),
+      });
+    } catch (error) {
+      return _ActionResult.failure(
+        'WhatsApp Desktop could not be launched: $error',
+        'APP_LAUNCH_FAILED',
       );
     }
   }

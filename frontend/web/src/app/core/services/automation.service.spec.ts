@@ -40,4 +40,20 @@ describe('AutomationService', () => {
 
     expect(result).toEqual({ taskUeid: 'ATASK-001', status: 'PENDING_APPROVAL' });
   });
+
+  it('prefers a bearer session over the local development identity header', () => {
+    window.localStorage.setItem('astra.sessionToken', 'ast_test_token');
+    service
+      .createTask({ actionType: 'OPEN_APPLICATION', summary: 'Open Chrome' })
+      .subscribe();
+
+    const request = http.expectOne('https://astra.test/api/v1/automation/tasks');
+    expect(request.request.headers.get('Authorization')).toBe('Bearer ast_test_token');
+    expect(request.request.headers.has('x-astra-user-ueid')).toBe(false);
+    request.flush({
+      success: true,
+      data: { taskUeid: 'ATASK-002', status: 'PENDING_APPROVAL' },
+    });
+    window.localStorage.removeItem('astra.sessionToken');
+  });
 });

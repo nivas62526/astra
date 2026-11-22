@@ -98,7 +98,7 @@ describe('FishAudioTtsService', () => {
     (globalThis.fetch as jest.Mock).mockRestore();
   });
 
-  it('retries once without a reference voice after a provider 5xx response', async () => {
+  it('does not replace a selected reference voice with the provider default after a 5xx response', async () => {
     (configService.get as jest.Mock).mockImplementation((key: string) => {
       const map: Record<string, unknown> = {
         'tts.fishAudioApiKey': 'test_fish_key',
@@ -108,38 +108,24 @@ describe('FishAudioTtsService', () => {
       };
       return map[key];
     });
-    const fakeAudio = Buffer.from('fallback-mp3');
     const fetchSpy = jest
       .spyOn(globalThis, 'fetch')
       .mockResolvedValueOnce({
         ok: false,
         status: 503,
         text: () => Promise.resolve('Reference temporarily unavailable'),
-      } as any)
-      .mockResolvedValueOnce({
-        ok: true,
-        status: 200,
-        arrayBuffer: () =>
-          Promise.resolve(
-            fakeAudio.buffer.slice(
-              fakeAudio.byteOffset,
-              fakeAudio.byteOffset + fakeAudio.byteLength,
-            ),
-          ),
       } as any);
 
     await expect(service.synthesize('Hello')).resolves.toMatchObject({
-      success: true,
-      audio: expect.any(Buffer),
+      success: false,
+      audio: null,
+      error: 'Fish Audio returned HTTP 503.',
     });
 
-    expect(fetchSpy).toHaveBeenCalledTimes(2);
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
     expect(JSON.parse(fetchSpy.mock.calls[0][1].body)).toMatchObject({
       reference_id: 'reference-voice-id',
     });
-    expect(JSON.parse(fetchSpy.mock.calls[1][1].body)).not.toHaveProperty(
-      'reference_id',
-    );
     fetchSpy.mockRestore();
   });
 

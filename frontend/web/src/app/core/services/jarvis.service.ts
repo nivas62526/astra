@@ -38,6 +38,11 @@ export interface SubmitTurnRequest {
   client?: string;
 }
 
+export interface SpeechAudioResult {
+  url: string | null;
+  failure?: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class JarvisService {
   private readonly http = inject(HttpClient);
@@ -103,7 +108,7 @@ export class JarvisService {
       );
   }
 
-  async fetchSpeechAudio(text: string): Promise<string | null> {
+  async fetchSpeechAudio(text: string): Promise<SpeechAudioResult> {
     try {
       const { apiBaseUrl } = this.runtimeConfig;
       const audio = await firstValueFrom(
@@ -116,9 +121,32 @@ export class JarvisService {
           },
         ),
       );
-      return audio.size > 0 ? URL.createObjectURL(audio) : null;
-    } catch {
-      return null;
+      return audio.size > 0
+        ? { url: URL.createObjectURL(audio) }
+        : { url: null, failure: 'Fish Audio returned an empty audio response.' };
+    } catch (error: unknown) {
+      const status =
+        typeof error === 'object' && error !== null && 'status' in error
+          ? (error as { status?: unknown }).status
+          : undefined;
+      const message =
+        typeof error === 'object' && error !== null && 'error' in error
+          ? (error as { error?: { error?: unknown; message?: unknown } }).error
+          : undefined;
+      const providerMessage =
+        typeof message?.error === 'string'
+          ? message.error
+          : typeof message?.message === 'string'
+            ? message.message
+            : undefined;
+      return {
+        url: null,
+        failure:
+          providerMessage ||
+          (typeof status === 'number'
+            ? `Fish Audio endpoint returned HTTP ${status}.`
+            : 'Fish Audio endpoint could not be reached.'),
+      };
     }
   }
 

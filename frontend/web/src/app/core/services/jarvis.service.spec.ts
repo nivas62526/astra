@@ -5,6 +5,7 @@ import {
 } from '@angular/common/http/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { JarvisService } from './jarvis.service';
 
@@ -130,6 +131,32 @@ describe('JarvisService', () => {
 
     request.flush({ success: true, data: { text: 'hello ASTRA' } });
     await expect(pending).resolves.toBe('hello ASTRA');
+  });
+
+  it('returns playable Fish Audio bytes with the same authenticated session', async () => {
+    window.localStorage.setItem('astra.sessionToken', 'ast_test_token');
+    const pending = service.fetchSpeechAudio('hello');
+
+    const request = http.expectOne('https://astra.test/api/v1/jarvis/tts');
+    expect(request.request.headers.get('Authorization')).toBe('Bearer ast_test_token');
+    expect(request.request.responseType).toBe('blob');
+    request.flush(new Blob(['mp3-bytes'], { type: 'audio/mpeg' }));
+
+    const result = await pending;
+    expect(result.url).toMatch(/^blob:/);
+    expect(result.failure).toBeUndefined();
+    if (result.url) URL.revokeObjectURL(result.url);
+  });
+
+  it('reports a safe Fish Audio failure instead of silently dropping voice output', async () => {
+    const pending = service.fetchSpeechAudio('hello');
+    const request = http.expectOne('https://astra.test/api/v1/jarvis/tts');
+    request.flush({ error: 'Fish Audio is unavailable.' }, { status: 503, statusText: 'Service Unavailable' });
+
+    await expect(pending).resolves.toEqual({
+      url: null,
+      failure: 'Fish Audio is unavailable.',
+    });
   });
 
   it('fails clearly when no identity is configured', async () => {

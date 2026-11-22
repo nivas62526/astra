@@ -65,17 +65,17 @@ export class AutomationService {
   private readonly http = inject(HttpClient);
 
   private get requestConfig(): { apiBaseUrl: string; headers: HttpHeaders } {
-    const { apiBaseUrl, userUeid } = getAstraWebRuntimeConfig();
-    if (!userUeid) {
+    const { apiBaseUrl, sessionToken, userUeid } = getAstraWebRuntimeConfig();
+    if (!sessionToken && !userUeid) {
       throw new Error(
         'ASTRA web identity is not configured. Set userUeid in public/astra-runtime-config.js.',
       );
     }
     return {
       apiBaseUrl,
-      headers: new HttpHeaders({
-        'x-astra-user-ueid': userUeid,
-      }),
+      headers: sessionToken
+        ? new HttpHeaders({ Authorization: `Bearer ${sessionToken}` })
+        : new HttpHeaders({ 'x-astra-user-ueid': userUeid }),
     };
   }
 

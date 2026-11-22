@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_tts/flutter_tts.dart';
 import 'package:speech_to_text/speech_recognition_result.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
@@ -60,7 +59,6 @@ class _JarvisDesktopHomeState extends State<JarvisDesktopHome> {
   final _input = TextEditingController();
   final _scrollCtrl = ScrollController();
   final _jarvisClient = JarvisDesktopClient();
-  final _tts = FlutterTts();
   final _stt = SpeechToText();
   Process? _fishAudioPlayerProcess;
 
@@ -105,7 +103,6 @@ class _JarvisDesktopHomeState extends State<JarvisDesktopHome> {
     _input.dispose();
     _scrollCtrl.dispose();
     _stt.stop();
-    _tts.stop();
     super.dispose();
   }
 
@@ -144,7 +141,6 @@ class _JarvisDesktopHomeState extends State<JarvisDesktopHome> {
       });
       return;
     }
-    await _tts.stop();
     setState(() {
       _transcript = '';
       _voiceState = DesktopVoiceState.listening;
@@ -213,11 +209,15 @@ class _JarvisDesktopHomeState extends State<JarvisDesktopHome> {
           _statusMessage = reply;
         });
         _addMessage(_ChatMessage(role: 'assistant', content: reply));
-        // Try Fish Audio TTS from backend, fall back to platform TTS.
-        await _speakWithFallback(reply);
+        // Preserve the selected Fish Audio voice. A system TTS default can be
+        // a different voice, so it must never replace the configured voice
+        // without an explicit user choice.
+        final played = await _speakWithSelectedVoice(reply);
         setState(() {
           _voiceState = DesktopVoiceState.idle;
-          _statusMessage = 'Ready for your next command.';
+          _statusMessage = played
+              ? 'Ready for your next command.'
+              : 'Selected Fish Audio voice is unavailable; the reply remains in chat.';
         });
       }
     } catch (e) {
@@ -251,8 +251,8 @@ class _JarvisDesktopHomeState extends State<JarvisDesktopHome> {
     });
   }
 
-  // ─── Fish Audio TTS with platform fallback ──────────────────────────────
-  Future<void> _speakWithFallback(String text) async {
+  // ─── Selected Fish Audio TTS ────────────────────────────────────────────
+  Future<bool> _speakWithSelectedVoice(String text) async {
     // Try Fish Audio TTS from the backend first.
     final audioBytes = await _jarvisClient.fetchSpeechAudio(text);
     if (audioBytes != null && audioBytes.isNotEmpty) {
@@ -264,7 +264,7 @@ class _JarvisDesktopHomeState extends State<JarvisDesktopHome> {
         );
         await tempFile.writeAsBytes(audioBytes);
         if (await _playFishAudio(tempFile)) {
-          return;
+          return true;
         }
       } catch (error) {
         debugPrint('Fish Audio playback setup failed: $error');
@@ -274,11 +274,7 @@ class _JarvisDesktopHomeState extends State<JarvisDesktopHome> {
         }
       }
     }
-    // Fall back only when Fish Audio did not return or could not play audio.
-    await _tts.setLanguage('en-IN');
-    await _tts.setSpeechRate(0.46);
-    await _tts.awaitSpeakCompletion(true);
-    await _tts.speak(text);
+    return false;
   }
 
   Future<bool> _playFishAudio(File audioFile) async {
@@ -357,7 +353,6 @@ if ($script:astraPlaybackState -ne 'ended') {
 
   void _stopSpeaking() {
     _fishAudioPlayerProcess?.kill();
-    _tts.stop();
     setState(() {
       _voiceState = DesktopVoiceState.idle;
       _statusMessage = 'Speech stopped.';
